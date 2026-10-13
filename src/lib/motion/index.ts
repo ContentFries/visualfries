@@ -20,5 +20,6 @@ export type {
 	SubjectBox
 } from './resolve.js';
 export { default as Footage } from './Footage.svelte';
+export { default as Holdout } from './Holdout.svelte';
 export { default as Captions } from './Captions.svelte';
 export { footageFrameUrl, subjectBox, type FootageLayer } from './footage.js';

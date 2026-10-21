@@ -51,8 +51,19 @@ Usage:
 Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
   visualfries clips <project.vf.json> [--clip <id>] [--json]
   visualfries check <project.vf.json> [--clip <id>]... [--determinism] [--json]
+  visualfries program <project.vf.json> [--format <WxH>] [--json]
+                    resolve the whole program (cuts, shots, clips, transitions, audio,
+                    segments) and save it as .visualfries/program/<format>.json
   visualfries still <project.vf.json> --clip <id> [--at <moment>]... --output <png>
+                    with "cuts" or "shots" the still shows the whole program (footage and
+                    every clip on screen); --clip is then optional and --at takes program
+                    moments ("2.5s", "f120", "end"); check runs per segment of the program
   visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]
+                    with "cuts" or "shots" renders the whole program as one video
+                    (--export video, the default there; --export inserts renders clips):
+                    [--format <WxH>] [--no-cache]; segments are cached losslessly in
+                    .visualfries/segments/ and only changed segments are drawn again;
+                    <name>.program.json is saved beside the video
   visualfries cache <project.vf.json> [--clear]
                     size of the project's .visualfries/ cache; --clear drops extracted footage frames
   visualfries matte <video> --output <matte.mp4> [--provider fal|rvm|command] [options]
@@ -1569,11 +1580,19 @@ async function motionModule() {
 	return import('../dist/motion/node.js');
 }
 
+/** Program mode (a cut list or shots): pages that draw segments of the whole program. */
+async function programModule() {
+	return import('../dist/motion/program-node.js');
+}
+
 async function isMotionProjectFile(file) {
 	if (file.endsWith('.vf.json')) return true;
 	try {
 		const data = await readJson(file);
-		return Array.isArray(data?.clips) && !('layers' in data);
+		// Clips (inserts), or a whole program described by a cut list or a shots track.
+		return (
+			['clips', 'cuts', 'shots'].some((key) => Array.isArray(data?.[key])) && !('layers' in data)
+		);
 	} catch {
 		return false;
 	}
@@ -1637,22 +1656,50 @@ async function motionCheckCommand(args) {
 		throw new Error(
 			'Usage: visualfries check <project.vf.json> [--clip <id>]... [--determinism] [--json]'
 		);
-	const { loadMotionProject, checkMotionProject, describeMusicGrid } = await motionModule();
+	const { loadMotionProject, checkMotionProject, describeMusicGrid, motionProgram } =
+		await motionModule();
 	const loaded = await loadMotionProject(file, { transcript: readFlag(args, '--transcript') });
+	const json = hasFlag(args, '--json');
 	const grid = describeMusicGrid(loaded);
-	if (grid && !hasFlag(args, '--json')) console.log(`${grid}\n`);
+	if (grid && !json) console.log(`${grid}\n`);
 	// Project-wide warnings (no clip) come once, before the clips; stdout stays JSON with --json.
 	for (const d of loaded.resolved.diagnostics.filter((d) => !d.clip && d.level === 'warning'))
-		(hasFlag(args, '--json') ? console.error : console.log)(`warning: ${d.field}: ${d.message}`);
-	const results = await checkMotionProject(loaded, {
+		(json ? console.error : console.log)(`warning: ${d.field}: ${d.message}`);
+	// Program diagnostics: cuts, shots, transitions, audio, and clip fields only the program
+	// reads (keys, layer, transition); the clip checks below report the rest.
+	const { program } = await motionProgram(loaded);
+	const programMode = program.mode === 'program';
+	const key = (d) => JSON.stringify([d.clip, d.field, d.message]);
+	// Printed above (project-wide) or, in inserts mode, with each clip; program mode checks segments.
+	const shown = new Set(
+		loaded.resolved.diagnostics
+			.filter((d) => (d.clip ? !programMode : d.level === 'warning'))
+			.map(key)
+	);
+	const diagnostics = program.diagnostics.filter((d) => !shown.has(key(d)));
+	if (!json && diagnostics.length) {
+		console.log(`program (${program.frames} frames, ${program.segments.length} segments)`);
+		for (const d of diagnostics)
+			console.log(`  ${d.level}: ${d.item ?? d.clip ?? '-'} ${d.field}: ${d.message}`);
+	}
+	const checkOptions = {
 		clips: readAllFlags(args, '--clip'),
 		determinism: hasFlag(args, '--determinism')
-	});
-	if (hasFlag(args, '--json')) {
-		console.log(JSON.stringify(results, null, 2));
+	};
+	const results = programMode
+		? await (await programModule()).checkProgram(loaded, checkOptions)
+		: await checkMotionProject(loaded, checkOptions);
+	const kind = programMode ? 'segments' : 'clips';
+	const segment = (id) => program.segments.find((s) => s.id === id);
+	if (json) {
+		console.log(
+			JSON.stringify(programMode ? { program: diagnostics, clips: results } : results, null, 2)
+		);
 	} else {
 		for (const r of results) {
-			console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}${r.mode ? `  (${r.mode})` : ''}`);
+			const seg = programMode ? segment(r.id) : null;
+			const span = seg ? `  frames ${seg.startFrame}–${seg.startFrame + seg.frames - 1}` : '';
+			console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.id}${span}${r.mode ? `  (${r.mode})` : ''}`);
 			for (const e of r.errors)
 				console.log(
 					`  error${e.frame !== undefined && e.frame >= 0 ? ` @f${e.frame}` : ''}: ${e.message}`
@@ -1662,32 +1709,104 @@ async function motionCheckCommand(args) {
 		const failed = results.filter((r) => !r.ok).length;
 		console.log(
 			failed
-				? `${failed} of ${results.length} clips need attention.`
-				: `All ${results.length} clips pass.`
+				? `${failed} of ${results.length} ${kind} need attention.`
+				: `All ${results.length} ${kind} pass.`
 		);
 	}
-	if (results.some((r) => !r.ok)) process.exitCode = 1;
+	if (results.some((r) => !r.ok) || diagnostics.some((d) => d.level === 'error'))
+		process.exitCode = 1;
+}
+
+async function loadedProgram(loaded) {
+	const { motionProgram } = await motionModule();
+	return motionProgram(loaded);
+}
+
+const frameTime = (frame, fps) => `${(frame / fps).toFixed(2)}s`;
+
+async function motionProgramCommand(args) {
+	const file = args[0];
+	if (!file)
+		throw new Error('Usage: visualfries program <project.vf.json> [--format <WxH>] [--json]');
+	const { loadMotionProject, motionProgram } = await motionModule();
+	const loaded = await loadMotionProject(file, { transcript: readFlag(args, '--transcript') });
+	const { program, file: saved } = await motionProgram(loaded, {
+		format: readFlag(args, '--format'),
+		write: true
+	});
+	if (hasFlag(args, '--json')) {
+		console.log(JSON.stringify(program, null, 2));
+	} else {
+		const { fps } = program;
+		console.log(
+			`${program.mode} mode  ${program.format.name} (${program.format.class})  ${program.frames} frames  ${frameTime(program.frames, fps)}  ${fps} fps`
+		);
+		for (const c of program.cuts)
+			console.log(
+				`cut ${c.id.padEnd(10)} ${frameTime(c.startFrame, fps)}  ${c.frames} frames  ${c.source} ${frameTime(c.srcIn, fps)}–${frameTime(c.srcOut, fps)}${c.audio.split ? `  split ${c.audio.split}s` : ''}${c.transition ? `  ← ${c.transition}` : ''}`
+			);
+		for (const s of program.shots.filter((x) => !x.implicit))
+			console.log(
+				`shot ${s.id.padEnd(9)} ${frameTime(s.startFrame, fps)}  ${s.frames} frames  ${s.shot}${s.morphFrames ? `  morph ${s.morphFrames} frames ${s.morphEase}` : ''}${s.keys.length ? `  ${s.keys.length} keys` : ''}`
+			);
+		for (const c of program.clips)
+			console.log(
+				`clip ${c.id.padEnd(9)} ${frameTime(c.startFrame, fps)}  ${c.frames} frames  ${c.block}${c.layer === 'behind' ? '  behind' : ''}${c.slot ? `  slot ${c.slot}` : ''}`
+			);
+		for (const t of program.transitions)
+			console.log(
+				`transition ${t.type} into ${t.owner}  frames ${t.startFrame}–${t.startFrame + t.frames - 1} (cut ${t.cutFrame})${t.held.in || t.held.out ? `  held in ${t.held.in}, out ${t.held.out}` : ''}`
+			);
+		for (const seg of program.segments)
+			console.log(
+				`segment ${seg.id}  frames ${seg.startFrame}–${seg.startFrame + seg.frames - 1}  ${seg.hash.slice(0, 12)}  ${seg.items.join(', ')}`
+			);
+		for (const d of program.diagnostics)
+			console.log(`${d.level.toUpperCase()} ${d.item ?? d.clip ?? '-'} ${d.field}: ${d.message}`);
+		console.log(`Saved ${path.relative(process.cwd(), saved)}`);
+	}
+	if (program.diagnostics.some((d) => d.level === 'error')) process.exitCode = 1;
 }
 
 async function motionStillCommand(args) {
 	const file = args[0];
 	const clip = readFlag(args, '--clip');
 	const output = readFlag(args, '--output');
-	if (!file || !clip || !output) {
+	const { loadMotionProject, renderStills, composeSheet, defaultMoments } = await motionModule();
+	const loaded = file
+		? await loadMotionProject(file, { transcript: readFlag(args, '--transcript') })
+		: null;
+	// Program mode draws the whole program (footage and every clip); --clip only times moments.
+	const programMode = loaded?.cutList.mode === 'program';
+	if (!loaded || !output || (!clip && !programMode)) {
 		throw new Error(
-			'Usage: visualfries still <project.vf.json> --clip <id> [--at <moment>]... --output <png>'
+			'Usage: visualfries still <project.vf.json> --clip <id> [--at <moment>]... --output <png>\n' +
+				'       (with "cuts" or "shots", --clip is optional: moments are program moments)'
 		);
 	}
-	const { loadMotionProject, renderStills, composeSheet, defaultMoments } = await motionModule();
-	const loaded = await loadMotionProject(file, { transcript: readFlag(args, '--transcript') });
-	const resolved = loaded.resolved.clips.find((c) => c.id === clip);
+	const resolved = clip ? loaded.resolved.clips.find((c) => c.id === clip) : null;
 	let moments = readAllFlags(args, '--at');
-	if (!moments.length && resolved) moments = defaultMoments(resolved);
-	const stills = await renderStills(
-		loaded,
-		moments.map((at) => ({ clip, at })),
-		{ invalidate: readFlag(args, '--invalidate') }
-	);
+	let stills;
+	if (programMode) {
+		const program = await programModule();
+		if (!moments.length) {
+			moments = resolved
+				? defaultMoments(resolved)
+				: program.defaultProgramMoments((await loadedProgram(loaded)).program);
+		}
+		stills = await program.renderProgramStills(
+			loaded,
+			moments.map((at) => ({ clip: clip ?? undefined, at })),
+			{ invalidate: readFlag(args, '--invalidate') }
+		);
+	} else {
+		if (!moments.length && resolved) moments = defaultMoments(resolved);
+		stills = await renderStills(
+			loaded,
+			moments.map((at) => ({ clip, at })),
+			{ invalidate: readFlag(args, '--invalidate') }
+		);
+	}
 	const png =
 		stills.length === 1
 			? stills[0].png
@@ -1703,7 +1822,7 @@ async function motionStillCommand(args) {
 	console.log(
 		JSON.stringify({
 			output,
-			clip,
+			...(clip ? { clip } : {}),
 			mode: stills[0]?.mode,
 			stills: stills.map((s) => ({ at: s.at, frame: s.frame }))
 		})
@@ -1841,10 +1960,34 @@ async function motionRenderCommand(args) {
 	const output = readFlag(args, '--output');
 	if (!output)
 		throw new Error(
-			'Usage: visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]'
+			'Usage: visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]\n' +
+				'       visualfries render <program.vf.json> --output <dir|video.mp4> [--export video] [--format <WxH>] [--jobs <n>] [--no-cache]'
 		);
 	const { loadMotionProject, renderMotionClips } = await motionModule();
 	const loaded = await loadMotionProject(file, { transcript: readFlag(args, '--transcript') });
+	const programMode = loaded.cutList.mode === 'program';
+	const exportAs = readFlag(args, '--export', programMode ? 'video' : 'inserts');
+	if (!['video', 'inserts'].includes(exportAs))
+		throw new Error(`--export must be video or inserts, got "${exportAs}".`);
+	if (exportAs === 'video') {
+		if (!programMode)
+			throw new Error(
+				'--export video renders a whole program; this project has no "cuts" or "shots". Render its clips (the default), or add a cut list.'
+			);
+		if (readAllFlags(args, '--clip').length)
+			throw new Error('--clip picks clips to render one by one; add --export inserts.');
+		const { renderProgramVideo } = await import('../dist/motion/program-render.js');
+		const result = await renderProgramVideo(loaded, {
+			output,
+			format: readFlag(args, '--format'),
+			jobs: numberFlag(args, '--jobs'),
+			invalidate: readFlag(args, '--invalidate'),
+			fresh: hasFlag(args, '--no-cache'),
+			onProgress: (msg) => console.error(msg)
+		});
+		console.log(JSON.stringify(result, null, 2));
+		return;
+	}
 	const results = await renderMotionClips(loaded, {
 		output,
 		clips: readAllFlags(args, '--clip'),
@@ -1912,6 +2055,7 @@ async function main() {
 	if (command === 'clips') return motionClipsCommand(args);
 	if (command === 'still') return motionStillCommand(args);
 	if (command === 'check') return motionCheckCommand(args);
+	if (command === 'program') return motionProgramCommand(args);
 	if (command === 'matte') return matteCommand(args);
 	if (command === 'cache') return cacheCommand(args);
 	if (command === 'beats') return beatsCommand(args);

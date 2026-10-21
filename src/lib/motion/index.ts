@@ -28,6 +28,7 @@ export {
 } from './primitives.js';
 export type {
 	FootageFrames,
+	FootageRange,
 	MotionWordRef,
 	ResolvedClip,
 	ResolvedCue,
@@ -35,7 +36,35 @@ export type {
 } from './resolve.js';
 export { default as Footage } from './Footage.svelte';
 export { default as Captions } from './Captions.svelte';
-export { footageFrameUrl, subjectBox, type FootageLayer } from './footage.js';
+export {
+	footageFrameAt,
+	footageFrameUrl,
+	sourceFrameUrl,
+	sourceSubjectBox,
+	subjectBox,
+	type FootageFrame,
+	type FootageLayer
+} from './footage.js';
+export {
+	footageAt,
+	programFootageAt,
+	sourceFrameAt,
+	type FootageMap,
+	type FootageView
+} from './footage-map.js';
+export {
+	SHOT_MODULES,
+	mixLayouts,
+	shotAt,
+	shotLayout,
+	shotLayoutAt,
+	shotModule,
+	type Rect as ShotRect,
+	type ShotInput,
+	type ShotLayout,
+	type ShotModule,
+	type ShotSpan
+} from './shots/index.js';
 export {
 	outline,
 	outlineFilter,

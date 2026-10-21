@@ -2,13 +2,17 @@ import { type MotionFont, type MotionMusic, type MotionProject } from './project
 import { type ResolvedBrand } from './brand.js';
 import { type ResolvedStyle } from './style.js';
 import { type MotionWord } from './transcript.js';
+import { type CutList, type ProgramInputs } from './cutlist.js';
+import { type ResolvedProgram } from './program.js';
 import { type ResolvedClip, type ResolvedProject } from './resolve.js';
 import { type BarRow, type BeatsFile, type MusicBeats } from './beat-grid.js';
-import type { SubjectBox } from './resolve.js';
+import { type FootageMap, type FrameRange } from './footage-map.js';
+import type { FootageFrames, SubjectBox } from './resolve.js';
 export type LoadedMotionProject = {
     file: string;
     dir: string;
     project: MotionProject;
+    /** Program-time words the clips resolve against (the program transcript in program mode). */
     words: MotionWord[] | null;
     /** Short hash of the transcript's words and times; changes with every re-take. */
     transcriptHash: string | null;
@@ -22,6 +26,20 @@ export type LoadedMotionProject = {
     brand: LoadedBrand;
     style: LoadedStyle;
     resolved: ResolvedProject;
+    /**
+     * What the program resolves from: the project-level transcript, transcripts of single footage
+     * sources (`footage.<name>.transcript`, source time) and, in program mode only, the probed
+     * footage files whose lengths the cut list needs.
+     */
+    inputs: ProgramInputs;
+    /** Short hashes: project file, transcripts by source, footage files (size and time). */
+    hashes: {
+        project: string;
+        transcript: string | null;
+        transcripts: Record<string, string>;
+        sources: Record<string, string>;
+    };
+    cutList: CutList;
 };
 export type LoadedMusic = {
     music: MotionMusic;
@@ -64,6 +82,17 @@ export declare function loadMotionProject(file: string, opts?: {
  * hear means the analyzer chose the wrong level: set `"tempo": "half"` (or `"double"`).
  */
 export declare function describeMusicGrid(loaded: LoadedMotionProject): string;
+/**
+ * The resolved program for one format (see `resolveProgram`), with the hashes of the files
+ * behind it. `write` also saves it as `.visualfries/program/<format>.json` next to the project.
+ */
+export declare function motionProgram(loaded: LoadedMotionProject, opts?: {
+    format?: string;
+    write?: boolean;
+}): Promise<{
+    program: ResolvedProgram;
+    file: string | null;
+}>;
 /** Throws when a requested clip id does not exist in the project. */
 export declare function assertKnownClips(loaded: LoadedMotionProject, clipIds?: string[]): void;
 /** Throws on errors of the given clips (all clips when omitted), including clips that failed to resolve. */
@@ -72,11 +101,18 @@ export declare function assertNoErrors(loaded: LoadedMotionProject, clipIds?: st
  * What the page may read: whole `roots` (the bundle and extracted footage) and single `files`
  * (declared fonts and assets the project CSS points to). Nothing else in the project is served.
  */
-type BundleResult = {
+export type BundleResult = {
     dir: string;
     html: string;
     roots: string[];
     files: string[];
+    /** Extracted footage and, in program mode, the map from program to source frames. */
+    footage: {
+        frames: Record<string, FootageFrames>;
+        map: FootageMap | null;
+    };
+    /** The project's brand; the program stage sets its tokens on the whole stage. */
+    brand: ResolvedBrand;
 };
 /** Compile the project's blocks together with the stage runtime into one page. */
 export declare function bundleMotionProject(loaded: LoadedMotionProject, clips: ResolvedClip[]): Promise<BundleResult>;
@@ -104,10 +140,11 @@ type PageLike = {
     on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
     close(): Promise<void>;
 };
-type BrowserLike = {
+export type BrowserLike = {
     newPage(opts: object): Promise<PageLike>;
     close(): Promise<void>;
 };
+export declare function launch(): Promise<BrowserLike>;
 export type MotionPage = {
     mode: 'html-in-canvas' | 'dom';
     capture(frame: number): Promise<Buffer>;
@@ -123,12 +160,26 @@ export type MotionPage = {
     }>;
     close(): Promise<void>;
 };
+/** One page with one clip loaded (see `openStagePage`). Exported for tests. */
+export declare function openClip(browser: BrowserLike, bundle: Pick<BundleResult, 'html' | 'roots' | 'files'>, clip: ResolvedClip, opts?: {
+    invalidate?: string;
+    timeout?: number;
+}): Promise<MotionPage>;
+/** What a page loads: one clip (`load`) or a segment of the program (`loadSegment`). */
+export type StageTarget = {
+    /** How errors name it: `Clip "intro"`, `Segment "seg2"`. */
+    name: string;
+    size: [number, number];
+    alpha: boolean;
+    load: 'load' | 'loadSegment';
+    data: unknown;
+};
 /**
- * One page with one clip loaded. Every call fails as soon as the page crashes or stops
- * answering: Playwright leaves a call to a crashed page pending forever, so without this a
- * renderer crash would hang `render` instead of failing it. Exported for tests.
+ * One page with a clip or a segment loaded. Every call fails as soon as the page crashes or
+ * stops answering: Playwright leaves a call to a crashed page pending forever, so without this a
+ * renderer crash would hang `render` instead of failing it.
  */
-export declare function openClip(browser: BrowserLike, bundle: BundleResult, clip: ResolvedClip, opts?: {
+export declare function openStagePage(browser: BrowserLike, bundle: Pick<BundleResult, 'html' | 'roots' | 'files'>, target: StageTarget, opts?: {
     invalidate?: string;
     timeout?: number;
 }): Promise<MotionPage>;
@@ -144,9 +195,24 @@ type VideoInfo = {
 };
 export declare function probeVideo(file: string): Promise<VideoInfo>;
 /**
+ * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
+ * Inserts mode has always used it for its one range, so existing caches stay valid.
+ */
+export declare function footageCacheKey(input: {
+    src: string;
+    matte: string | null;
+    sizes: ([number, number] | null)[];
+    fps: number;
+    range: FrameRange;
+}): string;
+/**
  * Extracts the footage frames the given clips need (with a margin) into
  * `<project>/.visualfries/footage/`, attaches them to the clips and returns the folders to serve.
- * Frames are cached by source, matte, frame rate and range.
+ * Inserts mode extracts one range per footage around the clips. Program mode extracts every
+ * range of every source the program shows (cuts, the handles their transitions need, shots with
+ * a source) plus the margin around what the clips show, each range on its own, and attaches the
+ * footage map that turns program frames into source frames. Each range is cached by source,
+ * matte, frame rate and range.
  */
 export declare function prepareFootage(loaded: LoadedMotionProject, clips: ResolvedClip[]): Promise<string[]>;
 /** Subject box of one greyscale matte frame, in 0–1 coordinates. Exported for tests. */
@@ -226,6 +292,8 @@ export type RenderedClip = {
     /** Set when the clip was rendered against another transcript or music beats than the newest render. */
     stale?: boolean;
 };
+/** Video settings of every finished H.264 file: clips, and programs after their one final encode. */
+export declare const H264_FINAL: string[];
 /** The encoder went away while frames were being piped; the frames themselves were fine. */
 export declare class FramePipeError extends Error {
 }
@@ -244,7 +312,9 @@ export declare function ffmpegFramePipe(args: string[]): FrameSink;
  * ffmpeg in order. A page waits while it is more than a few frames ahead of the encoder, so
  * memory stays flat; frames are deterministic in any order, which `check --determinism` proves.
  */
-export declare function pipeFrames(frames: number, jobs: number, open: () => Promise<Pick<MotionPage, 'capture' | 'close'>>, sink: FrameSink): Promise<void>;
+export declare function pipeFrames(frames: number, jobs: number, open: () => Promise<Pick<MotionPage, 'capture' | 'close'>>, sink: FrameSink, opts?: {
+    signal?: AbortSignal;
+}): Promise<void>;
 export declare function renderMotionClips(loaded: LoadedMotionProject, opts: {
     output: string;
     clips?: string[];

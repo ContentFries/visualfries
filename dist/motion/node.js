@@ -7,15 +7,19 @@ import { once } from 'node:events';
 import { createHash, randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { BrandShape, MotionProjectShape } from './project.js';
+import { BrandShape } from './project.js';
 import { NEUTRAL_BRAND, resolveBrand } from './brand.js';
 import { BUILTIN_STYLES, NEUTRAL_STYLE, resolveStyle } from './style.js';
+import { isProgramProject, parseMotionProject } from './timeline.js';
 import { parseTranscriptWords } from './transcript.js';
+import { resolveCutList } from './cutlist.js';
+import { resolveProgram } from './program.js';
 import { resolveMotionProject } from './resolve.js';
 import { resolveMoment } from './moment.js';
 import { footageFrameRange } from './footage.js';
 import { BeatsFileShape, barRows, formatBarGrid, programBeats } from './beat-grid.js';
 import { fileSha256 } from './beats.js';
+import { footageMap, footageRanges } from './footage-map.js';
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHROMIUM_FLAGS = ['--enable-blink-features=CanvasDrawElement', '--font-render-hinting=none'];
@@ -158,11 +162,27 @@ export function loadStyle(project, dir) {
     const { layers: _layers, neutral: _neutral, ...values } = resolved;
     return { resolved, hash: shortHash(canonical(values)) };
 }
+const wordsHash = (words) => shortHash(JSON.stringify(words.map((w) => [w.raw, w.start, w.end])));
+/** Size, frame count and sound of a footage file, with frames counted at the project rate. */
+async function probeSource(file, fps) {
+    const info = await probeVideo(file);
+    const sound = await ffprobeJson(file, ['-select_streams', 'a', '-show_entries', 'stream=index']);
+    // Counted like prepareFootage counts them, so cut lengths and extracted frames agree.
+    const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
+    return {
+        frames: direct ? info.frames : Math.round(info.duration * fps),
+        duration: info.duration,
+        width: info.width,
+        height: info.height,
+        fps: info.fps,
+        audio: !!sound.streams?.length
+    };
+}
 /** `transcript` overrides the project's transcript (e.g. a re-recorded voiceover); relative to cwd. */
 export async function loadMotionProject(file, opts = {}) {
     const abs = path.resolve(file);
     const dir = path.dirname(abs);
-    const project = MotionProjectShape.parse(JSON.parse(await fs.readFile(abs, 'utf8')));
+    const project = parseMotionProject(JSON.parse(await fs.readFile(abs, 'utf8')), path.basename(abs));
     const transcriptPath = opts.transcript
         ? path.resolve(opts.transcript)
         : project.transcript
@@ -170,9 +190,6 @@ export async function loadMotionProject(file, opts = {}) {
             : null;
     const words = transcriptPath
         ? parseTranscriptWords(JSON.parse(await fs.readFile(transcriptPath, 'utf8')))
-        : null;
-    const transcriptHash = words
-        ? shortHash(JSON.stringify(words.map((w) => [w.raw, w.start, w.end])))
         : null;
     const music = await loadMusic(project, dir);
     const musicBeats = music.map((m) => m.beats).filter((b) => !!b);
@@ -193,20 +210,57 @@ export async function loadMotionProject(file, opts = {}) {
         : null;
     const brand = await loadBrand(project, dir);
     const style = loadStyle(project, dir);
+    const transcripts = {};
+    const sources = {};
+    const hashes = {
+        project: shortHash(await fs.readFile(abs)),
+        transcript: words ? wordsHash(words) : null,
+        transcripts: {},
+        sources: {}
+    };
+    for (const [name, footage] of Object.entries(project.footage ?? {})) {
+        if (footage.transcript) {
+            const file = path.resolve(dir, footage.transcript);
+            transcripts[name] = parseTranscriptWords(JSON.parse(await fs.readFile(file, 'utf8')));
+            hashes.transcripts[name] = wordsHash(transcripts[name]);
+        }
+        const files = [footage.src, footage.matte, footage.audio || undefined]
+            .filter((f) => !!f)
+            .map((f) => path.resolve(dir, f));
+        const stats = await Promise.all(files.map((f) => fs.stat(f).catch(() => null)));
+        hashes.sources[name] = shortHash(JSON.stringify(stats.map((st, i) => [path.relative(dir, files[i]), st?.size, st?.mtimeMs])));
+        if (isProgramProject(project) && stats[0]) {
+            const info = await probeSource(files[0], project.fps);
+            if (footage.audio !== undefined)
+                info.audio = !!footage.audio;
+            sources[name] = info;
+        }
+    }
+    const look = { brand: brand.resolved, style: style.resolved };
+    const inputs = { words, transcripts, sources, music: musicBeats, look };
+    const common = { file: abs, dir, project, music, musicHash, brand, style, inputs, hashes };
+    const cutList = resolveCutList(project, inputs);
+    if (cutList.mode === 'inserts') {
+        return {
+            ...common,
+            words,
+            transcriptHash: hashes.transcript,
+            resolved: resolveMotionProject(project, words, musicBeats, look),
+            cutList
+        };
+    }
+    // Program mode: clips resolve against the program transcript, and a broken cut list is an
+    // error of the project (program time is undefined without it).
+    const resolved = resolveMotionProject(project, cutList.words, musicBeats, look);
+    resolved.diagnostics.unshift(...cutList.diagnostics
+        .filter((d) => d.level !== 'info')
+        .map((d) => ({ level: d.level, field: d.field, message: d.message })));
     return {
-        file: abs,
-        dir,
-        project,
-        words,
-        transcriptHash,
-        music,
-        musicHash,
-        brand,
-        style,
-        resolved: resolveMotionProject(project, words, musicBeats, {
-            brand: brand.resolved,
-            style: style.resolved
-        })
+        ...common,
+        words: cutList.words,
+        transcriptHash: cutList.words ? wordsHash(cutList.words) : null,
+        resolved,
+        cutList
     };
 }
 /**
@@ -239,6 +293,48 @@ export function describeMusicGrid(loaded) {
         ].join('\n'));
     }
     return parts.join('\n\n');
+}
+/** Short content hashes of the files a program's pixels depend on besides footage. */
+async function assetHashes(loaded) {
+    const { project, dir } = loaded;
+    const custom = (name, ext) => (ext.test(name) ? [name] : []);
+    const names = new Set([
+        ...project.clips.map((c) => c.block),
+        ...(project.shots ?? []).flatMap((s) => custom(s.shot, /\.(ts|js)$/)),
+        ...[...(project.cuts ?? []), ...(project.shots ?? []), ...project.clips].flatMap((item) => item.transition
+            ? custom(typeof item.transition === 'string' ? item.transition : item.transition.type, /\.svelte$/)
+            : []),
+        ...(project.fonts ?? []).map((f) => f.src),
+        ...(project.css ?? [])
+    ]);
+    const out = {};
+    for (const name of [...names].sort()) {
+        const file = name.startsWith(BUILTIN_PREFIX) ? blockFile(dir, name) : path.resolve(dir, name);
+        const content = await fs.readFile(file).catch(() => null);
+        if (content)
+            out[name] = shortHash(content);
+    }
+    return out;
+}
+/**
+ * The resolved program for one format (see `resolveProgram`), with the hashes of the files
+ * behind it. `write` also saves it as `.visualfries/program/<format>.json` next to the project.
+ */
+export async function motionProgram(loaded, opts = {}) {
+    const hashes = {
+        ...loaded.hashes,
+        assets: await assetHashes(loaded),
+        music: loaded.musicHash,
+        brand: loaded.brand.hash,
+        style: loaded.style.hash
+    };
+    const program = resolveProgram(loaded.project, { ...loaded.inputs, hashes }, opts);
+    if (!opts.write)
+        return { program, file: null };
+    const file = path.join(loaded.dir, '.visualfries', 'program', `${program.format.name}.json`);
+    await fs.mkdir(path.dirname(file), { recursive: true });
+    await fs.writeFile(file, JSON.stringify(program, null, 2) + '\n');
+    return { program, file };
 }
 /** Throws when a requested clip id does not exist in the project. */
 export function assertKnownClips(loaded, clipIds) {
@@ -369,12 +465,20 @@ export async function bundleMotionProject(loaded, clips) {
         const abs = path.resolve(loaded.dir, file);
         css += rebaseCssUrls(await fs.readFile(abs, 'utf8'), path.dirname(abs), files) + '\n';
     }
-    roots.push(...(await prepareFootage(loaded, clips)));
+    const footage = await extractFootage(loaded, clips);
+    roots.push(...footage.roots);
     const cssBundle = path.join(outDir, 'bundle.css');
     const cssLink = existsSync(cssBundle) ? '<link rel="stylesheet" href="bundle.css">' : '';
     const html = path.join(outDir, 'index.html');
     await fs.writeFile(html, `<!doctype html><meta charset="utf-8">${cssLink}<script>window.__vfFonts=${JSON.stringify(fonts)};window.__vfCss=${JSON.stringify(css)};window.__vfInvalidate=new URLSearchParams(location.search).get('invalidate')||undefined;</script><body><script src="bundle.js"></script></body>`);
-    return { dir: outDir, html, roots, files };
+    return {
+        dir: outDir,
+        html,
+        roots,
+        files,
+        footage: { frames: footage.frames, map: footage.map },
+        brand: loaded.brand.resolved
+    };
 }
 /** Project CSS is inlined into a page elsewhere; make its relative url(...) absolute. */
 function rebaseCssUrls(css, dir, files) {
@@ -404,7 +508,7 @@ export function findChromium() {
     ];
     return candidates.find((c) => c && existsSync(c));
 }
-async function launch() {
+export async function launch() {
     let chromium;
     try {
         ({ chromium } = await import('playwright'));
@@ -427,14 +531,19 @@ const PAGE_TIMEOUT_MS = 60_000;
 function pageMessage(error) {
     return error.message.replace(/^page\.evaluate: (Error: )?/, '').split('\n    at ')[0];
 }
-/**
- * One page with one clip loaded. Every call fails as soon as the page crashes or stops
- * answering: Playwright leaves a call to a crashed page pending forever, so without this a
- * renderer crash would hang `render` instead of failing it. Exported for tests.
- */
+/** One page with one clip loaded (see `openStagePage`). Exported for tests. */
 export async function openClip(browser, bundle, clip, opts = {}) {
+    return openStagePage(browser, bundle, { name: `Clip "${clip.id}"`, size: clip.size, alpha: clip.alpha, load: 'load', data: clip }, opts);
+}
+/**
+ * One page with a clip or a segment loaded. Every call fails as soon as the page crashes or
+ * stops answering: Playwright leaves a call to a crashed page pending forever, so without this a
+ * renderer crash would hang `render` instead of failing it.
+ */
+export async function openStagePage(browser, bundle, target, opts = {}) {
+    const { name } = target;
     const page = await browser.newPage({
-        viewport: { width: clip.size[0], height: clip.size[1] },
+        viewport: { width: target.size[0], height: target.size[1] },
         deviceScaleFactor: 1
     });
     const errors = [];
@@ -450,17 +559,17 @@ export async function openClip(browser, bundle, clip, opts = {}) {
     /** `prefix: message`, unless `settle` already named the clip in it. */
     const named = (prefix, error) => {
         const message = pageMessage(error);
-        return message.startsWith(`Clip "${clip.id}"`) ? message : `${prefix}: ${message}`;
+        return message.startsWith(name) ? message : `${prefix}: ${message}`;
     };
     /** `work`, or an error as soon as the page crashes or `ms` pass. One call at a time. */
     async function settle(what, work, ms = timeout) {
         let timer;
         const failure = new Promise((_, reject) => {
-            const crash = () => reject(new Error(`Clip "${clip.id}": the browser page crashed during ${what} (Chromium's renderer process died).`));
+            const crash = () => reject(new Error(`${name}: the browser page crashed during ${what} (Chromium's renderer process died).`));
             if (crashed)
                 return crash();
             onCrash = crash;
-            timer = setTimeout(() => reject(new Error(`Clip "${clip.id}": ${what} did not finish within ${ms / 1000} s; the page stopped responding (a useFrame or useReady promise that never settles, or an endless loop).`)), ms);
+            timer = setTimeout(() => reject(new Error(`${name}: ${what} did not finish within ${ms / 1000} s; the page stopped responding (a useFrame or useReady promise that never settles, or an endless loop).`)), ms);
         });
         work.catch(() => { }); // still pending when the page crashed; it may reject after the race
         try {
@@ -475,26 +584,29 @@ export async function openClip(browser, bundle, clip, opts = {}) {
     await settle('loading', page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : '')));
     let info;
     try {
-        info = await settle('loading', page.evaluate((data) => window.__vfMotionStage.load(data), clip));
+        info = await settle('loading', page.evaluate(({ load, data }) => window.__vfMotionStage[load](data), {
+            load: target.load,
+            data: target.data
+        }));
     }
     catch (error) {
-        throw new Error([named(`Clip "${clip.id}" failed to load`, error), ...errors].join('\n'));
+        throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
     }
     return {
         mode: info.mode,
         async capture(frame) {
             if (errors.length)
-                throw new Error(`Clip "${clip.id}" page errors:\n${errors.join('\n')}`);
+                throw new Error(`${name} page errors:\n${errors.join('\n')}`);
             let r;
             try {
                 r = await settle(`frame ${frame}`, page.evaluate((n) => window.__vfMotionStage.frame(n, true), frame));
             }
             catch (error) {
-                throw new Error(named(`Clip "${clip.id}", frame ${frame}`, error));
+                throw new Error(named(`${name}, frame ${frame}`, error));
             }
             if (r.image)
                 return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
-            return settle(`frame ${frame}`, page.locator('#vf-stage').screenshot({ omitBackground: clip.alpha, type: 'png' }));
+            return settle(`frame ${frame}`, page.locator('#vf-stage').screenshot({ omitBackground: target.alpha, type: 'png' }));
         },
         async check(frames) {
             // One call runs the whole list, so it gets the frame budget per ten frames.
@@ -675,15 +787,33 @@ function edgeFrame(clips, startFrame, total) {
     return { first: index, last: index };
 }
 /**
+ * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
+ * Inserts mode has always used it for its one range, so existing caches stay valid.
+ */
+export function footageCacheKey(input) {
+    const { src, matte, sizes, fps, range } = input;
+    return createHash('sha1')
+        .update(JSON.stringify({ src, matte, sizes, fps, range, boxes: 1 }))
+        .digest('hex')
+        .slice(0, 12);
+}
+/**
  * Extracts the footage frames the given clips need (with a margin) into
  * `<project>/.visualfries/footage/`, attaches them to the clips and returns the folders to serve.
- * Frames are cached by source, matte, frame rate and range.
+ * Inserts mode extracts one range per footage around the clips. Program mode extracts every
+ * range of every source the program shows (cuts, the handles their transitions need, shots with
+ * a source) plus the margin around what the clips show, each range on its own, and attaches the
+ * footage map that turns program frames into source frames. Each range is cached by source,
+ * matte, frame rate and range.
  */
 export async function prepareFootage(loaded, clips) {
+    return (await extractFootage(loaded, clips)).roots;
+}
+/** `prepareFootage`, also returning the extracted frames and the footage map. */
+async function extractFootage(loaded, clips) {
     const footage = loaded.project.footage ?? {};
     const fps = loaded.project.fps;
-    const roots = [];
-    const frames = {};
+    const sources = [];
     for (const [name, spec] of Object.entries(footage)) {
         const src = path.resolve(loaded.dir, spec.src);
         const matte = spec.matte ? path.resolve(loaded.dir, spec.matte) : null;
@@ -702,119 +832,159 @@ export async function prepareFootage(loaded, clips) {
         // phase whatever range is extracted.
         const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
         const total = direct ? info.frames : Math.round(info.duration * fps);
-        const startFrame = Math.round((spec.start ?? 0) * fps);
-        const margin = spec.margin === 'all' ? total : Math.round((spec.margin ?? FOOTAGE_MARGIN_SECONDS) * fps);
-        // Clips that never overlap the footage hold its nearest edge frame; "all" extracts every frame.
-        const range = spec.margin === 'all'
-            ? { first: 0, last: Math.max(0, total - 1) }
-            : (footageFrameRange(clips, startFrame, total, margin) ??
-                edgeFrame(clips, startFrame, total));
         const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
-        const key = createHash('sha1')
-            .update(JSON.stringify({
-            src,
-            matte,
-            sizes: stats.map((st) => st && [st.size, st.mtimeMs]),
-            fps,
-            range,
-            boxes: 1
-        }))
-            .digest('hex')
-            .slice(0, 12);
-        const dir = path.join(loaded.dir, '.visualfries', 'footage', `${name}-${key}`);
-        if (!existsSync(path.join(dir, 'done.json'))) {
-            const tmp = `${dir}.tmp-${process.pid}-${randomUUID()}`;
-            await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
-            try {
-                const count = range.last - range.first + 1;
-                const seek = direct ? ['-ss', (range.first / fps).toFixed(6)] : [];
-                const pick = direct
-                    ? `fps=${fps}`
-                    : `fps=${fps},trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`;
+        const sizes = stats.map((st) => (st ? [st.size, st.mtimeMs] : null));
+        sources.push({ name, src, matte, info, sizes, direct, total });
+    }
+    const roots = [];
+    const frames = {};
+    const extract = async (source, range) => {
+        const extracted = await extractFootageRange(loaded.dir, source, fps, range);
+        roots.push(extracted.dir);
+        return extracted.range;
+    };
+    const attach = (source, startFrame, ranges) => {
+        frames[source.name] = {
+            url: ranges[0]?.url ?? '',
+            first: ranges[0]?.first ?? 0,
+            last: ranges[0]?.last ?? -1,
+            ranges,
+            total: source.total,
+            width: source.info.width,
+            height: source.info.height,
+            startFrame,
+            subject: !!source.matte,
+            boxes: ranges[0]?.boxes
+        };
+    };
+    if (loaded.cutList.mode === 'inserts') {
+        for (const source of sources) {
+            const spec = footage[source.name];
+            const startFrame = Math.round((spec.start ?? 0) * fps);
+            const margin = spec.margin === 'all'
+                ? source.total
+                : Math.round((spec.margin ?? FOOTAGE_MARGIN_SECONDS) * fps);
+            // Clips that never overlap the footage hold its nearest edge frame; "all" extracts every frame.
+            const range = spec.margin === 'all'
+                ? { first: 0, last: Math.max(0, source.total - 1) }
+                : (footageFrameRange(clips, startFrame, source.total, margin) ??
+                    edgeFrame(clips, startFrame, source.total));
+            attach(source, startFrame, [await extract(source, range)]);
+        }
+        for (const clip of clips)
+            clip.footage = frames;
+        return { roots, frames, map: null };
+    }
+    // Items that fail to resolve are left out; `check` and `program` report them.
+    const program = resolveProgram(loaded.project, loaded.inputs);
+    const map = footageMap(program, Object.fromEntries(sources.map((s) => [s.name, s.total])));
+    const margins = Object.fromEntries(sources.map((s) => {
+        const margin = footage[s.name].margin;
+        return [
+            s.name,
+            margin === 'all' ? s.total : Math.round((margin ?? FOOTAGE_MARGIN_SECONDS) * fps)
+        ];
+    }));
+    // Ranges less than a second apart are extracted as one: fewer decoder runs, few extra frames.
+    const wanted = footageRanges(map, clips, margins, Math.round(fps));
+    for (const source of sources) {
+        const ranges = [];
+        for (const range of wanted[source.name] ?? [])
+            ranges.push(await extract(source, range));
+        attach(source, 0, ranges);
+    }
+    for (const clip of clips) {
+        clip.footage = frames;
+        clip.footageMap = map;
+    }
+    return { roots, frames, map };
+}
+/** Extracts one range of a footage (plate, subject and boxes), or reuses the cached one. */
+async function extractFootageRange(projectDir, source, fps, range) {
+    const { name, src, matte, info, direct, total } = source;
+    const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
+    const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
+    if (!existsSync(path.join(dir, 'done.json'))) {
+        const tmp = `${dir}.tmp-${process.pid}-${randomUUID()}`;
+        await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
+        try {
+            const count = range.last - range.first + 1;
+            const seek = direct ? ['-ss', (range.first / fps).toFixed(6)] : [];
+            const pick = direct
+                ? `fps=${fps}`
+                : `fps=${fps},trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`;
+            await ffmpeg([
+                '-y',
+                ...seek,
+                '-i',
+                src,
+                '-vf',
+                pick,
+                '-frames:v',
+                String(count),
+                '-start_number',
+                String(range.first),
+                '-q:v',
+                '2',
+                path.join(tmp, 'plate', '%06d.jpg')
+            ]);
+            if (matte) {
+                await fs.mkdir(path.join(tmp, 'subject'), { recursive: true });
                 await ffmpeg([
                     '-y',
                     ...seek,
                     '-i',
                     src,
-                    '-vf',
-                    pick,
+                    '-i',
+                    matte,
+                    '-filter_complex',
+                    // The matte is padded before it is cut to the range, so a matte a frame or two
+                    // short holds its last frame even when only the end of the footage is extracted.
+                    `[0:v]${pick}[c];[1:v]fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS[m];[c][m]alphamerge,format=rgba`,
                     '-frames:v',
                     String(count),
                     '-start_number',
                     String(range.first),
-                    '-q:v',
-                    '2',
-                    path.join(tmp, 'plate', '%06d.jpg')
+                    '-compression_level',
+                    '1',
+                    path.join(tmp, 'subject', '%06d.png')
                 ]);
-                if (matte) {
-                    await fs.mkdir(path.join(tmp, 'subject'), { recursive: true });
-                    await ffmpeg([
-                        '-y',
-                        ...seek,
-                        '-i',
-                        src,
-                        '-i',
-                        matte,
-                        '-filter_complex',
-                        // The matte is padded before it is cut to the range, so a matte a frame or two
-                        // short holds its last frame even when only the end of the footage is extracted.
-                        `[0:v]${pick}[c];[1:v]fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS[m];[c][m]alphamerge,format=rgba`,
-                        '-frames:v',
-                        String(count),
-                        '-start_number',
-                        String(range.first),
-                        '-compression_level',
-                        '1',
-                        path.join(tmp, 'subject', '%06d.png')
-                    ]);
-                }
-                const written = (await fs.readdir(path.join(tmp, 'plate'))).length;
-                let boxes;
-                if (matte) {
-                    const cutOuts = (await fs.readdir(path.join(tmp, 'subject'))).length;
-                    if (cutOuts !== written)
-                        throw new Error(`Footage "${name}": ${cutOuts} subject frames for ${written} picture frames; the matte does not cover the clips.`);
-                    boxes = await matteBoxes(matte, info, fps, range, written);
-                }
-                await fs.writeFile(path.join(tmp, 'done.json'), JSON.stringify({
-                    name,
-                    src,
-                    matte,
-                    first: range.first,
-                    last: range.first + written - 1,
-                    total,
-                    width: info.width,
-                    height: info.height,
-                    boxes
-                }));
-                // Publish atomically. If another run published the same frames first, keep theirs:
-                // never delete a published folder another page may be reading.
-                await fs.rename(tmp, dir).catch(async (error) => {
-                    if (!existsSync(path.join(dir, 'done.json')))
-                        throw error;
-                });
             }
-            finally {
-                await fs.rm(tmp, { recursive: true, force: true });
+            const written = (await fs.readdir(path.join(tmp, 'plate'))).length;
+            let boxes;
+            if (matte) {
+                const cutOuts = (await fs.readdir(path.join(tmp, 'subject'))).length;
+                if (cutOuts !== written)
+                    throw new Error(`Footage "${name}": ${cutOuts} subject frames for ${written} picture frames; the matte does not cover the clips.`);
+                boxes = await matteBoxes(matte, info, fps, range, written);
             }
+            await fs.writeFile(path.join(tmp, 'done.json'), JSON.stringify({
+                name,
+                src,
+                matte,
+                first: range.first,
+                last: range.first + written - 1,
+                total,
+                width: info.width,
+                height: info.height,
+                boxes
+            }));
+            // Publish atomically. If another run published the same frames first, keep theirs:
+            // never delete a published folder another page may be reading.
+            await fs.rename(tmp, dir).catch(async (error) => {
+                if (!existsSync(path.join(dir, 'done.json')))
+                    throw error;
+            });
         }
-        const done = JSON.parse(await fs.readFile(path.join(dir, 'done.json'), 'utf8'));
-        frames[name] = {
-            url: originUrl(dir) + '/',
-            first: done.first,
-            last: done.last,
-            total: done.total,
-            width: done.width,
-            height: done.height,
-            startFrame,
-            subject: !!matte,
-            boxes: done.boxes
-        };
-        roots.push(dir);
+        finally {
+            await fs.rm(tmp, { recursive: true, force: true });
+        }
     }
-    for (const clip of clips)
-        clip.footage = frames;
-    return roots;
+    const done = JSON.parse(await fs.readFile(path.join(dir, 'done.json'), 'utf8'));
+    return {
+        dir,
+        range: { url: originUrl(dir) + '/', first: done.first, last: done.last, boxes: done.boxes }
+    };
 }
 /** Width of the downscaled matte the subject boxes are measured on. */
 const BOX_SAMPLE_WIDTH = 160;
@@ -1131,6 +1301,19 @@ function ffmpeg(args, input) {
             p.stdin.end();
     });
 }
+/** Video settings of every finished H.264 file: clips, and programs after their one final encode. */
+export const H264_FINAL = [
+    '-c:v',
+    'libx264',
+    '-crf',
+    '14',
+    '-preset',
+    'medium',
+    '-pix_fmt',
+    'yuv420p',
+    '-movflags',
+    '+faststart'
+];
 /** The encoder went away while frames were being piped; the frames themselves were fine. */
 export class FramePipeError extends Error {
 }
@@ -1207,7 +1390,7 @@ function audioInput(loaded, clip) {
  * ffmpeg in order. A page waits while it is more than a few frames ahead of the encoder, so
  * memory stays flat; frames are deterministic in any order, which `check --determinism` proves.
  */
-export async function pipeFrames(frames, jobs, open, sink) {
+export async function pipeFrames(frames, jobs, open, sink, opts = {}) {
     const ahead = jobs * 2;
     const ready = new Map();
     let next = 0;
@@ -1241,6 +1424,8 @@ export async function pipeFrames(frames, jobs, open, sink) {
                     await new Promise((r) => wake.push(r));
                 if (failed)
                     return;
+                // Another render this one is part of failed: stop at the next frame.
+                opts.signal?.throwIfAborted();
                 ready.set(f, await page.capture(f));
                 notify();
             }
@@ -1347,18 +1532,7 @@ export async function renderMotionClips(loaded, opts) {
                     '-alpha_bits',
                     '16'
                 ]
-                : [
-                    '-c:v',
-                    'libx264',
-                    '-crf',
-                    '14',
-                    '-preset',
-                    'medium',
-                    '-pix_fmt',
-                    'yuv420p',
-                    '-movflags',
-                    '+faststart'
-                ];
+                : H264_FINAL;
             // ffmpeg truncates its output as soon as it opens it, and the piped encode opens it before
             // the first frame. Encode next to the target and replace it only on success, so a failed
             // render keeps the last good file.

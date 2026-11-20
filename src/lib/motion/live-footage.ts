@@ -184,7 +184,7 @@ export function createLiveFootage(
 
 	function player(side: SideName, source: string): Player {
 		const key = `${side}:${source}`;
-		let p = players.get(key);
+		const p = players.get(key);
 		if (p) return p;
 		const src = sources[source];
 		if (!src) throw new Error(`No live proxy for footage "${source}".`);

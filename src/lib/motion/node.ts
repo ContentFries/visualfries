@@ -1126,7 +1126,8 @@ function missingPackages(error: unknown, dir: string, nodePaths: string[]): Erro
 export async function bundleMotionProject(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
-	program?: ResolvedProgram
+	program?: ResolvedProgram,
+	opts: { live?: boolean } = {}
 ): Promise<BundleResult> {
 	const { esbuild, options } = await bundleOptions();
 	const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-motion-'));
@@ -1154,7 +1155,18 @@ export async function bundleMotionProject(
 			.map((b, i) => `${JSON.stringify(b)}: M${i}.animatable`)
 			.join(
 				', '
-			)} }, fonts: window.__vfFonts, css: window.__vfCss, invalidate: window.__vfInvalidate });`
+			)} }, fonts: window.__vfFonts, css: window.__vfCss, invalidate: window.__vfInvalidate });`,
+		// `live`: the same blocks for the real-time player (see `live-player.ts`).
+		...(opts.live
+			? [
+					`import { createProgramPlayer } from ${JSON.stringify(ownModule('live-player'))};`,
+					`window.__vfLive = { createProgramPlayer, blocks: { ${blocks
+						.map((b, i) => `${JSON.stringify(b)}: B${i}`)
+						.join(', ')} }, animatable: { ${blocks
+						.map((b, i) => `${JSON.stringify(b)}: M${i}.animatable`)
+						.join(', ')} } };`
+				]
+			: [])
 	].join('\n');
 
 	await esbuild

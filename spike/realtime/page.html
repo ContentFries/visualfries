@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisualFries live player</title>
+<!--CSS-->
+<script>/*FONTS*/</script>
+<style>
+	:root { --bg: #0d0f14; --panel: #171a22; --text: #e8eaf0; --muted: #8a90a0; --accent: #c6f432; }
+	body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+	main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+	#host { position: relative; width: 100%; overflow: hidden; background: #000; border-radius: 8px; }
+	.bar { display: flex; gap: 12px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+	button { background: var(--accent); color: #111; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+	input[type=range] { flex: 1; min-width: 160px; }
+	#meter, #time { font-variant-numeric: tabular-nums; color: var(--muted); }
+	video.ref { width: 100%; margin-top: 16px; border-radius: 8px; display: none; }
+	label { color: var(--muted); }
+</style>
+<body>
+<main>
+	<div id="host"></div>
+	<div class="bar">
+		<button id="play">Play</button>
+		<input id="scrub" type="range" min="0" max="1000" value="0" step="1">
+		<span id="time">0.00 s</span>
+		<span id="meter">– fps</span>
+		<label><input id="showref" type="checkbox"> render below</label>
+	</div>
+	<video class="ref" id="ref" controls muted></video>
+</main>
+<script src="bundle.js"></script>
+<script type="module">
+	const data = await (await fetch('data.json')).json();
+	const host = document.getElementById('host');
+	const player = await window.__vfLive.createProgramPlayer(host, data.segment, window.__vfLive.blocks, window.__vfLive.animatable, {
+		footage: data.footage, proxySize: data.proxySize, audio: new URLSearchParams(location.search).has('mute') ? undefined : data.audio, fonts: data.fonts
+	});
+	window.__player = player;
+	window.__data = data;
+	const frames = [];
+	window.__frames = frames;
+	player.onFrame((f) => frames.push(f));
+	const playBtn = document.getElementById('play');
+	const scrub = document.getElementById('scrub');
+	const time = document.getElementById('time');
+	const meter = document.getElementById('meter');
+	playBtn.onclick = () => (player.playing ? player.pause() : player.play());
+	let dragging = false;
+	scrub.oninput = () => { dragging = true; player.seek((scrub.value / 1000) * player.duration); };
+	scrub.onchange = () => { dragging = false; };
+	let lastCount = 0, lastAt = performance.now();
+	setInterval(() => {
+		const now = performance.now();
+		const n = frames.length;
+		meter.textContent = player.playing ? `${((n - lastCount) / ((now - lastAt) / 1000)).toFixed(1)} fps` : 'paused';
+		lastCount = n; lastAt = now;
+	}, 1000);
+	(function ui() {
+		requestAnimationFrame(ui);
+		playBtn.textContent = player.playing ? 'Pause' : 'Play';
+		time.textContent = `${player.time.toFixed(2)} / ${player.duration.toFixed(2)} s`;
+		if (!dragging) scrub.value = String(Math.round((player.time / player.duration) * 1000));
+	})();
+	const ref = document.getElementById('ref');
+	document.getElementById('showref').onchange = (e) => {
+		ref.style.display = e.target.checked ? 'block' : 'none';
+		if (!ref.src) ref.src = data.render;
+	};
+	window.__ready = true;
+</script>
+</body>
+</html>

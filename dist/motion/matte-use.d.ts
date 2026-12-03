@@ -13,7 +13,10 @@ import type { ResolvedProgram } from './program.js';
  * one head size comes from all of its frames).
  */
 export type MatteReadOptions = {
-    /** Whether a clip's block draws or measures the subject (`<Subject>`, `subject()`, …). */
+    /**
+     * Whether a clip's block draws or measures the subject (`<Subject>`, `subject()`, …). A clip
+     * whose props name the subject or the clean plate reads it whatever its block.
+     */
     readsSubject: (block: string) => boolean;
     /** Source frames around what a subject-reading clip shows (its `offset` reach), by source. */
     margins?: Record<string, number>;

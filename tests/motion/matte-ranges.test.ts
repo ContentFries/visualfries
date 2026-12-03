@@ -492,6 +492,63 @@ describe.skipIf(!hasFfmpeg)('createRangeMatte', () => {
 		expect(result.matted).toBe(10);
 	}, 120_000);
 
+	it('keeps only the pieces a failed provider run said were done', async () => {
+		const base = passThrough();
+		const provider: MatteProvider = {
+			...base,
+			id: 'batch-died',
+			async segmentMany(chunks, onPiece) {
+				// Pieces 0-3 are written; the run dies before it says piece 3 is done.
+				for (const [i, c] of chunks.entries()) {
+					if (i > 3) break;
+					await base.segment(c);
+					if (i < 3) onPiece?.(i);
+				}
+				throw new Error('provider died');
+			}
+		};
+		const opts = {
+			output: path.join(dir, 'batch-died.mp4'),
+			ranges,
+			warmup: 5,
+			blockFrames: 10,
+			cacheDir: path.join(dir, 'batch-died-cache')
+		};
+		await expect(createRangeMatte(input, { ...opts, provider })).rejects.toThrow(/provider died/);
+		// Only block 20-29 (pieces 0 and 1) was kept; 30-39 needs piece 3 again.
+		const retry = { ...passThrough(), id: 'batch-died' };
+		const result = await createRangeMatte(input, { ...opts, provider: retry });
+		expect(result.matted).toBe(20);
+	}, 120_000);
+
+	it('takes a cache folder relative to the working directory', async () => {
+		const cacheDir = path.relative(process.cwd(), path.join(dir, 'relative-cache'));
+		expect(path.isAbsolute(cacheDir)).toBe(false);
+		const result = await createRangeMatte(input, {
+			output: path.join(dir, 'relative.mp4'),
+			provider: passThrough(),
+			ranges,
+			warmup: 5,
+			blockFrames: 10,
+			cacheDir
+		});
+		expect(result).toMatchObject({ matted: 30, covered: 30 });
+	}, 120_000);
+
+	it.skipIf(process.platform === 'win32')(
+		'refuses a cache path with a line break (it would end up in an ffmpeg list)',
+		async () => {
+			await expect(
+				createRangeMatte(input, {
+					output: path.join(dir, 'newline.mp4'),
+					provider: passThrough(),
+					ranges,
+					cacheDir: path.join(dir, 'bad\nfile /etc/passwd')
+				})
+			).rejects.toThrow(/line break/);
+		}
+	);
+
 	it.skipIf(process.platform === 'win32')(
 		'runs rvm once for every block of a partial matte (the model loads once)',
 		async () => {
@@ -1014,6 +1071,23 @@ describe('blockReadsSubject', () => {
 		await fs.writeFile(path.join(dir, 'lib', 'index.ts'), "export * from './tracking.js';\n");
 		expect(await blockReadsSubject(dir, 'Follow.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Index.svelte')).toBe(true);
+		// A package may draw the subject: counted, except the runtime VisualFries ships itself.
+		await fs.writeFile(
+			path.join(dir, 'Pkg.svelte'),
+			"<script>import { glow } from 'some-effects';</script>\n"
+		);
+		await fs.writeFile(
+			path.join(dir, 'Own.svelte'),
+			"<script>import gsap from 'gsap'; import { onMount } from 'svelte'; import { Text } from 'visualfries/motion';</script>\n"
+		);
+		expect(await blockReadsSubject(dir, 'Pkg.svelte')).toBe(true);
+		expect(await blockReadsSubject(dir, 'Own.svelte')).toBe(false);
+		// More project files than it follows: counted as reading.
+		await fs.mkdir(path.join(dir, 'chain'));
+		for (let i = 0; i < 205; i++)
+			await fs.writeFile(path.join(dir, 'chain', `m${i}.js`), `import './m${i + 1}.js';\n`);
+		await fs.writeFile(path.join(dir, 'Long.svelte'), "<script>import './chain/m0.js';</script>\n");
+		expect(await blockReadsSubject(dir, 'Long.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Hole.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Canvas.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Plain.svelte')).toBe(false);
@@ -1063,6 +1137,49 @@ describe.skipIf(!hasFfmpeg)('matteProject', () => {
 		);
 		const [again] = await matteProject(loaded, { ...settings, provider: passThrough() });
 		expect(again).toMatchObject({ matted: 0, written: false, fullSeconds: null });
+		await fs.rm(dir, { recursive: true, force: true });
+	}, 120_000);
+
+	it('keeps a full matte made before (no ranges file) unless forced', async () => {
+		const { dir, loaded } = await project(
+			{ matte: 'talk.matte.mp4' },
+			{ shots: [{ id: 'b', shot: 'behind', from: 0.2, until: 0.4 }] }
+		);
+		const matte = path.join(dir, 'talk.matte.mp4');
+		// A whole-video matte of every frame (as `matte <video>` writes it): left as it is.
+		await fs.copyFile(path.join(dir, 'talk.mp4'), matte);
+		const before = await fs.readFile(matte);
+		const provider = passThrough();
+		const [kept] = await matteProject(loaded, { provider, warmup: 3, blockFrames: 30 });
+		expect(kept).toMatchObject({ covered: 120, matted: 0, written: false });
+		expect(provider.calls).toEqual([]);
+		expect((await fs.readFile(matte)).equals(before)).toBe(true);
+		expect(existsSync(`${matte}.ranges.json`)).toBe(false);
+		expect(matteReportLines([kept])[0]).toMatch(/120 of 120 frames covered.*up to date/);
+		// --force mattes what the program reads instead.
+		const [forced] = await matteProject(loaded, {
+			provider: passThrough(),
+			warmup: 3,
+			blockFrames: 30,
+			force: true
+		});
+		expect(forced.written).toBe(true);
+		expect(forced.covered).toBeLessThan(120);
+		await fs.rm(dir, { recursive: true, force: true });
+	}, 120_000);
+
+	it('makes a matte without a ranges file again when it is not as long as the video', async () => {
+		const { dir, loaded } = await project(
+			{ matte: 'talk.matte.mp4' },
+			{ shots: [{ id: 'b', shot: 'behind', from: 0.2, until: 0.4 }] }
+		);
+		ffmpeg(['-i', path.join(dir, 'talk.mp4'), '-frames:v', '60', path.join(dir, 'talk.matte.mp4')]);
+		const [made] = await matteProject(loaded, {
+			provider: passThrough(),
+			warmup: 3,
+			blockFrames: 30
+		});
+		expect(made.written).toBe(true);
 		await fs.rm(dir, { recursive: true, force: true });
 	}, 120_000);
 

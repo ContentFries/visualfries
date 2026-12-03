@@ -721,8 +721,8 @@ async function segmentChunks(
 /**
  * `segmentChunks` in one provider run: every piece is cut first, then segmented together. Each
  * mask is kept as soon as the provider says it is written (`onPiece`), so a run stopped later
- * keeps it; masks of a provider that does not say are taken when the run ends, also when it
- * failed on a later piece.
+ * keeps it; masks of a provider that does not say are taken when the run ends well. A failed
+ * run keeps only the pieces it said were done.
  */
 async function segmentBatch(
 	input: string,
@@ -765,7 +765,8 @@ const BATCH_PIECES = 64;
  * One `segmentMany` run over `group` (pieces `from`… of the batch). Masks are taken one after
  * another while the provider goes on. A failure to keep one is held until every other mask of
  * the run is taken (so they stay cached) and then thrown; it never surfaces as an unhandled
- * rejection.
+ * rejection. When the run fails, only the pieces it said were done are kept: the piece it was
+ * writing may be cut short.
  */
 async function segmentGroup(
 	group: MatteChunk[],
@@ -787,9 +788,18 @@ async function segmentGroup(
 		(error: unknown) => ({ error })
 	);
 	await taking;
-	for (const i of group.keys()) await keep(i, !!run);
+	if (!run) for (const i of group.keys()) await keep(i, false);
 	if (kept) throw (kept as { error: unknown }).error;
 	if (run) throw run.error;
+}
+
+/** Throws for a path with a line break: in an ffmpeg list it would start another line. */
+function refuseLineBreaks(paths: string[]) {
+	const bad = paths.find((p) => /[\r\n]/.test(p));
+	if (bad !== undefined)
+		throw new Error(
+			`The matte cannot use a path with a line break: ${JSON.stringify(bad)}. Rename the folder.`
+		);
 }
 
 /**
@@ -804,6 +814,7 @@ async function joinMasks(
 	work: string,
 	skip = 0
 ): Promise<void> {
+	refuseLineBreaks(parts);
 	const list = path.join(work, `list-${randomUUID()}.txt`);
 	await fs.writeFile(list, parts.map((f) => `file '${f.replace(/'/g, "'\\''")}'`).join('\n'));
 	await fs.mkdir(path.dirname(path.resolve(output)), { recursive: true });
@@ -1131,6 +1142,9 @@ export async function createRangeMatte(
 	refuseOverwrite(input, opts.output);
 	const provider = opts.provider ?? rvmMatte();
 	const started = Date.now();
+	// Absolute: the paths end up in ffmpeg lists, which read relative ones from their own folder.
+	const cacheDir = path.resolve(opts.cacheDir);
+	refuseLineBreaks([cacheDir]);
 	const info = await constantVideo(input);
 	checkRanges(opts.ranges, info.frames);
 	const source = await fileFingerprint(input);
@@ -1162,8 +1176,8 @@ export async function createRangeMatte(
 		size,
 		warmup,
 		chunkFrames,
-		dirname: opts.cacheDir,
-		file: (k) => path.join(opts.cacheDir, `${keyOf(k)}.mp4`)
+		dirname: cacheDir,
+		file: (k) => path.join(cacheDir, `${keyOf(k)}.mp4`)
 	};
 	const covered = blockRuns(blocks).map((run) => ({
 		first: blockFramesOf(run.first, size, info.frames).first,

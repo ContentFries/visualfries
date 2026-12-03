@@ -107,6 +107,7 @@ Work like an editor, in this order; each step ends on its criterion:
    or moves a matte-reading shot or clip, or moves a cut under one; `check` and `render` stop
    and name the seconds when it is needed. Add `--format <WxH>` for each extra frame size you
    render. A 9:16 frame from 16:9 footage follows the head everywhere, so it mattes every frame.
+   A full matte made before with `matte <video>` is kept; `--force` swaps it for a partial one.
 4. **Check.** Run `visualfries program <project>` and `visualfries check <project>
 --determinism`. Done when `program` prints no error, you can say why each warning is
    acceptable, and `check` reports every segment as passing.

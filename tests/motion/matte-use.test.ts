@@ -45,6 +45,25 @@ describe('matteReads: where a program reads a matte', () => {
 		expect(reads({ shots: [{ id: 'a', shot: 'full', from: 1, until: 3 }] })).toEqual({});
 	});
 
+	it('reads a full shot with a numeric headroom over the whole shot (a tall head backs off)', () => {
+		// With a tall enough head (a selfie) the layout backs off to keep the room above it; no
+		// made-up subject has to be that tall for the shot to count.
+		const { talk } = reads({
+			shots: [{ id: 'h', shot: 'full', from: 2, until: 4, params: { headroom: 0.3 } }]
+		});
+		expect(holds(talk, 60, 119)).toBe(true);
+		expect(reads1(talk, 200)).toBe(false);
+	});
+
+	it('reads a clip whose props name the subject or the clean plate', () => {
+		const clip = (props: object) => ({
+			clips: [{ id: 'c', block: 'Any.svelte', from: 5, until: 6, props }]
+		});
+		expect(reads(clip({ layer: 'subject' }))).not.toEqual({});
+		expect(reads(clip({ look: { layer: 'clean' } }))).not.toEqual({});
+		expect(reads(clip({ text: 'hello' }))).toEqual({});
+	});
+
 	it('reads nothing of footage without a matte', () => {
 		const p = resolveProgram(
 			parseMotionProject({

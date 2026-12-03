@@ -20,6 +20,15 @@ import { DEFAULT_INSERT_HANDLES } from './inserts.js';
 const SUBJECT_WORD = /subject|clean/i;
 /** Local files a block imports (`./x.svelte`, `../lib/y.js`). */
 const LOCAL_IMPORT = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
+/** Packages a block imports (`three`, `@scope/fx/glow.js`). */
+const PACKAGE_IMPORT = /(?:from|import)\s*\(?\s*['"]([^./'"][^'"]*)['"]/g;
+/**
+ * Packages that never draw the subject on their own: the runtime VisualFries bundles its own
+ * copies of, and VisualFries itself (its subject parts are named in the block that uses them).
+ */
+const RUNTIME_PACKAGE = /^(svelte|gsap|visualfries)(\/|$)|^node:/;
+/** Project files followed from one block at most; past that the block counts as reading. */
+const MAX_FILES = 200;
 /**
  * The files an import of `file` can name, as the block bundler resolves it: the file, with an
  * extension added, a TypeScript file for the `.js` name it compiles to, or a folder's index.
@@ -34,21 +43,27 @@ function importCandidates(file) {
 }
 /**
  * Whether a block draws or measures the subject: its file, or a file of the project it imports,
- * names it. Files of VisualFries itself are not followed (only its subject blocks name it).
+ * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
+ * imports more files than are followed. Files of VisualFries itself are not followed (only its
+ * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
  */
 export async function blockReadsSubject(dir, block) {
     const seen = new Set();
+    let read = 0;
     // The engine's own folder (`motion/`, which holds `blocks/`).
     const own = path.dirname(path.dirname(blockFile(dir, '@visualfries/subject')));
     const visit = async (file) => {
-        if (seen.has(file) || seen.size > 200)
+        if (seen.has(file))
             return false;
         seen.add(file);
         const text = await fs.readFile(file, 'utf8').catch(() => null);
         if (text === null)
             return false;
-        if (SUBJECT_WORD.test(text))
+        if (++read > MAX_FILES || SUBJECT_WORD.test(text))
             return true;
+        for (const [, name] of text.matchAll(PACKAGE_IMPORT))
+            if (!RUNTIME_PACKAGE.test(name))
+                return true;
         for (const [, ref] of text.matchAll(LOCAL_IMPORT)) {
             const next = path.resolve(path.dirname(file), ref);
             if (next.startsWith(own + path.sep))
@@ -296,11 +311,22 @@ async function staleRangesFile(plan) {
     return coveredFrames(plan).then(() => false, () => true);
 }
 /**
+ * Whether the footage's matte was made for every frame (`matte <video>`): it has no ranges file
+ * and as many frames as the video.
+ */
+async function fullMatte(plan) {
+    if (!existsSync(plan.matte) || existsSync(rangesFileOf(plan.matte)))
+        return false;
+    const info = await probeVideo(plan.matte).catch(() => null);
+    return info?.frames === plan.frames;
+}
+/**
  * `visualfries matte <project>`: for each footage with a `matte`, mattes only the frames the
  * program reads it at (see `projectMattePlan`), plus what an earlier run covered, into one
  * full-length matte at that path, black elsewhere, with its ranges file. Blocks matted before
  * are reused from `.visualfries/matte/<footage>/`. A footage whose matte the program never reads
- * gets a black matte when it has none, and an existing matte is left as it is. `loaded` keeps
+ * gets a black matte when it has none, and an existing matte is left as it is. A full matte made
+ * before (no ranges file, every frame) covers everything and is left alone unless `force`. `loaded` keeps
  * the hashes of the mattes it was loaded with: load the project again before drawing with it.
  */
 export async function matteProject(loaded, opts) {
@@ -315,6 +341,13 @@ export async function matteProject(loaded, opts) {
 /** One footage of `matteProject`. */
 async function mattePlan(loaded, plan, opts) {
     const base = { footage: plan.name, matte: plan.matte, frames: plan.frames, fps: plan.fps };
+    const { force, ...run } = opts;
+    if (!force && (await fullMatte(plan))) {
+        opts.onProgress?.(`matte: footage "${plan.name}": ${plan.matte} covers every frame already; it stays as it is (--force mattes only what the program reads)`);
+        const ranges = [{ first: 0, last: plan.frames - 1 }];
+        const covered = plan.frames;
+        return { ...base, covered, matted: 0, ranges, seconds: 0, fullSeconds: null, written: false };
+    }
     // A matte nothing reads stays as it is, unless its ranges file no longer matches it (a new
     // recording, a run stopped half way): then it is made again, so running this recovers.
     if (!plan.ranges.length && existsSync(plan.matte) && !(await staleRangesFile(plan))) {
@@ -327,7 +360,7 @@ async function mattePlan(loaded, plan, opts) {
     const count = `${ranges.length} range${ranges.length === 1 ? '' : 's'}`;
     opts.onProgress?.(`matte: footage "${plan.name}": ${count} (${rangeSeconds(ranges, plan.fps) || 'none'})`);
     const r = await createRangeMatte(plan.src, {
-        ...opts,
+        ...run,
         output: plan.matte,
         ranges,
         cacheDir: path.join(loaded.dir, '.visualfries', 'matte', plan.name)

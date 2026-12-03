@@ -5,7 +5,9 @@ import { type ResolvedProgram } from './program.js';
 import { type RangeMatteOptions } from './matte.js';
 /**
  * Whether a block draws or measures the subject: its file, or a file of the project it imports,
- * names it. Files of VisualFries itself are not followed (only its subject blocks name it).
+ * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
+ * imports more files than are followed. Files of VisualFries itself are not followed (only its
+ * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
  */
 export declare function blockReadsSubject(dir: string, block: string): Promise<boolean>;
 /** Matte reads of `program` by footage, in source frames at the project rate. */
@@ -66,13 +68,17 @@ export type ProjectMatteReport = {
     fullSeconds: number | null;
     written: boolean;
 };
-type RunOptions = Omit<RangeMatteOptions, 'output' | 'ranges' | 'cacheDir'>;
+type RunOptions = Omit<RangeMatteOptions, 'output' | 'ranges' | 'cacheDir'> & {
+    /** Matte what the program reads also over a full matte made before (no ranges file). */
+    force?: boolean;
+};
 /**
  * `visualfries matte <project>`: for each footage with a `matte`, mattes only the frames the
  * program reads it at (see `projectMattePlan`), plus what an earlier run covered, into one
  * full-length matte at that path, black elsewhere, with its ranges file. Blocks matted before
  * are reused from `.visualfries/matte/<footage>/`. A footage whose matte the program never reads
- * gets a black matte when it has none, and an existing matte is left as it is. `loaded` keeps
+ * gets a black matte when it has none, and an existing matte is left as it is. A full matte made
+ * before (no ranges file, every frame) covers everything and is left alone unless `force`. `loaded` keeps
  * the hashes of the mattes it was loaded with: load the project again before drawing with it.
  */
 export declare function matteProject(loaded: LoadedMotionProject, opts: RunOptions & {

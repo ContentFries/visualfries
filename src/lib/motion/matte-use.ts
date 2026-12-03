@@ -27,7 +27,10 @@ import { transitionModule } from './transitions/index.js';
  */
 
 export type MatteReadOptions = {
-	/** Whether a clip's block draws or measures the subject (`<Subject>`, `subject()`, …). */
+	/**
+	 * Whether a clip's block draws or measures the subject (`<Subject>`, `subject()`, …). A clip
+	 * whose props name the subject or the clean plate reads it whatever its block.
+	 */
 	readsSubject: (block: string) => boolean;
 	/** Source frames around what a subject-reading clip shows (its `offset` reach), by source. */
 	margins?: Record<string, number>;
@@ -136,6 +139,20 @@ function framingReads(program: Program, map: FootageMap) {
 }
 
 /**
+ * Whether a clip's props name the subject or the clean plate (`"layer": "subject"` handed to a
+ * block that passes it on to `<Footage>`). Any mention counts, as in a block's files.
+ */
+const propsReadSubject = (props: unknown) => /subject|clean/i.test(JSON.stringify(props) ?? '');
+
+/**
+ * Whether a shot reads the matte over its whole length: its framing followed a made-up subject,
+ * it needs the matte, or it keeps room above the head (`headroom`), which backs the shot off for
+ * a head taller than any made-up subject (a selfie).
+ */
+const shotReads = (s: ProgramShot, framed: Set<string>) =>
+	framed.has(s.id) || !!shotModule(s.shot)?.needsMatte || typeof s.params.headroom === 'number';
+
+/**
  * Source frames on each side of a read that the subject's measures reach: the smoothing window,
  * twice over when a shot keeps the head in (how high the head gets is a smoothed low percentile
  * of tops already taken over a window, see `headTopOf` in framing.ts).
@@ -173,7 +190,7 @@ export function matteReads(program: Program, opts: MatteReadOptions): Record<str
 		drawn.add(Math.max(0, span.startFrame), span.startFrame + span.frames - 1);
 	const byShot = (s: Pick<ProgramShot, 'startFrame' | 'frames'>) =>
 		drawn.add(Math.max(0, s.startFrame), Math.min(program.frames, s.startFrame + s.frames) - 1);
-	for (const s of program.shots) if (shots.has(s.id) || shotModule(s.shot)?.needsMatte) byShot(s);
+	for (const s of program.shots) if (shotReads(s, shots)) byShot(s);
 	for (const clip of program.clips)
 		if (clip.layer === 'behind') {
 			const { first, last } = shownFrames(clip, program);
@@ -188,7 +205,7 @@ export function matteReads(program: Program, opts: MatteReadOptions): Record<str
 	for (const f of drawn.list())
 		for (const v of footageAt(map, f)) add(v.source, v.frame - smooth, v.frame + smooth);
 	for (const clip of program.clips) {
-		if (!opts.readsSubject(clip.block)) continue;
+		if (!opts.readsSubject(clip.block) && !propsReadSubject(clip.props)) continue;
 		const { first, last } = shownFrames(clip, program);
 		for (let f = first; f <= last; f++)
 			for (const v of footageAt(map, f)) {

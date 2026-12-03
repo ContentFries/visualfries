@@ -1068,7 +1068,12 @@ a list of shot kinds: the engine lays every frame out for a few made-up speakers
 layout changes with the speaker reads the matte. A `full` shot of footage at the frame's own
 aspect ratio does not; a `punch`, `strip` or `window`, a shot with keys that scale or turn about
 the face, and every frame of 16:9 footage in a 9:16 frame do, over the whole shot (a shot frames
-one head size measured over all its frames). Each read gets the half second the subject is
+one head size measured over all its frames). A shot with a numeric `headroom` reads it over
+the whole shot too (a tall head, as in a selfie, makes it back off). A block reads the matte
+when its file or a project file it imports mentions the subject or the clean plate, when it
+imports a package other than Svelte, GSAP or VisualFries, or when it imports more than 200
+files; a clip reads it when its props mention `subject` or `clean` (`"layer": "subject"` handed
+on to `<Footage>`). Each read gets the half second the subject is
 smoothed over (a second when a shot has a numeric `headroom`, which smooths twice), then one
 second on each side; a bound that lands inside a word of the footage's `transcript` moves out
 into the pause next to it, and ranges less than three seconds apart are joined. The excerpts are
@@ -1085,11 +1090,14 @@ depends on what was matted around it; a model that segments every frame on its o
 `--provider fal`, gets no warm-up). Each piece is cut from the video with a seek (frame-exact,
 also when the picture starts after the sound), pieces go to local RVM in runs of up to 64 (the model
 loads once per run), each block enters the cache as soon as its piece is written (a run that fails or is
-stopped keeps the finished ones; work files sit in `.visualfries/matte/<footage>/tmp` meanwhile), and running it again after an edit mattes only
+stopped keeps the ones the provider said were done; work files sit in `.visualfries/matte/<footage>/tmp` meanwhile), and running it again after an edit mattes only
 blocks it has not matted before. Frames an earlier run covered stay covered
 (another `--format`, an earlier version of the edit), and a matte that would not change is left
 alone (the program's segments stay cached). A footage whose matte the program does not read
 gets an all-black matte when the file does not exist yet, and an existing one is left as it is.
+A full matte made before (`matte <video>`: no ranges file, as many frames as the video) already
+covers every frame and is left as it is; `--force` replaces it with one of only what the program
+reads.
 The matte and its ranges file are written next to their final names and renamed into place,
 the ranges file first, so a run stopped half way leaves a ranges file the matte does not match:
 an error, never a black matte taken for a full one. A matte path that is a footage's video,

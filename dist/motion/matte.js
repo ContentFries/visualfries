@@ -525,20 +525,26 @@ async function segmentBatch(input, info, chunks, provider, work, opts) {
 const BATCH_PIECES = 64;
 /**
  * One `segmentMany` run over `group` (pieces `from`… of the batch). Masks are taken one after
- * another while the provider goes on; a failure to keep one is held until the run ends, so it
- * never surfaces as an unhandled rejection.
+ * another while the provider goes on. A failure to keep one is held until every other mask of
+ * the run is taken (so they stay cached) and then thrown; it never surfaces as an unhandled
+ * rejection.
  */
 async function segmentGroup(group, from, provider, take) {
+    let kept = null;
+    const keep = (i, failed) => take(from + i, failed).catch((error) => {
+        kept ??= { error };
+    });
     let taking = Promise.resolve();
     const run = await provider.segmentMany(group, (i) => {
         if (i < 0 || i >= group.length)
             return;
-        taking = taking.then(() => take(from + i, true));
-        taking.catch(() => { });
+        taking = taking.then(() => keep(i, true));
     }).then(() => null, (error) => ({ error }));
     await taking;
     for (const i of group.keys())
-        await take(from + i, !!run);
+        await keep(i, !!run);
+    if (kept)
+        throw kept.error;
     if (run)
         throw run.error;
 }

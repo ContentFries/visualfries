@@ -150,6 +150,7 @@ export type BundleResult = {
      */
     props: Record<string, Record<string, unknown>>;
 };
+export declare function blockFile(dir: string, block: string): string;
 /** The package ships .js; tests bundle straight from the TypeScript source. */
 export declare const ownModule: (name: string) => string;
 /**
@@ -196,7 +197,6 @@ export declare function bundleOptions(): Promise<{
  * keep esbuild's own message and its notes.
  */
 export declare function missingPackages(error: unknown, dir: string, nodePaths: string[]): Error | null;
-export declare function blockFile(dir: string, block: string): string;
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
  * program the pages draw when it is not the project's own (an excerpt): its footage map then

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import {
 	commandMatte,
 	createRangeMatte,
@@ -460,6 +460,38 @@ describe.skipIf(!hasFfmpeg)('createRangeMatte', () => {
 		}
 	}, 120_000);
 
+	it('keeps caching later blocks when keeping one fails, then fails with that error', async () => {
+		const base = passThrough();
+		const provider: MatteProvider = {
+			...base,
+			id: 'batch-retain',
+			async segmentMany(chunks, onPiece) {
+				for (const [i, c] of chunks.entries()) {
+					await base.segment(c);
+					onPiece?.(i);
+				}
+			}
+		};
+		const opts = {
+			output: path.join(dir, 'batch-retain.mp4'),
+			ranges,
+			warmup: 5,
+			blockFrames: 10,
+			cacheDir: path.join(dir, 'batch-retain-cache')
+		};
+		// Keeping the first block (20-29) fails once, as on a full disk; the others can be kept.
+		const rename = vi.spyOn(fs, 'rename').mockRejectedValueOnce(new Error('disk full'));
+		try {
+			await expect(createRangeMatte(input, { ...opts, provider })).rejects.toThrow(/disk full/);
+		} finally {
+			rename.mockRestore();
+		}
+		// Blocks 30-39 and 80-89 were kept after the failure: only block 20-29 is matted again.
+		const retry = { ...passThrough(), id: 'batch-retain' };
+		const result = await createRangeMatte(input, { ...opts, provider: retry });
+		expect(result.matted).toBe(10);
+	}, 120_000);
+
 	it.skipIf(process.platform === 'win32')(
 		'runs rvm once for every block of a partial matte (the model loads once)',
 		async () => {
@@ -825,6 +857,21 @@ describe.skipIf(!hasFfmpeg)('matteProject edge cases', () => {
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 
+	it('refuses a matte whose ranges file would overwrite a file the project reads', async () => {
+		const { dir, write } = await setup({
+			matte: 'talk.matte.mp4',
+			transcript: 'talk.matte.mp4.ranges.json'
+		});
+		await fs.writeFile(
+			path.join(dir, 'talk.matte.mp4.ranges.json'),
+			JSON.stringify({ words: [{ text: 'hi', start: 0.1, end: 0.4 }] })
+		);
+		await expect(projectMattePlan(await write())).rejects.toThrow(
+			/its matte talk\.matte\.mp4 would overwrite the transcript of footage "talk" with its ranges file/
+		);
+		await fs.rm(dir, { recursive: true, force: true });
+	});
+
 	it('refuses a matte path that reaches the recording through a symlinked folder', async () => {
 		const { dir, write } = await setup({ matte: 'linked/talk.mp4' });
 		await fs.symlink(dir, path.join(dir, 'linked'));
@@ -950,6 +997,23 @@ describe('blockReadsSubject', () => {
 			path.join(dir, 'Canvas.svelte'),
 			"<script>const p = clip.picture('clean');</script>\n"
 		);
+		// TypeScript imports name the built file: `./tracking.js` is tracking.ts, as the bundler finds it.
+		await fs.writeFile(
+			path.join(dir, 'Follow.svelte'),
+			'<script lang="ts">import { follow } from \'./lib/tracking.js\';</script>\n'
+		);
+		await fs.mkdir(path.join(dir, 'lib'));
+		await fs.writeFile(
+			path.join(dir, 'lib', 'tracking.ts'),
+			'export const follow = (clip: any) => clip.subject();\n'
+		);
+		await fs.writeFile(
+			path.join(dir, 'Index.svelte'),
+			"<script>import { follow } from './lib';</script>\n"
+		);
+		await fs.writeFile(path.join(dir, 'lib', 'index.ts'), "export * from './tracking.js';\n");
+		expect(await blockReadsSubject(dir, 'Follow.svelte')).toBe(true);
+		expect(await blockReadsSubject(dir, 'Index.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Hole.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Canvas.svelte')).toBe(true);
 		expect(await blockReadsSubject(dir, 'Plain.svelte')).toBe(false);

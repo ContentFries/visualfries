@@ -33,6 +33,19 @@ const SUBJECT_WORD = /subject|clean/i;
 const LOCAL_IMPORT = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
 /**
+ * The files an import of `file` can name, as the block bundler resolves it: the file, with an
+ * extension added, a TypeScript file for the `.js` name it compiles to, or a folder's index.
+ */
+function importCandidates(file: string): string[] {
+	const ts = /\.(m|c)?js$/.exec(file);
+	const swapped = ts
+		? [file.slice(0, ts.index) + `.${ts[1] ?? ''}ts`, file.slice(0, ts.index) + '.tsx']
+		: [];
+	const index = ['ts', 'js'].map((ext) => path.join(file, `index.${ext}`));
+	return [file, ...swapped, `${file}.ts`, `${file}.js`, ...index];
+}
+
+/**
  * Whether a block draws or measures the subject: its file, or a file of the project it imports,
  * names it. Files of VisualFries itself are not followed (only its subject blocks name it).
  */
@@ -49,8 +62,7 @@ export async function blockReadsSubject(dir: string, block: string): Promise<boo
 		for (const [, ref] of text.matchAll(LOCAL_IMPORT)) {
 			const next = path.resolve(path.dirname(file), ref);
 			if (next.startsWith(own + path.sep)) continue;
-			for (const candidate of [next, `${next}.ts`, `${next}.js`])
-				if (await visit(candidate)) return true;
+			for (const candidate of importCandidates(next)) if (await visit(candidate)) return true;
 		}
 		return false;
 	};
@@ -143,12 +155,19 @@ function refuseOverwrites(loaded: LoadedMotionProject) {
 	for (const [name, spec] of footage) {
 		if (!spec.matte) continue;
 		const matte = realPath(path.resolve(loaded.dir, spec.matte));
-		const taken = used.get(matte);
-		if (taken)
-			throw new Error(
-				`Footage "${name}": its matte ${spec.matte} would overwrite ${taken}. Give the matte its own file name.`
-			);
+		// The matte and its ranges file are both written.
+		for (const [file, how] of [
+			[matte, ''],
+			[rangesFileOf(matte), ' with its ranges file']
+		] as const) {
+			const taken = used.get(file);
+			if (taken)
+				throw new Error(
+					`Footage "${name}": its matte ${spec.matte} would overwrite ${taken}${how}. Give the matte its own file name.`
+				);
+		}
 		used.set(matte, `the matte of footage "${name}"`);
+		used.set(rangesFileOf(matte), `the ranges file of the matte of footage "${name}"`);
 	}
 }
 
@@ -374,7 +393,8 @@ type RunOptions = Omit<RangeMatteOptions, 'output' | 'ranges' | 'cacheDir'>;
  * program reads it at (see `projectMattePlan`), plus what an earlier run covered, into one
  * full-length matte at that path, black elsewhere, with its ranges file. Blocks matted before
  * are reused from `.visualfries/matte/<footage>/`. A footage whose matte the program never reads
- * gets a black matte when it has none, and an existing matte is left as it is.
+ * gets a black matte when it has none, and an existing matte is left as it is. `loaded` keeps
+ * the hashes of the mattes it was loaded with: load the project again before drawing with it.
  */
 export async function matteProject(
 	loaded: LoadedMotionProject,

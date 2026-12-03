@@ -72,7 +72,8 @@ type RunOptions = Omit<RangeMatteOptions, 'output' | 'ranges' | 'cacheDir'>;
  * program reads it at (see `projectMattePlan`), plus what an earlier run covered, into one
  * full-length matte at that path, black elsewhere, with its ranges file. Blocks matted before
  * are reused from `.visualfries/matte/<footage>/`. A footage whose matte the program never reads
- * gets a black matte when it has none, and an existing matte is left as it is.
+ * gets a black matte when it has none, and an existing matte is left as it is. `loaded` keeps
+ * the hashes of the mattes it was loaded with: load the project again before drawing with it.
  */
 export declare function matteProject(loaded: LoadedMotionProject, opts: RunOptions & {
     formats?: string[];

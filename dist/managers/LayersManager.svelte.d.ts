@@ -149,6 +149,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -161,6 +163,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -351,6 +354,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -363,6 +368,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -776,6 +782,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -788,6 +796,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -978,6 +987,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -990,6 +1001,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -1426,6 +1438,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -1438,6 +1452,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -1628,6 +1643,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -1640,6 +1657,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -2074,6 +2092,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -2086,6 +2106,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -2276,6 +2297,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -2288,6 +2311,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -2733,6 +2757,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -2745,6 +2771,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -2935,6 +2962,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -2947,6 +2976,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -3408,6 +3438,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -3420,6 +3452,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -3610,6 +3643,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -3622,6 +3657,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -4054,6 +4090,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -4066,6 +4104,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -4256,6 +4295,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -4268,6 +4309,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -4655,6 +4697,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -4667,6 +4711,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -4857,6 +4902,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -4869,6 +4916,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -5263,6 +5311,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                             type?: "fromData" | undefined;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         type: "byIndex";
@@ -5275,6 +5325,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -5465,6 +5516,8 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         type?: "fromData" | undefined;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     type: "byIndex";
@@ -5477,6 +5530,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;

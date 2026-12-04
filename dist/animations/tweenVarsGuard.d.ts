@@ -6,6 +6,11 @@ export declare function blockedTweenVarKey(key: string): string | null;
  */
 export declare function badTweenCallback(key: string, value: unknown): string | null;
 export declare function isTweenCallbackKey(key: string): boolean;
+export declare function isTweenEaseKey(key: string): boolean;
+/** Why a scene may not use this ease, or null when it may. `""` leaves GSAP's default. */
+export declare function easeProblem(ease: string): string | null;
+/** Why the value of `ease` or `yoyoEase` cannot reach GSAP, or null when it can. */
+export declare function badTweenEase(key: string, value: unknown): string | null;
 export declare const TWEEN_VALUE_PROBLEM = "is not allowed in tween vars: a value must be a number, string, boolean, null, a fromData lookup or a byIndex expression. Nested objects such as css, keyframes or startAt are not supported.";
 /** The kind of a scene's tween var value, or null when it is none GSAP may get. */
 export declare function tweenVarValueKind(value: unknown): 'primitive' | 'fromData' | 'byIndex' | null;

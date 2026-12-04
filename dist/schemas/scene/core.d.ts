@@ -550,6 +550,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -562,6 +564,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -698,6 +701,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -839,6 +844,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -864,6 +871,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -1033,6 +1041,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -1045,6 +1055,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -1181,6 +1192,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -1322,6 +1335,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -1347,6 +1362,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -2232,6 +2248,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -2244,6 +2262,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -2380,6 +2399,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -2521,6 +2542,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -2546,6 +2569,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -2715,6 +2739,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -2727,6 +2753,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -2863,6 +2890,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -3004,6 +3033,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -3029,6 +3060,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -3937,6 +3969,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -3949,6 +3983,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -4085,6 +4120,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -4226,6 +4263,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -4251,6 +4290,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -4420,6 +4460,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -4432,6 +4474,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -4568,6 +4611,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -4709,6 +4754,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -4734,6 +4781,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -5640,6 +5688,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -5652,6 +5702,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -5788,6 +5839,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -5929,6 +5982,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -5954,6 +6009,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -6123,6 +6179,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -6135,6 +6193,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -6271,6 +6330,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -6412,6 +6473,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -6437,6 +6500,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -7354,6 +7418,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -7366,6 +7432,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -7502,6 +7569,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -7643,6 +7712,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -7668,6 +7739,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -7837,6 +7909,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -7849,6 +7923,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -7985,6 +8060,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -8126,6 +8203,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -8151,6 +8230,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -9126,6 +9206,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -9138,6 +9220,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -9274,6 +9357,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -9415,6 +9500,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -9440,6 +9527,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -9609,6 +9697,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -9621,6 +9711,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -9757,6 +9848,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -9898,6 +9991,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -9923,6 +10018,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -10827,6 +10923,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -10839,6 +10937,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -10975,6 +11074,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -11116,6 +11217,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -11141,6 +11244,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -11310,6 +11414,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -11322,6 +11428,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -11458,6 +11565,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -11599,6 +11708,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -11624,6 +11735,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -12430,6 +12542,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -12442,6 +12556,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -12578,6 +12693,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -12719,6 +12836,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -12744,6 +12863,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -12913,6 +13033,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -12925,6 +13047,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -13061,6 +13184,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -13202,6 +13327,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -13227,6 +13354,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -14046,6 +14174,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -14058,6 +14188,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -14194,6 +14325,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -14335,6 +14468,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -14360,6 +14495,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -14529,6 +14665,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -14541,6 +14679,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -14677,6 +14816,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -14818,6 +14959,8 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -14843,6 +14986,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -16047,6 +16191,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -16059,6 +16205,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -16195,6 +16342,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -16336,6 +16485,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -16361,6 +16512,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -16530,6 +16682,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -16542,6 +16696,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -16678,6 +16833,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -16819,6 +16976,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -16844,6 +17003,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -17729,6 +17889,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -17741,6 +17903,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -17877,6 +18040,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -18018,6 +18183,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -18043,6 +18210,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -18212,6 +18380,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -18224,6 +18394,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -18360,6 +18531,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -18501,6 +18674,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -18526,6 +18701,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -19434,6 +19610,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -19446,6 +19624,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -19582,6 +19761,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -19723,6 +19904,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -19748,6 +19931,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -19917,6 +20101,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -19929,6 +20115,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -20065,6 +20252,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -20206,6 +20395,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -20231,6 +20422,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -21137,6 +21329,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -21149,6 +21343,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -21285,6 +21480,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -21426,6 +21623,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -21451,6 +21650,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -21620,6 +21820,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -21632,6 +21834,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -21768,6 +21971,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -21909,6 +22114,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -21934,6 +22141,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -22851,6 +23059,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -22863,6 +23073,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -22999,6 +23210,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -23140,6 +23353,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -23165,6 +23380,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -23334,6 +23550,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -23346,6 +23564,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -23482,6 +23701,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -23623,6 +23844,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -23648,6 +23871,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -24623,6 +24847,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -24635,6 +24861,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -24771,6 +24998,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -24912,6 +25141,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -24937,6 +25168,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -25106,6 +25338,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -25118,6 +25352,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -25254,6 +25489,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -25395,6 +25632,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -25420,6 +25659,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -26324,6 +26564,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -26336,6 +26578,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -26472,6 +26715,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -26613,6 +26858,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -26638,6 +26885,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -26807,6 +27055,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -26819,6 +27069,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -26955,6 +27206,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -27096,6 +27349,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -27121,6 +27376,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -27927,6 +28183,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -27939,6 +28197,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -28075,6 +28334,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -28216,6 +28477,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -28241,6 +28504,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -28410,6 +28674,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -28422,6 +28688,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -28558,6 +28825,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -28699,6 +28968,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -28724,6 +28995,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -29543,6 +29815,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     } | undefined;
                                     duration?: string | number | boolean | {
                                         fromData: string;
@@ -29555,6 +29829,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
                                     ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -29691,6 +29966,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: string;
                                             fallbackValue?: string | number | boolean | null | undefined;
                                         } | null | undefined;
+                                        ease?: string | undefined;
+                                        yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -29832,6 +30109,8 @@ export declare const SceneShape: z.ZodObject<{
                                             expression: z.ZodString;
                                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                         }, z.core.$strip>]>>;
+                                        ease: z.ZodOptional<z.ZodString>;
+                                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                         type: "byIndex";
                                         expression: string;
@@ -29857,6 +30136,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -30026,6 +30306,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 } | undefined;
                                 duration?: string | number | boolean | {
                                     fromData: string;
@@ -30038,6 +30320,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -30174,6 +30457,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: string;
                                         fallbackValue?: string | number | boolean | null | undefined;
                                     } | null | undefined;
+                                    ease?: string | undefined;
+                                    yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -30315,6 +30600,8 @@ export declare const SceneShape: z.ZodObject<{
                                         expression: z.ZodString;
                                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                     }, z.core.$strip>]>>;
+                                    ease: z.ZodOptional<z.ZodString>;
+                                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                     type: "byIndex";
                                     expression: string;
@@ -30340,6 +30627,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;

@@ -138,6 +138,9 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 	const MISSING_SOURCE = 'file:///tmp/visualfries-no-such-source.mp4';
 	let dir: string;
 	let sourceUrl: string;
+	// A 15 fps source, and a 50 fps source whose last picture lies at 1.12 s.
+	let sourceUrl15: string;
+	let sourceUrl50: string;
 
 	type Clip = ReturnType<typeof clip>;
 	const clip = (
@@ -218,6 +221,23 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		]);
 		expect(made.status).toBe(0);
 		sourceUrl = pathToFileURL(source).href;
+		const makeSource = (name: string, rate: number, duration: number) => {
+			const file = path.join(dir, name);
+			const result = spawnSync('ffmpeg', [
+				'-y',
+				'-f',
+				'lavfi',
+				'-i',
+				`testsrc=size=64x48:rate=${rate}:duration=${duration}`,
+				'-pix_fmt',
+				'yuv420p',
+				file
+			]);
+			expect(result.status).toBe(0);
+			return pathToFileURL(file).href;
+		};
+		sourceUrl15 = makeSource('source15.mp4', 15, 4);
+		sourceUrl50 = makeSource('source50.mp4', 50, 1.14);
 	}, 60_000);
 
 	afterAll(async () => {
@@ -465,17 +485,21 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		// Word-based cuts put `source.startAt` anywhere: 0.0123 s is frame 0.37, 1.517 s is
 		// frame 45.51. A chunk must draw every frame with the picture a render of the whole
 		// scene draws there.
+		type DrawnClip = { sourceStartAt: number; timelineStartAt?: number; url?: string };
 		const drawn = async (
 			name: string,
-			sourceStartAt: number,
+			clipInput: DrawnClip,
 			fromFrame: number,
 			toFrame: number
 		): Promise<Buffer[]> => {
-			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt: 0, timelineEndAt: 4 };
+			const { sourceStartAt, timelineStartAt = 0 } = clipInput;
+			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt, timelineEndAt: 4 };
 			const settings = { fps: FPS, duration: 4 };
+			const component = clip('video', timelineStartAt, 4, sourceStartAt);
+			if (clipInput.url) component.source.url = clipInput.url;
 			const { picture } = await prepare(name, {
 				settings,
-				layers: [{ id: 'media', components: [clip('video', 0, 4, sourceStartAt)] }],
+				layers: [{ id: 'media', components: [component] }],
 				fromFrame,
 				toFrame
 			});
@@ -487,29 +511,86 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			return pictures;
 		};
 
+		// The frames of chunks from `cuts` whose picture is not the one of the whole render.
+		const differingFrames = async (
+			name: string,
+			clipInput: DrawnClip,
+			range: { from: number; to: number; cuts: number[]; chunkTo?: number }
+		): Promise<string[]> => {
+			const whole = await drawn(`${name}-whole`, clipInput, range.from, range.to);
+			const differing: string[] = [];
+			for (const cut of range.cuts) {
+				const chunk = await drawn(
+					`${name}-chunk-${cut}`,
+					clipInput,
+					cut,
+					range.chunkTo ?? range.to
+				);
+				chunk.forEach((pic, offset) => {
+					if (!pic.equals(whole[cut - range.from + offset]))
+						differing.push(`chunk ${cut}: frame ${cut + offset}`);
+				});
+			}
+			return differing;
+		};
+
 		for (const sourceStartAt of [0.0123, 1.517]) {
 			it(`draws the pictures of the whole render from source start ${sourceStartAt}`, async () => {
 				const tag = String(sourceStartAt).replace('.', '_');
-				const whole = await drawn(`whole-${tag}`, sourceStartAt, 0, 100);
-				const differing: string[] = [];
-				for (const cut of [37, 60, 91]) {
-					const chunk = await drawn(`chunk-${cut}-${tag}`, sourceStartAt, cut, 100);
-					chunk.forEach((pic, offset) => {
-						if (!pic.equals(whole[cut + offset]))
-							differing.push(`chunk ${cut}: frame ${cut + offset}`);
-					});
-				}
-				expect(differing).toEqual([]);
+				expect(
+					await differingFrames(tag, { sourceStartAt }, { from: 0, to: 100, cuts: [37, 60, 91] })
+				).toEqual([]);
 			}, 120_000);
 		}
 
 		it('draws the source frame the page asks for, also on the first frame of a chunk', async () => {
 			// Source start 0.0123 s: the page asks for frame f on scene frame f. A clip with
 			// source start 0 has those pictures.
-			const reference = await drawn('reference', 0, 60, 63);
-			const chunk = await drawn('chunk-60', 0.0123, 60, 63);
+			const reference = await drawn('reference', { sourceStartAt: 0 }, 60, 63);
+			const chunk = await drawn('chunk-60', { sourceStartAt: 0.0123 }, 60, 63);
 
 			expect(chunk.map((pic, offset) => pic.equals(reference[offset]))).toEqual([true, true, true]);
+		}, 60_000);
+
+		it('draws the source frame the page asks for on the first frame of the clip', async () => {
+			// Source start 1.517 s is frame 45.51: the page asks for frame 45 on scene frame 0,
+			// the same frame a clip from 1.5 s shows there.
+			const reference = await drawn('clip-start-reference', { sourceStartAt: 1.5 }, 0, 3);
+			const clipStart = await drawn('clip-start', { sourceStartAt: 1.517 }, 0, 3);
+
+			expect(clipStart.map((pic, offset) => pic.equals(reference[offset]))).toEqual([
+				true,
+				true,
+				true
+			]);
+		}, 60_000);
+
+		it('draws the frame the page asks for after the window when the two starts lie apart', async () => {
+			// Timeline start 0.03 s (frame 0.9), source start 0.003 s (frame 0.09): the page asks
+			// for frame 60 on scene frame 60, where the window of a chunk [60, 61) keys frame 59.
+			const clipInput = { sourceStartAt: 0.003, timelineStartAt: 0.03 };
+			expect(
+				await differingFrames('apart', clipInput, { from: 1, to: 70, cuts: [60], chunkTo: 61 })
+			).toEqual([]);
+		}, 60_000);
+
+		it('holds the picture of a source with fewer frames than the scene across a chunk start', async () => {
+			for (const sourceStartAt of [0, 0.012]) {
+				const tag = String(sourceStartAt).replace('.', '_');
+				const clipInput = { sourceStartAt, url: sourceUrl15 };
+				expect(
+					await differingFrames(`fps15-${tag}`, clipInput, { from: 0, to: 40, cuts: [1, 7, 20] })
+				).toEqual([]);
+			}
+		}, 120_000);
+
+		it('draws a chunk that starts after the last picture of the source but before its end', async () => {
+			// 50 fps source, last picture at 1.12 s, end at 1.14 s; source start 0.018 s. The
+			// window of a chunk from scene frame 33 starts at frame 34 (1.133 s).
+			const clipInput = { sourceStartAt: 0.018, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-end', clipInput, { from: 0, to: 34, cuts: [33] })
+			).toEqual([]);
 		}, 60_000);
 	});
 

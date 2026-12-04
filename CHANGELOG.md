@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.14.0...visualfries-v0.15.0) (2026-12-04)
+
+
+### Features
+
+* **matte:** matte only the frames a program reads ([#146](https://github.com/ContentFries/visualfries/issues/146)) ([6d6129b](https://github.com/ContentFries/visualfries/commit/6d6129bcb125415c76e3a8624eb262650fd59a28))
+
 ## [0.14.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.13.0...visualfries-v0.14.0) (2026-11-23)
 
 

@@ -72,13 +72,6 @@ describe('frame range resolution', () => {
 		});
 	});
 
-	it('renders frames one by one when asked to, though they are contiguous', () => {
-		expect(resolveFrameRanges([0, 1, 2], 'server', true)).toEqual({
-			activeRange: null,
-			mediaPreparationRange: { fromFrame: 0, toFrame: 3 }
-		});
-	});
-
 	it('has no ranges when no frames are requested', () => {
 		expect(resolveFrameRanges([], 'server')).toEqual({
 			activeRange: null,

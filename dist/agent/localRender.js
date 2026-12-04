@@ -468,8 +468,7 @@ export async function renderSceneLocally(options) {
     let browser;
     let activeStreamEncoder;
     try {
-        // Frames for QA at another rate than the scene render one by one, at their own times.
-        const { activeRange, mediaPreparationRange } = resolveFrameRanges(options.frameIndices, options.environment, framesOnly && options.fps !== parsed.settings.fps);
+        const { activeRange, mediaPreparationRange } = resolveFrameRanges(options.frameIndices, options.environment);
         assertRangeFrameRate(activeRange, options.fps, parsed.settings.fps);
         const effectiveRanges = activeRange
             ? resolveEffectiveRenderRanges({

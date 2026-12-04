@@ -409,6 +409,8 @@ You can define complex custom animations on the fly. The system supports a GSAP-
 }
 ```
 
+`vars` animate styles and transforms only. Each value is a number, string, boolean, `null`, a `fromData` lookup or a `byIndex` expression; an object or array is rejected by the schema and dropped by the builder, so GSAP's nested vars (`css`, `keyframes`, `startAt`, `attr`, `modifiers`, plugins) are not available. `from` holds the same kind of values one level deep, and `stagger` keeps only `each`, `amount`, `from`, `grid`, `axis`, `ease` and the `fromData` timing keys (`type`, `dataKey`, `referencePoint`). Keys that would write into the element itself are rejected and dropped too: `innerHTML`, `outerHTML`, `attr`, `text`, `setHTMLUnsafe`, `insertAdjacentHTML`, `srcdoc`, `src`, `href`, `__proto__`, `constructor`, `prototype` and any key starting with `on` (case does not matter), also inside `from`. GSAP's callbacks (`onComplete` and the like, plus their `*Params`) are kept only when code passes a function; a scene cannot hold one. The builder also drops a key that names a method of the target element. `fromData` and `byIndex` values reach the tween only when they are a number, string, boolean or `null`, and `fallbackValue` must be one of those too.
+
 **Example: Glitch Effect**
 
 ```typescript

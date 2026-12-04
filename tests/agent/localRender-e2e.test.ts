@@ -214,7 +214,14 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			// frames longer than the sound, and the encoder padded the gap with silence at the end.
 			const tone = path.join(dir, 'tone.wav');
 			const made = spawnSync('ffmpeg', [
-				'-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', tone
+				'-v',
+				'error',
+				'-y',
+				'-f',
+				'lavfi',
+				'-i',
+				'sine=frequency=440:duration=4',
+				tone
 			]);
 			expect(made.status).toBe(0);
 			const trimmed = {
@@ -239,7 +246,13 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 				frameIndices: Array.from({ length: 40 }, (_, frame) => frame)
 			});
 			const probe = spawnSync('ffprobe', [
-				'-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', result.audio.path!
+				'-v',
+				'error',
+				'-show_entries',
+				'format=duration',
+				'-of',
+				'csv=p=0',
+				result.audio.path!
 			]);
 			const soundSec = Number(probe.stdout.toString().trim());
 			const pictureSec = result.frames.count / 10;

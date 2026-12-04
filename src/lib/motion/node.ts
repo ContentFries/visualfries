@@ -983,7 +983,7 @@ const BUILTIN_BLOCKS: Record<string, string> = {
 	subject: 'SubjectLayer.svelte'
 };
 
-function blockFile(dir: string, block: string): string {
+export function blockFile(dir: string, block: string): string {
 	if (!block.startsWith(BUILTIN_PREFIX)) return path.resolve(dir, block);
 	const file = BUILTIN_BLOCKS[block.slice(BUILTIN_PREFIX.length)];
 	return file ? path.join(HERE, 'blocks', file) : path.join(HERE, 'blocks', '__missing__');
@@ -1129,6 +1129,9 @@ export async function bundleMotionProject(
 	clips: ResolvedClip[],
 	program?: ResolvedProgram
 ): Promise<BundleResult> {
+	// A project without cuts or shots can draw any footage frame: a partial matte must cover all
+	// of them (programs check their own reads before they bundle).
+	await (await import('./matte-project.js')).assertClipsMatteCovers(loaded);
 	const { esbuild, options } = await bundleOptions();
 	const outDir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-motion-'));
 	const stageModule = ownModule('stage');
@@ -1566,7 +1569,7 @@ async function serveAllowed(
 
 // ---------------------------------------------------------------- footage
 
-type VideoInfo = {
+export type VideoInfo = {
 	width: number;
 	height: number;
 	fps: number;
@@ -1703,7 +1706,7 @@ async function cleanHashInput(clean: NonNullable<MotionFootage['clean']>, dir: s
 }
 
 /** Default seconds extracted around the clips, for `offset` and delayed copies. */
-const FOOTAGE_MARGIN_SECONDS = 2;
+export const FOOTAGE_MARGIN_SECONDS = 2;
 
 function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
 	if (total <= 0) return { first: 0, last: 0 };

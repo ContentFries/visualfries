@@ -1,6 +1,6 @@
 import { AnimationSetup } from './AnimationSetup.js';
 import { compileByIndexExpression } from './byIndexExpression.js';
-import { badTweenCallback, droppedTweenVarKey, isTweenCallbackKey, isTweenPrimitive, primitiveFallback, sanitizeStagger, tweenVarValueKind, TWEEN_VALUE_PROBLEM } from './tweenVarsGuard.js';
+import { badTweenCallback, badTweenEase, droppedTweenVarKey, isTweenCallbackKey, isTweenEaseKey, isTweenPrimitive, primitiveFallback, sanitizeStagger, tweenVarValueKind, TWEEN_VALUE_PROBLEM } from './tweenVarsGuard.js';
 import { get } from 'lodash-es';
 import { v4 as uuidv4 } from 'uuid';
 export class AnimationBuilder {
@@ -105,6 +105,8 @@ export class AnimationBuilder {
             return null;
         if (isTweenCallbackKey(key))
             return badTweenCallback(key, value);
+        if (isTweenEaseKey(key))
+            return badTweenEase(key, value);
         return tweenVarValueKind(value) ? null : `"${key}" ${TWEEN_VALUE_PROBLEM}`;
     }
     resolveTweenVar(key, valueDefinition, resolvedSoFar, targets, inFrom) {
@@ -118,7 +120,7 @@ export class AnimationBuilder {
             return this.resolveTweenStagger(valueDefinition, resolvedSoFar.duration);
         }
         if (key === 'textShadow') {
-            return this.mergeTextShadow(valueDefinition);
+            return this.resolveTextShadow(valueDefinition);
         }
         // A function from code, or its params; droppedTweenVarValue let nothing else through.
         if (isTweenCallbackKey(key))
@@ -133,13 +135,13 @@ export class AnimationBuilder {
             return undefined;
         return this.engineAdaptor.resolveStagger(value, this.animationContext, typeof duration === 'number' ? duration : undefined);
     }
-    // Merge the animation's shadow with the component's own so both effects show.
-    mergeTextShadow(animationShadow) {
+    // Resolve the animation's shadow, then merge it with the component's own so both effects show.
+    resolveTextShadow(definition) {
+        const resolved = this.resolveValue(definition, 'textShadow');
         const originalShadow = this.animationContext.getData('textShadow');
-        const isSet = (shadow) => Boolean(shadow) && shadow !== 'none';
-        return isSet(originalShadow) && isSet(animationShadow)
-            ? `${originalShadow}, ${animationShadow}`
-            : animationShadow;
+        if (typeof resolved === 'function')
+            return (i) => mergeTextShadows(originalShadow, resolved(i));
+        return mergeTextShadows(originalShadow, resolved);
     }
     isObject(value) {
         return typeof value === 'object' && value !== null;
@@ -289,4 +291,12 @@ export class AnimationBuilder {
         }
         return `${baseTime}+=${offset}`;
     }
+}
+function isShadowSet(shadow) {
+    return Boolean(shadow) && shadow !== 'none';
+}
+function mergeTextShadows(originalShadow, animationShadow) {
+    return isShadowSet(originalShadow) && isShadowSet(animationShadow)
+        ? `${originalShadow}, ${animationShadow}`
+        : animationShadow;
 }

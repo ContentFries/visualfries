@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { coerceValidNumber, coerceNumber, coercePositiveNumber, coerceNormalizedNumber, coerceNonNegativeNumber, coerceInteger } from './utils.js';
 import { byIndexExpressionError, MAX_BY_INDEX_EXPRESSION_LENGTH } from '../../animations/byIndexExpression.js';
-import { blockedTweenVarKey, TWEEN_VALUE_PROBLEM } from '../../animations/tweenVarsGuard.js';
+import { blockedTweenVarKey, easeProblem, TWEEN_VALUE_PROBLEM } from '../../animations/tweenVarsGuard.js';
 // A lookup's fallbackValue reaches GSAP as it is, so it may only be a primitive.
 const TweenPrimitiveShape = z.union([z.string(), z.number(), z.boolean(), z.null()], {
     error: 'An object fallbackValue is not allowed in tween vars: use a number, string, boolean or null.'
@@ -54,6 +54,16 @@ const PropertyValueShape = z.union([
     PropertyFromDataShape, // For { fromData: "key", mode?, fallbackValue? }
     DynamicByIndexValueShape // For { type: "byIndex", expression: "..." }
 ]);
+// An ease name, or a config ease with small numbers: GSAP builds it when the tween is created, and
+// a huge one (`rough({points: 2147483647})`) would freeze the editor and the render worker.
+const EASE_TYPE_PROBLEM = 'A data lookup or other non-string ease is not allowed in tween vars: use an ease name such as power2.out.';
+const EaseShape = z.string({ error: EASE_TYPE_PROBLEM }).superRefine((ease, ctx) => {
+    const problem = easeProblem(ease);
+    if (problem)
+        ctx.addIssue({ code: 'custom', message: problem });
+});
+// `true` makes GSAP play the ease backwards on the yoyo.
+const YoyoEaseShape = z.union([z.boolean(), EaseShape], { error: EASE_TYPE_PROBLEM });
 // === Stagger Definition ===
 const StaggerObjectShape = z
     .object({
@@ -69,7 +79,7 @@ const StaggerObjectShape = z
     ])
         .optional(),
     axis: z.enum(['x', 'y']).optional(),
-    ease: z.string().optional(), // Easing function string
+    ease: EaseShape.optional(), // Easing function string
     amount: coerceValidNumber().optional()
 })
     .refine((data) => !(data.type === 'fromData' && !data.dataKey), {
@@ -132,7 +142,9 @@ const BaseAnimatablePropertiesObject = z
     rotation: PropertyValueShape.optional(),
     width: PropertyValueShape.optional(),
     height: PropertyValueShape.optional(),
-    color: PropertyValueShape.optional()
+    color: PropertyValueShape.optional(),
+    ease: EaseShape.optional(),
+    yoyoEase: YoyoEaseShape.optional()
     // ... add more common animatable properties explicitly
 })
     .catchall(TweenVarValueShape); // ANY other property must also be a primitive or a lookup
@@ -144,7 +156,8 @@ const TweenVarsObjectShape = z
     from: BaseAnimatableProperties.optional(),
     // Tween control properties (not animatable states themselves, but control the tween)
     duration: PropertyValueShape.optional(), // Can be a number, or fromData for dynamic duration
-    ease: z.string().optional(),
+    ease: EaseShape.optional(),
+    yoyoEase: YoyoEaseShape.optional(),
     delay: PropertyValueShape.optional(), // Can be a number, or fromData
     stagger: StaggerShape.optional(),
     onStart: TweenCallbackShape,

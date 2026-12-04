@@ -890,6 +890,8 @@ export declare const AnimationShape: z.ZodObject<{
                             expression: string;
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
+                        ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                     } | undefined;
                     duration?: string | number | boolean | {
                         fromData: string;
@@ -902,6 +904,7 @@ export declare const AnimationShape: z.ZodObject<{
                         fallbackValue?: string | number | boolean | null | undefined;
                     } | null | undefined;
                     ease?: string | undefined;
+                    yoyoEase?: string | boolean | undefined;
                     delay?: string | number | boolean | {
                         fromData: string;
                         type?: "fromData" | undefined;
@@ -1038,6 +1041,8 @@ export declare const AnimationShape: z.ZodObject<{
                             expression: string;
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
+                        ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                     }>, z.ZodObject<{
                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -1179,6 +1184,8 @@ export declare const AnimationShape: z.ZodObject<{
                             expression: z.ZodString;
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
+                        ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                     }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                         type: "byIndex";
                         expression: string;
@@ -1204,6 +1211,7 @@ export declare const AnimationShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                     }, z.core.$strip>]>>;
                     ease: z.ZodOptional<z.ZodString>;
+                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
@@ -1373,6 +1381,8 @@ export declare const AnimationShape: z.ZodObject<{
                         expression: string;
                         fallbackValue?: string | number | boolean | null | undefined;
                     } | null | undefined;
+                    ease?: string | undefined;
+                    yoyoEase?: string | boolean | undefined;
                 } | undefined;
                 duration?: string | number | boolean | {
                     fromData: string;
@@ -1385,6 +1395,7 @@ export declare const AnimationShape: z.ZodObject<{
                     fallbackValue?: string | number | boolean | null | undefined;
                 } | null | undefined;
                 ease?: string | undefined;
+                yoyoEase?: string | boolean | undefined;
                 delay?: string | number | boolean | {
                     fromData: string;
                     type?: "fromData" | undefined;
@@ -1521,6 +1532,8 @@ export declare const AnimationShape: z.ZodObject<{
                         expression: string;
                         fallbackValue?: string | number | boolean | null | undefined;
                     } | null | undefined;
+                    ease?: string | undefined;
+                    yoyoEase?: string | boolean | undefined;
                 }>, z.ZodObject<{
                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -1662,6 +1675,8 @@ export declare const AnimationShape: z.ZodObject<{
                         expression: z.ZodString;
                         fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                     }, z.core.$strip>]>>;
+                    ease: z.ZodOptional<z.ZodString>;
+                    yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                 }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                     type: "byIndex";
                     expression: string;
@@ -1687,6 +1702,7 @@ export declare const AnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                 }, z.core.$strip>]>>;
                 ease: z.ZodOptional<z.ZodString>;
+                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
@@ -2306,6 +2322,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -2318,6 +2336,7 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -2454,6 +2473,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -2595,6 +2616,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -2620,6 +2643,7 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -2789,6 +2813,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -2801,6 +2827,7 @@ export declare const ComponentBaseShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -2937,6 +2964,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -3078,6 +3107,8 @@ export declare const ComponentBaseShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -3103,6 +3134,7 @@ export declare const ComponentBaseShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -3989,6 +4021,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -4001,6 +4035,7 @@ export declare const TextComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -4137,6 +4172,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -4278,6 +4315,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -4303,6 +4342,7 @@ export declare const TextComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -4472,6 +4512,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -4484,6 +4526,7 @@ export declare const TextComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -4620,6 +4663,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -4761,6 +4806,8 @@ export declare const TextComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -4786,6 +4833,7 @@ export declare const TextComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -5675,6 +5723,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -5687,6 +5737,7 @@ export declare const ImageComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -5823,6 +5874,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -5964,6 +6017,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -5989,6 +6044,7 @@ export declare const ImageComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -6158,6 +6214,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -6170,6 +6228,7 @@ export declare const ImageComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -6306,6 +6365,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -6447,6 +6508,8 @@ export declare const ImageComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -6472,6 +6535,7 @@ export declare const ImageComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -7384,6 +7448,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -7396,6 +7462,7 @@ export declare const GifComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -7532,6 +7599,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -7673,6 +7742,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -7698,6 +7769,7 @@ export declare const GifComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -7867,6 +7939,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -7879,6 +7953,7 @@ export declare const GifComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -8015,6 +8090,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -8156,6 +8233,8 @@ export declare const GifComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -8181,6 +8260,7 @@ export declare const GifComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -9091,6 +9171,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -9103,6 +9185,7 @@ export declare const VideoComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -9239,6 +9322,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -9380,6 +9465,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -9405,6 +9492,7 @@ export declare const VideoComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -9574,6 +9662,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -9586,6 +9676,7 @@ export declare const VideoComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -9722,6 +9813,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -9863,6 +9956,8 @@ export declare const VideoComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -9888,6 +9983,7 @@ export declare const VideoComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -10937,6 +11033,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -10949,6 +11047,7 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -11085,6 +11184,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -11226,6 +11327,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -11251,6 +11354,7 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -11420,6 +11524,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -11432,6 +11538,7 @@ export declare const ShapeComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -11568,6 +11675,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -11709,6 +11818,8 @@ export declare const ShapeComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -11734,6 +11845,7 @@ export declare const ShapeComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -12713,6 +12825,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -12725,6 +12839,7 @@ export declare const AudioComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -12861,6 +12976,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -13002,6 +13119,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -13027,6 +13146,7 @@ export declare const AudioComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -13196,6 +13316,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -13208,6 +13330,7 @@ export declare const AudioComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -13344,6 +13467,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -13485,6 +13610,8 @@ export declare const AudioComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -13510,6 +13637,7 @@ export declare const AudioComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -14418,6 +14546,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -14430,6 +14560,7 @@ export declare const ColorComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -14566,6 +14697,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -14707,6 +14840,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -14732,6 +14867,7 @@ export declare const ColorComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -14901,6 +15037,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -14913,6 +15051,7 @@ export declare const ColorComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -15049,6 +15188,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -15190,6 +15331,8 @@ export declare const ColorComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -15215,6 +15358,7 @@ export declare const ColorComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -16025,6 +16169,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -16037,6 +16183,7 @@ export declare const GradientComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -16173,6 +16320,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -16314,6 +16463,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -16339,6 +16490,7 @@ export declare const GradientComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -16508,6 +16660,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -16520,6 +16674,7 @@ export declare const GradientComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -16656,6 +16811,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -16797,6 +16954,8 @@ export declare const GradientComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -16822,6 +16981,7 @@ export declare const GradientComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -17645,6 +17805,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -17657,6 +17819,7 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -17793,6 +17956,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -17934,6 +18099,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -17959,6 +18126,7 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -18128,6 +18296,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -18140,6 +18310,7 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -18276,6 +18447,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -18417,6 +18590,8 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -18442,6 +18617,7 @@ export declare const SubtitleComponentShape: z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -19414,6 +19590,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -19426,6 +19604,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -19562,6 +19741,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -19703,6 +19884,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -19728,6 +19911,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -19897,6 +20081,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -19909,6 +20095,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -20045,6 +20232,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -20186,6 +20375,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -20211,6 +20402,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -21096,6 +21288,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -21108,6 +21302,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -21244,6 +21439,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -21385,6 +21582,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -21410,6 +21609,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -21579,6 +21779,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -21591,6 +21793,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -21727,6 +21930,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -21868,6 +22073,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -21893,6 +22100,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -22801,6 +23009,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -22813,6 +23023,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -22949,6 +23160,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -23090,6 +23303,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -23115,6 +23330,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -23284,6 +23500,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -23296,6 +23514,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -23432,6 +23651,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -23573,6 +23794,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -23598,6 +23821,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -24504,6 +24728,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -24516,6 +24742,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -24652,6 +24879,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -24793,6 +25022,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -24818,6 +25049,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -24987,6 +25219,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -24999,6 +25233,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -25135,6 +25370,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -25276,6 +25513,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -25301,6 +25540,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -26218,6 +26458,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -26230,6 +26472,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -26366,6 +26609,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -26507,6 +26752,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -26532,6 +26779,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -26701,6 +26949,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -26713,6 +26963,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -26849,6 +27100,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -26990,6 +27243,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -27015,6 +27270,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -27990,6 +28246,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -28002,6 +28260,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -28138,6 +28397,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -28279,6 +28540,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -28304,6 +28567,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -28473,6 +28737,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -28485,6 +28751,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -28621,6 +28888,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -28762,6 +29031,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -28787,6 +29058,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -29691,6 +29963,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -29703,6 +29977,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -29839,6 +30114,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -29980,6 +30257,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -30005,6 +30284,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -30174,6 +30454,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -30186,6 +30468,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -30322,6 +30605,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -30463,6 +30748,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -30488,6 +30775,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -31294,6 +31582,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -31306,6 +31596,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -31442,6 +31733,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -31583,6 +31876,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -31608,6 +31903,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -31777,6 +32073,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -31789,6 +32087,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -31925,6 +32224,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -32066,6 +32367,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -32091,6 +32394,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
@@ -32910,6 +33214,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
                                 fromData: string;
@@ -32922,6 +33228,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 type?: "fromData" | undefined;
@@ -33058,6 +33365,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: string;
                                     fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -33199,6 +33508,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                     expression: z.ZodString;
                                     fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                                 }, z.core.$strip>]>>;
+                                ease: z.ZodOptional<z.ZodString>;
+                                yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                                 type: "byIndex";
                                 expression: string;
@@ -33224,6 +33535,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
@@ -33393,6 +33705,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
                             fromData: string;
@@ -33405,6 +33719,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
                             fromData: string;
                             type?: "fromData" | undefined;
@@ -33541,6 +33856,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: string;
                                 fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         }>, z.ZodObject<{
                             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                 type: z.ZodOptional<z.ZodLiteral<"fromData">>;
@@ -33682,6 +33999,8 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                                 expression: z.ZodString;
                                 fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                             }, z.core.$strip>]>>;
+                            ease: z.ZodOptional<z.ZodString>;
+                            yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         }, z.core.$catchall<z.ZodPipe<z.ZodUnknown, z.ZodTransform<string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -33707,6 +34026,7 @@ export declare const ComponentShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
                             fallbackValue: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull]>>;
                         }, z.core.$strip>]>>;
                         ease: z.ZodOptional<z.ZodString>;
+                        yoyoEase: z.ZodOptional<z.ZodUnion<readonly [z.ZodBoolean, z.ZodString]>>;
                         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;

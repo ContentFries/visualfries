@@ -19,7 +19,7 @@ export declare class AnimationBuilder {
     private droppedTweenVarValue;
     private resolveTweenVar;
     private resolveTweenStagger;
-    private mergeTextShadow;
+    private resolveTextShadow;
     private isObject;
     private resolveValue;
     private resolveFromDataValue;

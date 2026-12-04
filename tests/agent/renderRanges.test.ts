@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveEffectiveRenderRanges } from '$lib/agent';
+import { resolveAudioMixRanges, resolveEffectiveRenderRanges } from '$lib/agent';
 
 const baseScene = {
 	id: 'render-ranges-test',
@@ -82,3 +82,40 @@ describe('agent render range helpers', () => {
 		});
 	});
 });
+
+// Pause cuts the way ContentFries makes them: word timestamps in milliseconds, off the frame grid.
+const pauseCuts = (count: number) =>
+	Array.from({ length: count }, (_, index) => ({
+		start: Number((2.137 + index * 2.9).toFixed(3)),
+		end: Number((2.137 + index * 2.9 + 0.413).toFixed(3))
+	}));
+
+const cutScene = (trimZones: Array<{ start: number; end: number }>) => ({
+	...baseScene,
+	settings: { ...baseScene.settings, duration: 120, fps: 30, trimZones }
+});
+
+describe('one timeline for the video and the audio of a trimmed render', () => {
+	it.each([1, 8, 40])('keeps the audio in step with the picture across %i cuts', (count) => {
+		const scene = cutScene(pauseCuts(count));
+		const video = resolveEffectiveRenderRanges({ scene, fromFrame: 0, toFrame: 3600, fps: 30 });
+		const audio = resolveAudioMixRanges(scene, 0, 120);
+
+		// Every kept piece of sound starts and ends with its piece of picture, so the sound
+		// cannot drift away from the picture cut after cut.
+		expect(audio).toEqual(
+			video.ranges.map((range) => ({ start: range.fromFrame / 30, end: range.toFrame / 30 }))
+		);
+		const videoSec = video.ranges.reduce((sum, r) => sum + (r.toFrame - r.fromFrame), 0) / 30;
+		const audioSec = audio.reduce((sum, r) => sum + (r.end - r.start), 0);
+		expect(Math.abs(videoSec - audioSec)).toBeLessThan(1e-9);
+	});
+
+	it('renders no frame twice around a trim zone shorter than a frame', () => {
+		const scene = cutScene([{ start: 1.01, end: 1.02 }]);
+		const { ranges } = resolveEffectiveRenderRanges({ scene, fromFrame: 0, toFrame: 90, fps: 30 });
+
+		expect(ranges.map((range) => [range.fromFrame, range.toFrame])).toEqual([[0, 90]]);
+	});
+});
+

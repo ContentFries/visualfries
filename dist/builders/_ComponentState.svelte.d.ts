@@ -47,6 +47,7 @@ export declare class ComponentState implements ComponentProps {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -56,6 +57,7 @@ export declare class ComponentState implements ComponentProps {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -65,6 +67,7 @@ export declare class ComponentState implements ComponentProps {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -74,6 +77,7 @@ export declare class ComponentState implements ComponentProps {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -83,6 +87,7 @@ export declare class ComponentState implements ComponentProps {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -92,6 +97,7 @@ export declare class ComponentState implements ComponentProps {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -101,6 +107,7 @@ export declare class ComponentState implements ComponentProps {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -110,6 +117,7 @@ export declare class ComponentState implements ComponentProps {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -119,6 +127,7 @@ export declare class ComponentState implements ComponentProps {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -128,6 +137,7 @@ export declare class ComponentState implements ComponentProps {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -137,6 +147,7 @@ export declare class ComponentState implements ComponentProps {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -147,6 +158,7 @@ export declare class ComponentState implements ComponentProps {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -157,6 +169,7 @@ export declare class ComponentState implements ComponentProps {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -202,6 +215,7 @@ export declare class ComponentState implements ComponentProps {
                         [x: string]: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: "fromData" | undefined;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -223,6 +237,7 @@ export declare class ComponentState implements ComponentProps {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -232,6 +247,7 @@ export declare class ComponentState implements ComponentProps {
                             opacity?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -241,6 +257,7 @@ export declare class ComponentState implements ComponentProps {
                             x?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -250,6 +267,7 @@ export declare class ComponentState implements ComponentProps {
                             y?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -259,6 +277,7 @@ export declare class ComponentState implements ComponentProps {
                             scale?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -268,6 +287,7 @@ export declare class ComponentState implements ComponentProps {
                             scaleX?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -277,6 +297,7 @@ export declare class ComponentState implements ComponentProps {
                             scaleY?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -286,6 +307,7 @@ export declare class ComponentState implements ComponentProps {
                             rotation?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -295,6 +317,7 @@ export declare class ComponentState implements ComponentProps {
                             width?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -304,6 +327,7 @@ export declare class ComponentState implements ComponentProps {
                             height?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -313,6 +337,7 @@ export declare class ComponentState implements ComponentProps {
                             color?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -323,6 +348,7 @@ export declare class ComponentState implements ComponentProps {
                         duration?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: "fromData" | undefined;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -333,6 +359,7 @@ export declare class ComponentState implements ComponentProps {
                         delay?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: "fromData" | undefined;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";

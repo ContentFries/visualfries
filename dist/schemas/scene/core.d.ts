@@ -388,6 +388,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -448,6 +449,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -461,6 +463,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -474,6 +477,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -487,6 +491,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -500,6 +505,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -513,6 +519,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -526,6 +533,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -539,6 +547,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -552,6 +561,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -565,6 +575,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -578,6 +589,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -591,6 +603,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -605,6 +618,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -659,6 +673,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -672,6 +687,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -685,6 +701,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -698,6 +715,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -711,6 +729,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -724,6 +743,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -737,6 +757,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -750,6 +771,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -763,6 +785,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -776,6 +799,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -789,6 +813,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -802,6 +827,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -816,6 +842,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -1525,6 +1552,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -1585,6 +1613,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1598,6 +1627,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1611,6 +1641,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1624,6 +1655,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1637,6 +1669,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1650,6 +1683,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1663,6 +1697,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1676,6 +1711,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1689,6 +1725,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1702,6 +1739,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -1715,6 +1753,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1728,6 +1767,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1742,6 +1782,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1796,6 +1837,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1809,6 +1851,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1822,6 +1865,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1835,6 +1879,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1848,6 +1893,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1861,6 +1907,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1874,6 +1921,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1887,6 +1935,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1900,6 +1949,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1913,6 +1963,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -1926,6 +1977,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -1939,6 +1991,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -1953,6 +2006,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -2685,6 +2739,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -2745,6 +2800,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2758,6 +2814,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2771,6 +2828,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2784,6 +2842,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2797,6 +2856,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2810,6 +2870,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2823,6 +2884,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2836,6 +2898,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2849,6 +2912,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2862,6 +2926,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -2875,6 +2940,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2888,6 +2954,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2902,6 +2969,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2956,6 +3024,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2969,6 +3038,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2982,6 +3052,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -2995,6 +3066,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3008,6 +3080,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3021,6 +3094,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3034,6 +3108,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3047,6 +3122,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3060,6 +3136,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3073,6 +3150,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -3086,6 +3164,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -3099,6 +3178,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -3113,6 +3193,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -3843,6 +3924,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -3903,6 +3985,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3916,6 +3999,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3929,6 +4013,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3942,6 +4027,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3955,6 +4041,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3968,6 +4055,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3981,6 +4069,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -3994,6 +4083,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -4007,6 +4097,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -4020,6 +4111,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -4033,6 +4125,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4046,6 +4139,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4060,6 +4154,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4114,6 +4209,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4127,6 +4223,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4140,6 +4237,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4153,6 +4251,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4166,6 +4265,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4179,6 +4279,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4192,6 +4293,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4205,6 +4307,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4218,6 +4321,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4231,6 +4335,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -4244,6 +4349,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -4257,6 +4363,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -4271,6 +4378,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -5012,6 +5120,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -5072,6 +5181,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5085,6 +5195,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5098,6 +5209,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5111,6 +5223,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5124,6 +5237,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5137,6 +5251,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5150,6 +5265,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5163,6 +5279,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5176,6 +5293,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5189,6 +5307,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -5202,6 +5321,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5215,6 +5335,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5229,6 +5350,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5283,6 +5405,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5296,6 +5419,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5309,6 +5433,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5322,6 +5447,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5335,6 +5461,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5348,6 +5475,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5361,6 +5489,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5374,6 +5503,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5387,6 +5517,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5400,6 +5531,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -5413,6 +5545,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -5426,6 +5559,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -5440,6 +5574,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -6239,6 +6374,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -6299,6 +6435,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6312,6 +6449,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6325,6 +6463,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6338,6 +6477,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6351,6 +6491,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6364,6 +6505,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6377,6 +6519,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6390,6 +6533,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6403,6 +6547,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6416,6 +6561,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -6429,6 +6575,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6442,6 +6589,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6456,6 +6604,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6510,6 +6659,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6523,6 +6673,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6536,6 +6687,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6549,6 +6701,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6562,6 +6715,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6575,6 +6729,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6588,6 +6743,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6601,6 +6757,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6614,6 +6771,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6627,6 +6785,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -6640,6 +6799,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -6653,6 +6813,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -6667,6 +6828,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -7395,6 +7557,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -7455,6 +7618,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7468,6 +7632,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7481,6 +7646,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7494,6 +7660,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7507,6 +7674,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7520,6 +7688,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7533,6 +7702,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7546,6 +7716,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7559,6 +7730,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7572,6 +7744,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -7585,6 +7758,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7598,6 +7772,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7612,6 +7787,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7666,6 +7842,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7679,6 +7856,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7692,6 +7870,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7705,6 +7884,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7718,6 +7898,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7731,6 +7912,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7744,6 +7926,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7757,6 +7940,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7770,6 +7954,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7783,6 +7968,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -7796,6 +7982,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -7809,6 +7996,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -7823,6 +8011,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -8453,6 +8642,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -8513,6 +8703,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8526,6 +8717,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8539,6 +8731,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8552,6 +8745,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8565,6 +8759,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8578,6 +8773,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8591,6 +8787,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8604,6 +8801,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8617,6 +8815,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8630,6 +8829,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -8643,6 +8843,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8656,6 +8857,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8670,6 +8872,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8724,6 +8927,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8737,6 +8941,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8750,6 +8955,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8763,6 +8969,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8776,6 +8983,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8789,6 +8997,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8802,6 +9011,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8815,6 +9025,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8828,6 +9039,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8841,6 +9053,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -8854,6 +9067,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -8867,6 +9081,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -8881,6 +9096,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -9524,6 +9740,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                         type: z.ZodLiteral<"style">;
                         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                             fromData: z.ZodString;
                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                 cycle: "cycle";
@@ -9584,6 +9801,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9597,6 +9815,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9610,6 +9829,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9623,6 +9843,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9636,6 +9857,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9649,6 +9871,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9662,6 +9885,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9675,6 +9899,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9688,6 +9913,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9701,6 +9927,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -9714,6 +9941,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9727,6 +9955,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9741,6 +9970,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9795,6 +10025,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                         vars: z.ZodObject<{
                             from: z.ZodOptional<z.ZodObject<{
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9808,6 +10039,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9821,6 +10053,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9834,6 +10067,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9847,6 +10081,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9860,6 +10095,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9873,6 +10109,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9886,6 +10123,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9899,6 +10137,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9912,6 +10151,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -9925,6 +10165,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>;
                             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -9938,6 +10179,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 fallbackValue: z.ZodOptional<z.ZodAny>;
                             }, z.core.$strip>]>>>>;
                             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -9952,6 +10194,7 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             ease: z.ZodOptional<z.ZodString>;
                             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -10980,6 +11223,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -11040,6 +11284,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11053,6 +11298,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11066,6 +11312,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11079,6 +11326,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11092,6 +11340,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11105,6 +11354,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11118,6 +11368,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11131,6 +11382,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11144,6 +11396,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11157,6 +11410,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -11170,6 +11424,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11183,6 +11438,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11197,6 +11453,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11251,6 +11508,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11264,6 +11522,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11277,6 +11536,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11290,6 +11550,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11303,6 +11564,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11316,6 +11578,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11329,6 +11592,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11342,6 +11606,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11355,6 +11620,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11368,6 +11634,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -11381,6 +11648,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -11394,6 +11662,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -11408,6 +11677,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -12117,6 +12387,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -12177,6 +12448,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12190,6 +12462,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12203,6 +12476,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12216,6 +12490,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12229,6 +12504,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12242,6 +12518,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12255,6 +12532,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12268,6 +12546,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12281,6 +12560,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12294,6 +12574,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -12307,6 +12588,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12320,6 +12602,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12334,6 +12617,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12388,6 +12672,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12401,6 +12686,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12414,6 +12700,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12427,6 +12714,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12440,6 +12728,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12453,6 +12742,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12466,6 +12756,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12479,6 +12770,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12492,6 +12784,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12505,6 +12798,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -12518,6 +12812,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -12531,6 +12826,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -12545,6 +12841,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -13277,6 +13574,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -13337,6 +13635,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13350,6 +13649,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13363,6 +13663,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13376,6 +13677,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13389,6 +13691,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13402,6 +13705,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13415,6 +13719,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13428,6 +13733,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13441,6 +13747,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13454,6 +13761,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -13467,6 +13775,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13480,6 +13789,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13494,6 +13804,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13548,6 +13859,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13561,6 +13873,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13574,6 +13887,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13587,6 +13901,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13600,6 +13915,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13613,6 +13929,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13626,6 +13943,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13639,6 +13957,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13652,6 +13971,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13665,6 +13985,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -13678,6 +13999,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -13691,6 +14013,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -13705,6 +14028,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -14435,6 +14759,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -14495,6 +14820,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14508,6 +14834,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14521,6 +14848,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14534,6 +14862,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14547,6 +14876,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14560,6 +14890,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14573,6 +14904,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14586,6 +14918,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14599,6 +14932,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14612,6 +14946,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -14625,6 +14960,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14638,6 +14974,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14652,6 +14989,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14706,6 +15044,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14719,6 +15058,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14732,6 +15072,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14745,6 +15086,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14758,6 +15100,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14771,6 +15114,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14784,6 +15128,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14797,6 +15142,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14810,6 +15156,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14823,6 +15170,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -14836,6 +15184,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -14849,6 +15198,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -14863,6 +15213,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -15604,6 +15955,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -15664,6 +16016,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15677,6 +16030,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15690,6 +16044,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15703,6 +16058,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15716,6 +16072,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15729,6 +16086,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15742,6 +16100,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15755,6 +16114,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15768,6 +16128,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15781,6 +16142,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -15794,6 +16156,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15807,6 +16170,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15821,6 +16185,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15875,6 +16240,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15888,6 +16254,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15901,6 +16268,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15914,6 +16282,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15927,6 +16296,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15940,6 +16310,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15953,6 +16324,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15966,6 +16338,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15979,6 +16352,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -15992,6 +16366,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -16005,6 +16380,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -16018,6 +16394,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -16032,6 +16409,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -16831,6 +17209,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -16891,6 +17270,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16904,6 +17284,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16917,6 +17298,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16930,6 +17312,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16943,6 +17326,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16956,6 +17340,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16969,6 +17354,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16982,6 +17368,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -16995,6 +17382,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -17008,6 +17396,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -17021,6 +17410,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17034,6 +17424,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17048,6 +17439,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17102,6 +17494,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17115,6 +17508,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17128,6 +17522,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17141,6 +17536,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17154,6 +17550,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17167,6 +17564,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17180,6 +17578,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17193,6 +17592,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17206,6 +17606,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17219,6 +17620,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -17232,6 +17634,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -17245,6 +17648,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -17259,6 +17663,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -17987,6 +18392,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -18047,6 +18453,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18060,6 +18467,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18073,6 +18481,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18086,6 +18495,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18099,6 +18509,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18112,6 +18523,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18125,6 +18537,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18138,6 +18551,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18151,6 +18565,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18164,6 +18579,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -18177,6 +18593,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18190,6 +18607,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18204,6 +18622,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18258,6 +18677,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18271,6 +18691,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18284,6 +18705,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18297,6 +18719,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18310,6 +18733,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18323,6 +18747,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18336,6 +18761,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18349,6 +18775,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18362,6 +18789,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18375,6 +18803,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -18388,6 +18817,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -18401,6 +18831,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -18415,6 +18846,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -19045,6 +19477,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -19105,6 +19538,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19118,6 +19552,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19131,6 +19566,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19144,6 +19580,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19157,6 +19594,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19170,6 +19608,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19183,6 +19622,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19196,6 +19636,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19209,6 +19650,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19222,6 +19664,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -19235,6 +19678,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19248,6 +19692,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19262,6 +19707,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19316,6 +19762,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19329,6 +19776,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19342,6 +19790,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19355,6 +19804,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19368,6 +19818,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19381,6 +19832,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19394,6 +19846,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19407,6 +19860,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19420,6 +19874,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19433,6 +19888,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -19446,6 +19902,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -19459,6 +19916,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -19473,6 +19931,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -20116,6 +20575,7 @@ export declare const SceneShape: z.ZodObject<{
                         setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
                             type: z.ZodLiteral<"style">;
                             properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                 fromData: z.ZodString;
                                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                     cycle: "cycle";
@@ -20176,6 +20636,7 @@ export declare const SceneShape: z.ZodObject<{
                                 vars: z.ZodObject<{
                                     from: z.ZodOptional<z.ZodObject<{
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20189,6 +20650,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20202,6 +20664,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20215,6 +20678,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20228,6 +20692,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20241,6 +20706,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20254,6 +20720,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20267,6 +20734,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20280,6 +20748,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20293,6 +20762,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
                                             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                                 cycle: "cycle";
@@ -20306,6 +20776,7 @@ export declare const SceneShape: z.ZodObject<{
                                             fallbackValue: z.ZodOptional<z.ZodAny>;
                                         }, z.core.$strip>]>>;
                                     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20319,6 +20790,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>>>;
                                     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20333,6 +20805,7 @@ export declare const SceneShape: z.ZodObject<{
                                     }, z.core.$strip>]>>;
                                     ease: z.ZodOptional<z.ZodString>;
                                     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20387,6 +20860,7 @@ export declare const SceneShape: z.ZodObject<{
                             vars: z.ZodObject<{
                                 from: z.ZodOptional<z.ZodObject<{
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20400,6 +20874,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20413,6 +20888,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20426,6 +20902,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20439,6 +20916,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20452,6 +20930,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20465,6 +20944,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20478,6 +20958,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20491,6 +20972,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20504,6 +20986,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
                                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                             cycle: "cycle";
@@ -20517,6 +21000,7 @@ export declare const SceneShape: z.ZodObject<{
                                         fallbackValue: z.ZodOptional<z.ZodAny>;
                                     }, z.core.$strip>]>>;
                                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -20530,6 +21014,7 @@ export declare const SceneShape: z.ZodObject<{
                                     fallbackValue: z.ZodOptional<z.ZodAny>;
                                 }, z.core.$strip>]>>>>;
                                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";
@@ -20544,6 +21029,7 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 ease: z.ZodOptional<z.ZodString>;
                                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
+                                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
                                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                                         cycle: "cycle";

@@ -215,6 +215,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -224,6 +225,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -233,6 +235,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -242,6 +245,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -251,6 +255,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -260,6 +265,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -269,6 +275,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -278,6 +285,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -287,6 +295,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -296,6 +305,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -305,6 +315,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -315,6 +326,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -325,6 +337,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -370,6 +383,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -391,6 +405,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -400,6 +415,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -409,6 +425,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -418,6 +435,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -427,6 +445,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -436,6 +455,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -445,6 +465,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -454,6 +475,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -463,6 +485,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -472,6 +495,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -481,6 +505,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -491,6 +516,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -501,6 +527,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -791,6 +818,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -800,6 +828,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -809,6 +838,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -818,6 +848,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -827,6 +858,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -836,6 +868,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -845,6 +878,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -854,6 +888,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -863,6 +898,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -872,6 +908,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -881,6 +918,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -891,6 +929,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -901,6 +940,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -946,6 +986,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -967,6 +1008,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -976,6 +1018,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -985,6 +1028,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -994,6 +1038,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1003,6 +1048,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1012,6 +1058,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1021,6 +1068,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1030,6 +1078,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1039,6 +1088,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1048,6 +1098,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1057,6 +1108,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1067,6 +1119,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1077,6 +1130,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1390,6 +1444,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1399,6 +1454,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1408,6 +1464,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1417,6 +1474,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1426,6 +1484,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1435,6 +1494,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1444,6 +1504,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1453,6 +1514,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1462,6 +1524,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1471,6 +1534,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1480,6 +1544,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1490,6 +1555,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1500,6 +1566,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1545,6 +1612,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1566,6 +1634,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1575,6 +1644,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1584,6 +1654,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1593,6 +1664,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1602,6 +1674,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1611,6 +1684,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1620,6 +1694,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1629,6 +1704,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1638,6 +1714,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1647,6 +1724,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1656,6 +1734,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1666,6 +1745,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1676,6 +1756,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1987,6 +2068,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -1996,6 +2078,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2005,6 +2088,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2014,6 +2098,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2023,6 +2108,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2032,6 +2118,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2041,6 +2128,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2050,6 +2138,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2059,6 +2148,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2068,6 +2158,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2077,6 +2168,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2087,6 +2179,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2097,6 +2190,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2142,6 +2236,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2163,6 +2258,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2172,6 +2268,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2181,6 +2278,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2190,6 +2288,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2199,6 +2298,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2208,6 +2308,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2217,6 +2318,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2226,6 +2328,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2235,6 +2338,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2244,6 +2348,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2253,6 +2358,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2263,6 +2369,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2273,6 +2380,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2595,6 +2703,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2604,6 +2713,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2613,6 +2723,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2622,6 +2733,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2631,6 +2743,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2640,6 +2753,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2649,6 +2763,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2658,6 +2773,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2667,6 +2783,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2676,6 +2793,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2685,6 +2803,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -2695,6 +2814,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2705,6 +2825,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2750,6 +2871,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2771,6 +2893,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2780,6 +2903,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2789,6 +2913,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2798,6 +2923,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2807,6 +2933,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2816,6 +2943,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2825,6 +2953,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2834,6 +2963,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2843,6 +2973,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2852,6 +2983,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2861,6 +2993,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2871,6 +3004,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2881,6 +3015,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3219,6 +3354,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3228,6 +3364,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3237,6 +3374,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3246,6 +3384,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3255,6 +3394,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3264,6 +3404,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3273,6 +3414,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3282,6 +3424,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3291,6 +3434,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3300,6 +3444,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3309,6 +3454,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3319,6 +3465,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3329,6 +3476,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3374,6 +3522,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3395,6 +3544,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3404,6 +3554,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3413,6 +3564,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3422,6 +3574,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3431,6 +3584,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3440,6 +3594,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3449,6 +3604,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3458,6 +3614,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3467,6 +3624,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3476,6 +3634,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3485,6 +3644,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3495,6 +3655,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3505,6 +3666,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3814,6 +3976,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3823,6 +3986,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3832,6 +3996,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3841,6 +4006,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3850,6 +4016,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3859,6 +4026,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3868,6 +4036,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3877,6 +4046,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3886,6 +4056,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3895,6 +4066,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3904,6 +4076,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -3914,6 +4087,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3924,6 +4098,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3969,6 +4144,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3990,6 +4166,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3999,6 +4176,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4008,6 +4186,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4017,6 +4196,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4026,6 +4206,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4035,6 +4216,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4044,6 +4226,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4053,6 +4236,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4062,6 +4246,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4071,6 +4256,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4080,6 +4266,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4090,6 +4277,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4100,6 +4288,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4364,6 +4553,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4373,6 +4563,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4382,6 +4573,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4391,6 +4583,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4400,6 +4593,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4409,6 +4603,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4418,6 +4613,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4427,6 +4623,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4436,6 +4633,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4445,6 +4643,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4454,6 +4653,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4464,6 +4664,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4474,6 +4675,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4519,6 +4721,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4540,6 +4743,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4549,6 +4753,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4558,6 +4763,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4567,6 +4773,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4576,6 +4783,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4585,6 +4793,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4594,6 +4803,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4603,6 +4813,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4612,6 +4823,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4621,6 +4833,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4630,6 +4843,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4640,6 +4854,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4650,6 +4865,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4921,6 +5137,7 @@ export declare class StateManager implements IStateManager {
                                             [x: string]: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4930,6 +5147,7 @@ export declare class StateManager implements IStateManager {
                                             opacity?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4939,6 +5157,7 @@ export declare class StateManager implements IStateManager {
                                             x?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4948,6 +5167,7 @@ export declare class StateManager implements IStateManager {
                                             y?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4957,6 +5177,7 @@ export declare class StateManager implements IStateManager {
                                             scale?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4966,6 +5187,7 @@ export declare class StateManager implements IStateManager {
                                             scaleX?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4975,6 +5197,7 @@ export declare class StateManager implements IStateManager {
                                             scaleY?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4984,6 +5207,7 @@ export declare class StateManager implements IStateManager {
                                             rotation?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -4993,6 +5217,7 @@ export declare class StateManager implements IStateManager {
                                             width?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -5002,6 +5227,7 @@ export declare class StateManager implements IStateManager {
                                             height?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -5011,6 +5237,7 @@ export declare class StateManager implements IStateManager {
                                             color?: string | number | boolean | {
                                                 fromData: string;
                                                 mode: "cycle" | "useFallback" | "clamp";
+                                                type?: "fromData" | undefined;
                                                 fallbackValue?: any;
                                             } | {
                                                 type: "byIndex";
@@ -5021,6 +5248,7 @@ export declare class StateManager implements IStateManager {
                                         duration?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5031,6 +5259,7 @@ export declare class StateManager implements IStateManager {
                                         delay?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5076,6 +5305,7 @@ export declare class StateManager implements IStateManager {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5097,6 +5327,7 @@ export declare class StateManager implements IStateManager {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5106,6 +5337,7 @@ export declare class StateManager implements IStateManager {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5115,6 +5347,7 @@ export declare class StateManager implements IStateManager {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5124,6 +5357,7 @@ export declare class StateManager implements IStateManager {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5133,6 +5367,7 @@ export declare class StateManager implements IStateManager {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5142,6 +5377,7 @@ export declare class StateManager implements IStateManager {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5151,6 +5387,7 @@ export declare class StateManager implements IStateManager {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5160,6 +5397,7 @@ export declare class StateManager implements IStateManager {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5169,6 +5407,7 @@ export declare class StateManager implements IStateManager {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5178,6 +5417,7 @@ export declare class StateManager implements IStateManager {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5187,6 +5427,7 @@ export declare class StateManager implements IStateManager {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5197,6 +5438,7 @@ export declare class StateManager implements IStateManager {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5207,6 +5449,7 @@ export declare class StateManager implements IStateManager {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";

@@ -7,11 +7,17 @@ import {
 	coerceNonNegativeNumber,
 	coerceInteger
 } from './utils.js';
+import {
+	byIndexExpressionError,
+	MAX_BY_INDEX_EXPRESSION_LENGTH
+} from '../../animations/byIndexExpression.js';
 
 // Utility for numbers that might be strings (e.g., "50%") or actual numbers
 const numberOrStringPercentage = z.union([z.number(), z.string().regex(/^(\d+(\.\d+)?%?)$/)]);
 
 const PropertyFromDataShape = z.object({
+	// Only 'fromData' may tag a data lookup, so a value tagged byIndex is checked as byIndex.
+	type: z.literal('fromData').optional(),
 	fromData: z.string(),
 	mode: z.enum(['cycle', 'useFallback', 'clamp']).optional().prefault('cycle'),
 	fallbackValue: z.any().optional() // Can be any type, as property values vary
@@ -24,13 +30,22 @@ const DynamicByIndexValueShape = z.object({
 	type: z.literal('byIndex'),
 
 	/**
-	 * A string representation of a JavaScript expression to be evaluated for each target element.
-	 * This expression can use 'index' (the current element's index in the target list)
-	 * and 'data' (the entire animation preset's resolved data context).
+	 * An expression evaluated for each target element. It is not JavaScript code: it is a safe
+	 * subset of JavaScript expressions (see `byIndexExpression.ts`) that can use 'index' (the
+	 * current element's index in the target list), 'data' (the animation preset's resolved data
+	 * context, read-only), literals, arithmetic, comparisons, `&&`, `||`, `? :` and pure `Math`
+	 * functions. Anything else is rejected.
 	 * Example: "index % 2 === 0 ? 100 : 50"
 	 * Example: "data.baseValue + index * 10"
 	 */
-	expression: z.string(),
+	expression: z
+		.string()
+		.max(MAX_BY_INDEX_EXPRESSION_LENGTH)
+		.superRefine((expression, ctx) => {
+			const problem = byIndexExpressionError(expression);
+			if (problem)
+				ctx.addIssue({ code: 'custom', message: `Unsupported byIndex expression: ${problem}` });
+		}),
 
 	/**
 	 * An optional fallback value to be used if the expression evaluation fails
@@ -38,6 +53,12 @@ const DynamicByIndexValueShape = z.object({
 	 */
 	fallbackValue: z.any().optional()
 });
+
+function isByIndexLike(value: unknown): boolean {
+	return (
+		typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'byIndex'
+	);
+}
 
 const PropertyValueShape = z.union([
 	z.string(),
@@ -57,7 +78,10 @@ const StaggerObjectShape = z
 		each: coerceValidNumber().optional(),
 		from: z.union([z.string(), coerceValidNumber()]).optional(), // "start", "center", "end", "edges", "random", index
 		grid: z
-			.tuple([z.union([z.literal('auto'), coerceValidNumber()]), z.union([z.literal('auto'), coerceValidNumber()])])
+			.tuple([
+				z.union([z.literal('auto'), coerceValidNumber()]),
+				z.union([z.literal('auto'), coerceValidNumber()])
+			])
 			.optional(),
 		axis: z.enum(['x', 'y']).optional(),
 		ease: z.string().optional(), // Easing function string
@@ -109,7 +133,17 @@ const TweenVarsShape = z
 		// A simpler way is to use .catchall() here and ensure 'from', 'duration', etc. are NOT PropertyValueShape.
 		// Let's try with making the "to" state properties part of the catchall.
 	})
-	.catchall(z.any()); // This catchall is for the 'to' properties like opacity, x, y etc.
+	// This catchall is for the 'to' properties like opacity, x, y etc. Values stay open for GSAP
+	// vars, but a byIndex value must hold a supported expression.
+	.catchall(
+		z.any().superRefine((value, ctx) => {
+			if (!isByIndexLike(value)) return;
+			const result = DynamicByIndexValueShape.safeParse(value);
+			for (const issue of result.error?.issues ?? []) {
+				ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+			}
+		})
+	);
 
 // Refinement to ensure the catchall doesn't incorrectly try to validate our specific control properties
 // or 'from' as if they were simple PropertyValueShapes.

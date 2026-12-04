@@ -6,6 +6,7 @@ import type {
 } from './engines/AnimationEngineAdaptor.js';
 import type { AnimationSequenceItem, AnimationTimelinePosition } from '$lib/index.js';
 import { AnimationSetup } from './AnimationSetup.js';
+import { compileByIndexExpression } from './byIndexExpression.js';
 import { get } from 'lodash-es';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -266,13 +267,13 @@ export class AnimationBuilder {
 		const dataContext = this.animationContext.getAllData();
 
 		try {
-			const boundExpressionFunc = new Function('index', 'data', `return (${expr})`);
+			const evaluate = compileByIndexExpression(expr);
 			return (i: number) => {
 				try {
-					return boundExpressionFunc(i, dataContext);
+					return evaluate(i, dataContext);
 				} catch (e) {
 					console.warn(
-						`AnimationBuilder: Error executing byIndex expression for '${key}': ${expr}. Index: ${i}. Using fallback.`,
+						`AnimationBuilder: Error evaluating byIndex expression for '${key}': ${expr}. Index: ${i}. Using fallback.`,
 						e
 					);
 					return dynamicValueDef.fallbackValue;
@@ -280,7 +281,7 @@ export class AnimationBuilder {
 			};
 		} catch (e) {
 			console.warn(
-				`AnimationBuilder: Error creating function for byIndex expression '${expr}' for '${key}'. Using fallback.`,
+				`AnimationBuilder: Unsupported byIndex expression '${expr}' for '${key}'. Using fallback.`,
 				e
 			);
 			return () => dynamicValueDef.fallbackValue;

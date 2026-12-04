@@ -54,8 +54,8 @@ export const resolveTmpParent = (tmpDir) => tmpDir ||
 export const frameFileName = (position, imageFormat) => `frame-${String(position).padStart(6, '0')}.${imageFormat}`;
 // A contiguous request renders through the range binding. The client environment always
 // takes the sparse path because it screenshots the live page.
-export const resolveFrameRanges = (frameIndices, environment) => {
-    const activeRange = environment === 'client' ? null : contiguousFrameRange(frameIndices);
+export const resolveFrameRanges = (frameIndices, environment, oneByOne = false) => {
+    const activeRange = environment === 'client' || oneByOne ? null : contiguousFrameRange(frameIndices);
     if (activeRange)
         return { activeRange, mediaPreparationRange: activeRange };
     if (frameIndices.length === 0)
@@ -67,6 +67,16 @@ export const resolveFrameRanges = (frameIndices, environment) => {
             toFrame: Math.max(...frameIndices) + 1
         }
     };
+};
+// A range render seeks `frame / fps of the scene` (SceneBuilder.renderFrameRange), while its trim
+// ranges, sound and encoder count frames at `fps`. At another rate the picture would play at the
+// wrong speed under sound at the right one. Frames rendered one by one (renderSparseFrames) seek
+// `frame / fps`, so a frames-only request at another rate goes that way instead (renderSceneLocally).
+export const assertRangeFrameRate = (activeRange, fps, sceneFps) => {
+    if (!activeRange || fps === sceneFps)
+        return;
+    throw new Error(`A frame range renders at the frame rate of the scene (${sceneFps} fps), not at ${fps} fps. ` +
+        `Set settings.fps of the scene to ${fps} to render a video at that rate.`);
 };
 // The scene times the page seeks to for the frames it draws. The range render seeks to
 // `frame / fps of the scene` (SceneBuilder.renderFrameRange) and leaves out the frames in trim

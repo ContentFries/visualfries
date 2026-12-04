@@ -85,7 +85,7 @@ Useful render options:
 - Full contiguous renders use the browser-side `renderFrameRange()` path, avoiding one Playwright round trip per frame.
 - `--stream-encode` pipes rendered frames directly into local `ffmpeg` with `image2pipe`. Prefer it for final contiguous MP4 renders once QA frames look right.
 - `--skip-duplicates` asks VisualFries deterministic dirty checking to reuse unchanged frames when possible.
-- `--fps <number>` overrides scene FPS for sampled frames only; a contiguous range must render at the scene FPS.
+- `--fps <number>` overrides scene FPS for frames-only output, which then renders frame by frame; an MP4 must render at the scene FPS.
 - `--audio <path|none>` overrides automatic audio mapping from the local scene audio mix.
 - Without `--audio`, final contiguous renders build a local mixed audio track from active VIDEO/AUDIO components, `audioTracks`, and `settings.audio`. The track is cut to the same frames as the picture around trim zones, so it lasts exactly as long as the video, and it is silent on frames outside the play range.
 - `VISUALFRIES_NODE_MODULES=/path/to/node_modules` lets agents point the CLI at an existing Playwright install.

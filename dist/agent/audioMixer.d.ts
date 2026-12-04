@@ -17,6 +17,12 @@ export type BuildLocalMixedAudioResult = {
     skippedSources: number;
     plannedSources: AudioSourcePlan[];
 };
+/**
+ * The sound of a render of the scene from `chunkStartSec` to `chunkEndSec`: the time of the
+ * frames the picture keeps around the trim zones (`resolveEffectiveRenderRanges`), so the sound
+ * lasts exactly as long as the picture. Outside the play range the sources are silent
+ * (`collectAudioSourcesForRanges`), but the time stays in the ranges.
+ */
 export declare function resolveAudioMixRanges(sceneInput: unknown, chunkStartSec: number, chunkEndSec: number): AudioMixRange[];
 export declare function collectAudioSourcesForRanges(sceneInput: unknown, ranges: AudioMixRange[]): AudioSourcePlan[];
 export declare function sourceHasAudio(url: string): Promise<boolean>;

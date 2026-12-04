@@ -111,6 +111,22 @@ describe('one timeline for the video and the audio of a trimmed render', () => {
 		expect(Math.abs(videoSec - audioSec)).toBeLessThan(1e-9);
 	});
 
+	it('starts at frame 0 when asked for frames before it, as the page does', () => {
+		const scene = cutScene([{ start: 0.5, end: 0.6 }]);
+		const { ranges } = resolveEffectiveRenderRanges({
+			scene,
+			fromFrame: -30,
+			toFrame: 30,
+			fps: 30
+		});
+
+		expect(ranges.map((range) => [range.fromFrame, range.toFrame])).toEqual([
+			[0, 15],
+			[18, 30]
+		]);
+		expect(ranges[0].startSec).toBe(0);
+	});
+
 	it('renders no frame twice around a trim zone shorter than a frame', () => {
 		const scene = cutScene([{ start: 1.01, end: 1.02 }]);
 		const { ranges } = resolveEffectiveRenderRanges({ scene, fromFrame: 0, toFrame: 90, fps: 30 });
@@ -127,6 +143,11 @@ describe('playRangeFrames', () => {
 	it('starts on the frame of the in-point and stops before the out-point', () => {
 		const scene = { ...baseScene, settings: { ...baseScene.settings, startAt: 2.55, endAt: 7.21 } };
 		expect(playRangeFrames(scene, 10)).toEqual({ fromFrame: 25, toFrame: 73 });
+	});
+
+	it('treats settings.endAt 0 as no out-point, as the runtime does', () => {
+		const scene = { ...baseScene, settings: { ...baseScene.settings, endAt: 0 } };
+		expect(playRangeFrames(scene, 10)).toEqual({ fromFrame: 0, toFrame: 100 });
 	});
 
 	it('stops at the end of the scene when the out-point lies past it', () => {

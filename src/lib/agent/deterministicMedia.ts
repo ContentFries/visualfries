@@ -300,6 +300,20 @@ const listFrameFiles = async (
 	return files;
 };
 
+// Scene frames a run decodes before its first one and then drops. ffmpeg's seek drops every
+// source picture before the seek time, and the fps filter fills the first output frames with
+// the next one. A source picture that a render of the whole clip still holds on screen at the
+// run's first frame (a source with fewer frames than the scene, a time between two frames,
+// the last picture of a source) would get lost; the lead-in keeps it in front of the seek.
+// `eof_action=pass` lets the fps filter give out the last picture of a source on the frame it
+// rounds to, where it otherwise stops one frame short.
+const leadInFrames = (sourceStartSec: number, fps: number): number =>
+	Math.max(0, Math.min(Math.ceil(fps / 4), Math.floor(sourceStartSec * fps + 1e-6)));
+
+// The run's frame grid sits a thousandth of a frame early, so a source picture that lies
+// exactly half a frame from it rounds the same way whatever the seek time's float error.
+const SEEK_GRID_BIAS_FRAMES = 1e-3;
+
 const extractFrameSequence = async (options: {
 	inputPath: string;
 	outputDir: string;
@@ -315,21 +329,27 @@ const extractFrameSequence = async (options: {
 	await fs.mkdir(options.outputDir, { recursive: true });
 	const outputPattern = path.join(options.outputDir, `%d.${options.extension}`);
 	const seekMode = options.seekMode ?? 'fast';
-	const paddedDurationSec = options.expectedFrameCount / options.fps + 0.5 / options.fps;
+	const leadIn = leadInFrames(options.sourceStartSec, options.fps);
+	const seekSec = Math.max(
+		0,
+		options.sourceStartSec - (leadIn + SEEK_GRID_BIAS_FRAMES) / options.fps
+	).toFixed(6);
+	const paddedDurationSec = (leadIn + options.expectedFrameCount + 0.5) / options.fps;
+	const trimLeadIn = leadIn > 0 ? `,trim=start_frame=${leadIn},setpts=PTS-STARTPTS` : '';
 	const args = ['-y'];
 
 	if (seekMode === 'fast') {
-		args.push('-ss', options.sourceStartSec.toFixed(6));
+		args.push('-ss', seekSec);
 	}
 	args.push('-i', options.inputPath);
 	if (seekMode === 'accurate') {
-		args.push('-ss', options.sourceStartSec.toFixed(6));
+		args.push('-ss', seekSec);
 	}
 	args.push(
 		'-t',
 		paddedDurationSec.toFixed(6),
 		'-vf',
-		`fps=${options.fps}:round=near:start_time=0`,
+		`fps=${options.fps}:round=near:start_time=0:eof_action=pass${trimLeadIn}`,
 		'-frames:v',
 		String(options.expectedFrameCount),
 		'-vsync',
@@ -504,9 +524,8 @@ const extractRun = async (
 
 // The component's frames in the frame window, keyed as they have always been: the frames of
 // the window under toLocalDeterministicFrameIndex, and the first and the last file also under
-// the two indices around them. A clip whose source starts more than half a frame past a frame
-// boundary keeps its repeated first picture: the page asks for the frame before the first one
-// of the window there, and the slack answers with the first file.
+// the two indices around them. The page's own index can lie one frame off these keys (it puts
+// the two starts on their frames one by one); a frame it draws there gets its own run.
 const windowRun = (
 	media: LocalDeterministicMediaComponent,
 	window: LocalDeterministicActiveWindow,
@@ -556,12 +575,12 @@ const runForMissingFrames = (missing: number[], folder: string, fps: number): Fr
 // Prepares the frames of one component and returns how many it extracted for drawn frames.
 //
 // 1. The component's frames in the frame window, as always (windowRun).
-// 2. The frames the page asks for, by the arithmetic of the runtime, that are still missing.
-//    A drawn frame gets its picture from a second run. A frame the page only looks at takes
-//    its file from a run that holds it, and the first file otherwise.
+// 2. The frames the page asks for, by the arithmetic of the runtime, that no run holds.
+//    A drawn frame gets its picture from a second run, also where the slack around the window
+//    keyed it already. A frame the page only looks at keeps a file it has, and otherwise takes
+//    one from a run that holds it, or the first file.
 //
-// A frame that has a file keeps it. A component the page never shows gets no extraction, and
-// its source is not even looked at.
+// A component the page never shows gets no extraction, and its source is not even looked at.
 const prepareMediaFrames = async (
 	target: MediaFramesTarget,
 	context: FrameExtractionContext,
@@ -580,8 +599,9 @@ const prepareMediaFrames = async (
 		);
 		assignWindowFrames(manifest, media, context, runs[0]);
 	}
+	const heldBy = (frameIndex: number) => runs.find((run) => runHolds(run, frameIndex));
 	const missing = runForMissingFrames(
-		asked.rendered.filter((frameIndex) => !(String(frameIndex) in frames)),
+		asked.rendered.filter((frameIndex) => !heldBy(frameIndex)),
 		runs.length ? `${folder}-outside` : folder,
 		context.fps
 	);
@@ -596,9 +616,13 @@ const prepareMediaFrames = async (
 		);
 	}
 
-	for (const frameIndex of askedFrames) {
-		const run = runs.find((candidate) => runHolds(candidate, frameIndex)) ?? runs[0];
-		frames[String(frameIndex)] ??= frameUrlIn(context, run, frameIndex);
+	// A drawn frame shows its own picture, also where the slack around the window gave its key
+	// a neighbour's file.
+	for (const frameIndex of asked.rendered) {
+		frames[String(frameIndex)] = frameUrlIn(context, heldBy(frameIndex) ?? runs[0], frameIndex);
+	}
+	for (const frameIndex of asked.other) {
+		frames[String(frameIndex)] ??= frameUrlIn(context, heldBy(frameIndex) ?? runs[0], frameIndex);
 	}
 	return framesPrepared;
 };

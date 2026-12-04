@@ -2,9 +2,12 @@
  * Tween vars come from scene JSON, and a scene may come from someone else. GSAP applies a vars key
  * it has no plugin for as a CSS property, or else straight onto the target: a markup property
  * becomes live DOM, its attr plugin sets attributes (inline `on*` handlers included), and a key that
- * names one of the target's methods gets called with the scene's value (`setHTMLUnsafe`). The scene
- * schema refuses these keys so an author gets a clear error, and the AnimationBuilder drops them
- * again, because not every path parses the scene first.
+ * names one of the target's methods gets called with the scene's value (`setHTMLUnsafe`). Some keys
+ * hold whole vars objects GSAP applies the same way (`css`, `keyframes`, `startAt`), so a value may
+ * only be a primitive or a data lookup (`fromData`, `byIndex`), never an object; `from` and
+ * `stagger` are the two exceptions and get their own rules. The scene schema refuses all of this so
+ * an author gets a clear error, and the AnimationBuilder drops it again, at every level, because
+ * not every path parses the scene first.
  */
 const BLOCKED_TWEEN_VAR_KEYS = new Set([
 	'innerhtml',
@@ -15,23 +18,109 @@ const BLOCKED_TWEEN_VAR_KEYS = new Set([
 	'insertadjacenthtml',
 	'srcdoc',
 	'src',
-	'href'
+	'href',
+	// Nested vars objects GSAP applies like vars. The value rule below refuses any object anyway.
+	'css',
+	'keyframes',
+	'startat',
+	'modifiers',
+	// A JSON `__proto__` key becomes the prototype of an object built from it.
+	'__proto__',
+	'constructor',
+	'prototype'
 ]);
 
-// GSAP's own callbacks (and their params). Code that builds a scene may pass functions here; a
-// string from JSON is never run. Any other `on*` key is refused.
-const GSAP_CALLBACK_KEYS = new Set(
-	['onStart', 'onUpdate', 'onComplete', 'onRepeat', 'onReverseComplete', 'onInterrupt'].flatMap(
-		(name) => [name, `${name}Params`]
-	)
-);
+// GSAP's own callbacks. Only code can pass the function they need: a scene's JSON can only hold a
+// string, which GSAP never runs but throws on when it calls it, stopping playback. Any other `on*`
+// key is refused.
+const GSAP_CALLBACKS = [
+	'onStart',
+	'onUpdate',
+	'onComplete',
+	'onRepeat',
+	'onReverseComplete',
+	'onInterrupt'
+];
+const GSAP_CALLBACK_KEYS = new Set(GSAP_CALLBACKS);
+const GSAP_CALLBACK_PARAMS_KEYS = new Set(GSAP_CALLBACKS.map((name) => `${name}Params`));
 
 /** Why a scene may not set this tween vars key, or null when it may. Case does not matter. */
 export function blockedTweenVarKey(key: string): string | null {
-	if (GSAP_CALLBACK_KEYS.has(key)) return null;
+	if (GSAP_CALLBACK_KEYS.has(key) || GSAP_CALLBACK_PARAMS_KEYS.has(key)) return null;
 	const lower = key.toLowerCase();
 	if (!BLOCKED_TWEEN_VAR_KEYS.has(lower) && !lower.startsWith('on')) return null;
 	return `"${key}" is not allowed in tween vars: it would write markup, an event handler or a URL into the element. Animate CSS or transform properties instead.`;
+}
+
+/**
+ * Why this GSAP callback (or its params) cannot be kept, or null when it can: a callback must be a
+ * function and its params an array. Null for any other key.
+ */
+export function badTweenCallback(key: string, value: unknown): string | null {
+	if (GSAP_CALLBACK_KEYS.has(key) && typeof value !== 'function')
+		return `"${key}" is a GSAP callback: only code can pass one, as a function. A scene's value is never run and would stop playback.`;
+	if (GSAP_CALLBACK_PARAMS_KEYS.has(key) && !Array.isArray(value))
+		return `"${key}" holds the params of a GSAP callback and must be an array.`;
+	return null;
+}
+
+export function isTweenCallbackKey(key: string): boolean {
+	return GSAP_CALLBACK_KEYS.has(key) || GSAP_CALLBACK_PARAMS_KEYS.has(key);
+}
+
+export const TWEEN_VALUE_PROBLEM =
+	'is not allowed in tween vars: a value must be a number, string, boolean, null, a fromData lookup or a byIndex expression. Nested objects such as css, keyframes or startAt are not supported.';
+
+/** The kind of a scene's tween var value, or null when it is none GSAP may get. */
+export function tweenVarValueKind(value: unknown): 'primitive' | 'fromData' | 'byIndex' | null {
+	if (isTweenPrimitive(value)) return 'primitive';
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
+	const lookup = value as { fromData?: unknown; type?: unknown; expression?: unknown };
+	if (lookup.type === 'byIndex') return typeof lookup.expression === 'string' ? 'byIndex' : null;
+	return typeof lookup.fromData === 'string' ? 'fromData' : null;
+}
+
+/** A lookup's fallbackValue when it is a primitive, else undefined. */
+export function primitiveFallback(lookup: { fallbackValue?: unknown }): unknown {
+	return isTweenPrimitive(lookup.fallbackValue) ? lookup.fallbackValue : undefined;
+}
+
+function isStaggerGrid(value: unknown): boolean {
+	return (
+		Array.isArray(value) &&
+		value.length === 2 &&
+		value.every((cell) => cell === 'auto' || typeof cell === 'number')
+	);
+}
+
+// The stagger keys GSAP and the engine adaptor read, each with the values it may hold.
+const STAGGER_KEYS: Record<string, (value: unknown) => boolean> = {
+	each: (value) => typeof value === 'number',
+	amount: (value) => typeof value === 'number',
+	from: (value) => typeof value === 'number' || typeof value === 'string',
+	grid: isStaggerGrid,
+	axis: (value) => value === 'x' || value === 'y',
+	ease: (value) => typeof value === 'string',
+	type: (value) => value === 'fromData',
+	dataKey: (value) => typeof value === 'string',
+	referencePoint: (value) => typeof value === 'string'
+};
+
+/**
+ * A stagger with only the keys and values in STAGGER_KEYS, a number as it is, or undefined for
+ * anything else. Returns the keys it dropped.
+ */
+export function sanitizeStagger(stagger: unknown): { value: unknown; dropped: string[] } {
+	if (typeof stagger === 'number') return { value: stagger, dropped: [] };
+	if (typeof stagger !== 'object' || stagger === null || Array.isArray(stagger))
+		return { value: undefined, dropped: ['stagger'] };
+	const value: Record<string, unknown> = {};
+	const dropped: string[] = [];
+	for (const [key, entry] of Object.entries(stagger)) {
+		if (Object.hasOwn(STAGGER_KEYS, key) && STAGGER_KEYS[key](entry)) value[key] = entry;
+		else dropped.push(key);
+	}
+	return { value, dropped };
 }
 
 function targetList(targets: unknown): unknown[] {

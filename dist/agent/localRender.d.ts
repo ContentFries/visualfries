@@ -71,7 +71,8 @@ export type LocalRenderResult = {
         audioMuxed: boolean;
     };
     audio: {
-        mode: 'none' | 'override' | 'mixed' | 'primary-fallback';
+        /** `silent`: a range render where nothing sounds still gets a silent track of its length. */
+        mode: 'none' | 'override' | 'mixed' | 'silent' | 'primary-fallback';
         selectedSources: number;
         skippedSources: number;
         plannedSources: number;

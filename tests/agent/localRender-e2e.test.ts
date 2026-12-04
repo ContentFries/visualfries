@@ -156,7 +156,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 				scene: SCENE_INFO,
 				output: path.join(dir, 'stream.mp4'),
 				encoded: true,
-				encoding: { mode: 'image2pipe', audioMuxed: false },
+				// A scene without sound still gets a silent track, so chunks join with their sound.
+				encoding: { mode: 'image2pipe', audioMuxed: true },
+				audio: { mode: 'silent', selectedSources: 0, plannedSources: 0 },
 				frames: { count: 6, transport: 'range-binding-stream-encode' },
 				mediaDiagnosticsPath: null,
 				mediaDiagnostics: [],
@@ -165,7 +167,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			expect(result.encoding).toEqual({
 				mode: 'image2pipe',
 				elapsedMs: expect.any(Number),
-				audioMuxed: false
+				audioMuxed: true
 			});
 			expect(result.frames.items.every((item) => item.path === null)).toBe(true);
 			expect((await fs.stat(path.join(dir, 'stream.mp4'))).size).toBeGreaterThan(0);

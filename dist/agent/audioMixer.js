@@ -259,6 +259,39 @@ export function createMixAudioArgs(inputs, outputPath, chunkDurationSec) {
     args.push('-filter_complex', filterSegments.join(';'), '-map', '[mixtrim]', '-ac', '2', '-ar', '48000', '-acodec', 'flac', outputPath);
     return args;
 }
+/**
+ * Silence of exactly `durationSec`, in the format of a mix (FLAC, 48 kHz, stereo), so the
+ * encoder makes the same sound stream for a silent chunk as for one with sound.
+ */
+export function createSilentAudioArgs(outputPath, durationSec) {
+    return [
+        '-y',
+        '-f',
+        'lavfi',
+        '-i',
+        'anullsrc=channel_layout=stereo:sample_rate=48000',
+        '-af',
+        `atrim=0:${durationSec.toFixed(6)},asetpts=PTS-STARTPTS`,
+        '-ac',
+        '2',
+        '-ar',
+        '48000',
+        '-acodec',
+        'flac',
+        outputPath
+    ];
+}
+// Every chunk with frames gets a sound track, silent where nothing sounds: chunks are joined
+// with a stream copy, which takes its streams from the first chunk, so a first chunk without
+// sound would drop the sound of the whole video.
+const writeSilentAudioTrack = async (workDir, durationSec, debug) => {
+    await fs.mkdir(workDir, { recursive: true });
+    const silentPath = path.join(workDir, `silence-${durationSec.toFixed(6)}.flac`);
+    if (!existsSync(silentPath)) {
+        await runProcess(process.env.FFMPEG_PATH || 'ffmpeg', createSilentAudioArgs(silentPath, durationSec), 'visualfries-audio-silence', { debug });
+    }
+    return silentPath;
+};
 export async function buildLocalMixedAudioTrack(input) {
     const scene = SceneShape.parse(input.scene);
     const chunkDurationSec = input.ranges.reduce((sum, range) => sum + Math.max(0, range.end - range.start), 0);
@@ -266,9 +299,14 @@ export async function buildLocalMixedAudioTrack(input) {
         return { audioPath: null, selectedSources: 0, skippedSources: 0, plannedSources: [] };
     }
     const plannedSources = collectAudioSourcesForRanges(scene, input.ranges);
-    if (plannedSources.length === 0) {
-        return { audioPath: null, selectedSources: 0, skippedSources: 0, plannedSources };
-    }
+    const silence = async (skippedSources) => ({
+        audioPath: await writeSilentAudioTrack(input.workDir, chunkDurationSec, input.debug),
+        selectedSources: 0,
+        skippedSources,
+        plannedSources
+    });
+    if (plannedSources.length === 0)
+        return silence(0);
     await fs.mkdir(input.workDir, { recursive: true });
     const preparedInputs = [];
     let skippedSources = 0;
@@ -293,9 +331,8 @@ export async function buildLocalMixedAudioTrack(input) {
         }
         preparedInputs.push({ plan: source, path: preparedPath });
     }
-    if (preparedInputs.length === 0) {
-        return { audioPath: null, selectedSources: 0, skippedSources, plannedSources };
-    }
+    if (preparedInputs.length === 0)
+        return silence(skippedSources);
     const checksum = crypto
         .createHash('sha1')
         .update(JSON.stringify({

@@ -419,7 +419,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 				'-'
 			]).stderr.toString();
 			const maxVolume = Number(/max_volume: (-?[\d.]+) dB/.exec(loudness)?.[1]);
-			expect(maxVolume).toBeGreaterThan(-20);
+			// A 440 Hz sine peaks near -21 dB after AAC; digital silence reads about -91 dB.
+			expect(maxVolume).toBeGreaterThan(-40);
 		});
 	},
 	240_000

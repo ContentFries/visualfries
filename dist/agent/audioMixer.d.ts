@@ -12,6 +12,7 @@ export type AudioSourcePlan = {
     volume: number;
 };
 export type BuildLocalMixedAudioResult = {
+    /** The sound of the chunk, silence where nothing sounds; null only for a chunk without frames. */
     audioPath: string | null;
     selectedSources: number;
     skippedSources: number;
@@ -31,6 +32,11 @@ export declare function createMixAudioArgs(inputs: Array<{
     plan: AudioSourcePlan;
     path: string;
 }>, outputPath: string, chunkDurationSec: number): string[];
+/**
+ * Silence of exactly `durationSec`, in the format of a mix (FLAC, 48 kHz, stereo), so the
+ * encoder makes the same sound stream for a silent chunk as for one with sound.
+ */
+export declare function createSilentAudioArgs(outputPath: string, durationSec: number): string[];
 export declare function buildLocalMixedAudioTrack(input: {
     scene: unknown;
     ranges: AudioMixRange[];

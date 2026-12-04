@@ -74,10 +74,15 @@ export const audioRangesForRenderRanges = (ranges) => ranges.map((range) => ({ s
  */
 export function playRangeFrames(scene, fps) {
     const { settings } = SceneShape.parse(scene);
+    const start = settings.startAt || 0;
     // StateManager reads an unset or 0 out-point as the end of the scene.
     const end = Math.min(settings.endAt || settings.duration, settings.duration);
+    if (start >= end) {
+        const endName = end === settings.endAt ? `settings.endAt (${end} s)` : `the end of the scene (${end} s)`;
+        throw new Error(`The play range of the scene is empty: settings.startAt (${start} s) is not before ${endName}.`);
+    }
     return {
-        fromFrame: frameIndexAtTime(settings.startAt || 0, fps),
+        fromFrame: frameIndexAtTime(start, fps),
         toFrame: firstFrameAtOrAfter(end, fps)
     };
 }

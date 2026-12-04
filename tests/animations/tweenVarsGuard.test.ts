@@ -10,6 +10,7 @@ import { GsapEngineAdaptor } from '$lib/animations/engines/GSAPEngineAdaptor.ts'
 import { SplitTextCache } from '$lib/animations/SplitTextCache.ts';
 import { AnimationHook } from '../../src/lib/components/hooks/AnimationHook.js';
 import { easeProblem } from '$lib/animations/tweenVarsGuard.ts';
+import * as systemPresets from '$lib/animations/presets/index.ts';
 
 // The eases and plugins registerGsapPlugins() registers in the app.
 gsap.registerPlugin(ExpoScaleEase, RoughEase, SlowMo, MotionPathPlugin);
@@ -665,6 +666,29 @@ describe('config eases from a scene', () => {
 		`rough({ strength: ${'1'.repeat(300)} })`
 	])('refuses the ease %j', (ease) => {
 		expect(easeProblem(ease)).toMatch(/not allowed in tween vars/);
+	});
+
+	// linesJiggle uses rough({ …, points: 50, … }).
+	it.each(Object.entries(systemPresets))(
+		'the system preset %s still passes the schema',
+		(_name, preset) => {
+			expect(AnimationPresetShape.safeParse(preset).success).toBe(true);
+		}
+	);
+
+	it.each([
+		['a fromData ease', { ease: { fromData: 'myEase' } }],
+		['a number ease', { ease: 2 }],
+		['a byIndex yoyoEase', { yoyoEase: { type: 'byIndex', expression: '"none"' } }],
+		['a huge yoyoEase string', { yoyoEase: 'rough(2147483647)' }]
+	])('the builder drops %s', (_name, vars) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const resolved = builder({ myEase: 'rough(2147483647)' }).resolveTweenVars({
+			...vars,
+			opacity: 1
+		});
+		expect(resolved).toEqual({ opacity: 1 });
+		expect(warn.mock.calls.some((call) => String(call[0]).includes('ease'))).toBe(true);
 	});
 
 	it('keeps an ordinary ease, a config ease and yoyoEase true', () => {

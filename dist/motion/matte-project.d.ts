@@ -6,7 +6,7 @@ import { type RangeMatteOptions } from './matte.js';
 /**
  * Whether a block draws or measures the subject: its file, or a file of the project it imports,
  * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
- * imports more files than are followed. Files of VisualFries itself are not followed (only its
+ * imports more files than are followed (or tries more paths than are tried). Files of VisualFries itself are not followed (only its
  * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
  */
 export declare function blockReadsSubject(dir: string, block: string): Promise<boolean>;
@@ -23,6 +23,7 @@ type MattedFootage = {
     matte: string;
     frames: number;
     fps: number;
+    duration: number;
 };
 export type FootageMattePlan = MattedFootage & {
     /** Frames of the footage (its own rate) the programs read the matte at. */

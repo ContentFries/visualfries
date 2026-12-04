@@ -31,8 +31,12 @@ import { DEFAULT_INSERT_HANDLES } from './inserts.js';
 const SUBJECT_WORD = /subject|clean/i;
 /** Local files a block imports (`./x.svelte`, `../lib/y.js`). */
 const LOCAL_IMPORT = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
-/** Packages a block imports (`three`, `@scope/fx/glow.js`). */
-const PACKAGE_IMPORT = /(?:from|import)\s*\(?\s*['"]([^./'"][^'"]*)['"]/g;
+/**
+ * Packages a block imports (`three`, `@scope/fx/glow.js`): `import … from '…'`, `export … from
+ * '…'`, `import '…'` and `import('…')`, never another `from('…')` such as `Array.from('ABC')`.
+ */
+const PACKAGE_IMPORT =
+	/\b(?:(?:import|export)\s+(?:[\w$*{},\s]+?\s*from\s*)?|import\s*\(\s*)['"]([^./'"][^'"]*)['"]/g;
 /**
  * Packages that never draw the subject on their own: the runtime VisualFries bundles its own
  * copies of, and VisualFries itself (its subject parts are named in the block that uses them).
@@ -40,6 +44,8 @@ const PACKAGE_IMPORT = /(?:from|import)\s*\(?\s*['"]([^./'"][^'"]*)['"]/g;
 const RUNTIME_PACKAGE = /^(svelte|gsap|visualfries)(\/|$)|^node:/;
 /** Project files followed from one block at most; past that the block counts as reading. */
 const MAX_FILES = 200;
+/** Files tried at most (imports that lead nowhere too); past that the block counts as reading. */
+const MAX_TRIES = 1000;
 
 /**
  * The files an import of `file` can name, as the block bundler resolves it: the file, with an
@@ -57,7 +63,7 @@ function importCandidates(file: string): string[] {
 /**
  * Whether a block draws or measures the subject: its file, or a file of the project it imports,
  * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
- * imports more files than are followed. Files of VisualFries itself are not followed (only its
+ * imports more files than are followed (or tries more paths than are tried). Files of VisualFries itself are not followed (only its
  * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
  */
 export async function blockReadsSubject(dir: string, block: string): Promise<boolean> {
@@ -68,6 +74,7 @@ export async function blockReadsSubject(dir: string, block: string): Promise<boo
 	const visit = async (file: string): Promise<boolean> => {
 		if (seen.has(file)) return false;
 		seen.add(file);
+		if (seen.size > MAX_TRIES) return true;
 		const text = await fs.readFile(file, 'utf8').catch(() => null);
 		if (text === null) return false;
 		if (++read > MAX_FILES || SUBJECT_WORD.test(text)) return true;
@@ -135,6 +142,7 @@ type MattedFootage = {
 	matte: string;
 	frames: number;
 	fps: number;
+	duration: number;
 };
 
 /** The footage with a matte (with `partial`, only one with a ranges file), probed. */
@@ -407,12 +415,14 @@ type RunOptions = Omit<RangeMatteOptions, 'output' | 'ranges' | 'cacheDir'> & {
 
 /**
  * Whether the footage's matte was made for every frame (`matte <video>`): it has no ranges file
- * and as many frames as the video.
+ * and as many frames as the video, over as long a time.
  */
 async function fullMatte(plan: FootageMattePlan): Promise<boolean> {
 	if (!existsSync(plan.matte) || existsSync(rangesFileOf(plan.matte))) return false;
 	const info = await probeVideo(plan.matte).catch(() => null);
-	return info?.frames === plan.frames;
+	// As long as the video, with the two frames of slack loading a footage allows.
+	const long = info && Math.abs(info.duration - plan.duration) <= 2 / plan.fps + 1e-6;
+	return !!long && info.frames === plan.frames;
 }
 
 /**

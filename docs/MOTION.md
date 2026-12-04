@@ -1095,9 +1095,9 @@ blocks it has not matted before. Frames an earlier run covered stay covered
 (another `--format`, an earlier version of the edit), and a matte that would not change is left
 alone (the program's segments stay cached). A footage whose matte the program does not read
 gets an all-black matte when the file does not exist yet, and an existing one is left as it is.
-A full matte made before (`matte <video>`: no ranges file, as many frames as the video) already
-covers every frame and is left as it is; `--force` replaces it with one of only what the program
-reads.
+A full matte made before (`matte <video>`: no ranges file, as many frames as the video, as long
+as it) already covers every frame and is left as it is; `--force` replaces it with one of only
+what the program reads, and when the program reads none of it, it stays as it is.
 The matte and its ranges file are written next to their final names and renamed into place,
 the ranges file first, so a run stopped half way leaves a ranges file the matte does not match:
 an error, never a black matte taken for a full one. A matte path that is a footage's video,

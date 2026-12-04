@@ -106,7 +106,8 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     cached in 4 s blocks, keeping what earlier runs covered. Run it after
                     writing the program and again after edits; check and render stop when the
                     program reads the matte where it was not made. A full matte made before
-                    (matte <video>) is kept; --force mattes only what the program reads.
+                    (matte <video>) is kept; --force mattes only what the program reads (a
+                    matte the program does not read stays as it is).
   visualfries beats <music> [--output <music.beats.json>] [--model final0|small0] [--threads 4]
                     beats, downbeats, tempo and energy per bar of a music file, analysed once;
                     beat anchors, check and render read only this file. Default analyzer:

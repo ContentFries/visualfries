@@ -1081,6 +1081,28 @@ describe('blockReadsSubject', () => {
 			"<script>import gsap from 'gsap'; import { onMount } from 'svelte'; import { Text } from 'visualfries/motion';</script>\n"
 		);
 		expect(await blockReadsSubject(dir, 'Pkg.svelte')).toBe(true);
+		// Only import statements name packages: `Array.from('ABC')` is not one.
+		await fs.writeFile(
+			path.join(dir, 'Letters.svelte'),
+			"<script>const letters = Array.from('ABC'); const n = Number.parseInt('3');</script>\n"
+		);
+		expect(await blockReadsSubject(dir, 'Letters.svelte')).toBe(false);
+		for (const [file, line] of [
+			['Side.svelte', "<script>import 'some-effects/register';</script>"],
+			['Lazy.svelte', "<script>const fx = await import('some-effects');</script>"],
+			['Again.svelte', "<script>export { glow } from 'some-effects';</script>"],
+			['Typed.svelte', '<script lang="ts">import type { Fx } from "some-effects";</script>']
+		]) {
+			await fs.writeFile(path.join(dir, file), `${line}\n`);
+			expect(await blockReadsSubject(dir, file), file).toBe(true);
+		}
+		// Imports that lead nowhere are tried a bounded number of times, then count as reading.
+		await fs.writeFile(
+			path.join(dir, 'Examples.svelte'),
+			Array.from({ length: 300 }, (_, i) => `<!-- import './missing-${i}.js' -->`).join('\n')
+		);
+		expect(await blockReadsSubject(dir, 'Examples.svelte')).toBe(true);
+
 		expect(await blockReadsSubject(dir, 'Own.svelte')).toBe(false);
 		// More project files than it follows: counted as reading.
 		await fs.mkdir(path.join(dir, 'chain'));
@@ -1165,6 +1187,32 @@ describe.skipIf(!hasFfmpeg)('matteProject', () => {
 		});
 		expect(forced.written).toBe(true);
 		expect(forced.covered).toBeLessThan(120);
+		await fs.rm(dir, { recursive: true, force: true });
+	}, 120_000);
+
+	it('makes a full matte without a ranges file again when its rate differs from the video', async () => {
+		const { dir, loaded } = await project(
+			{ matte: 'talk.matte.mp4' },
+			{ shots: [{ id: 'b', shot: 'behind', from: 0.2, until: 0.4 }] }
+		);
+		// As many frames as the video (120), but at 60 fps: two seconds instead of four.
+		ffmpeg([
+			'-i',
+			path.join(dir, 'talk.mp4'),
+			'-vf',
+			'setpts=0.5*PTS',
+			'-r',
+			'60',
+			'-frames:v',
+			'120',
+			path.join(dir, 'talk.matte.mp4')
+		]);
+		const [made] = await matteProject(loaded, {
+			provider: passThrough(),
+			warmup: 3,
+			blockFrames: 30
+		});
+		expect(made.written).toBe(true);
 		await fs.rm(dir, { recursive: true, force: true });
 	}, 120_000);
 

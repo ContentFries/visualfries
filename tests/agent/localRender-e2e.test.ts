@@ -257,8 +257,10 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			const soundSec = Number(probe.stdout.toString().trim());
 			const pictureSec = result.frames.count / 10;
 
+			// Frames 6-9, 19-22 and 32-35 lie in a zone; rounding the cuts outward kept more.
+			expect(result.frames.count).toBe(28);
 			expect(result.audio.mode).toBe('mixed');
-			expect(Math.abs(soundSec - pictureSec)).toBeLessThan(1 / 10);
+			expect(Math.abs(soundSec - pictureSec)).toBeLessThan(0.002);
 		});
 
 		it('refuses to stream-encode a request that is not one contiguous range', async () => {

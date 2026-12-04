@@ -16,6 +16,8 @@ export declare class AnimationBuilder {
     private processTweens;
     private resolveTargets;
     private resolveTweenVars;
+    private resolveTweenVar;
+    private mergeTextShadow;
     private isObject;
     private resolveValue;
     private isFromDataValue;

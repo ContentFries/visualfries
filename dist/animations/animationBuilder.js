@@ -92,32 +92,30 @@ export class AnimationBuilder {
                 console.warn(`AnimationBuilder: dropping a tween var. ${dropped}`);
                 continue;
             }
-            if (key === 'from' && this.isObject(valueDefinition)) {
-                resolved.from = this.resolveTweenVars(valueDefinition, targets);
-                continue;
-            }
-            if (key === 'stagger' && valueDefinition) {
-                resolved.stagger = this.engineAdaptor.resolveStagger(valueDefinition, this.animationContext, typeof resolved.duration === 'number' ? resolved.duration : undefined);
-                continue;
-            }
-            // merge textShadow with animation shadow to preserve effects as expected
-            if (key === 'textShadow') {
-                const hasOriginalShadow = this.animationContext.getData('textShadow') &&
-                    this.animationContext.getData('textShadow') !== 'none' &&
-                    this.animationContext.getData('textShadow') !== '';
-                const hasAnimationShadow = valueDefinition && valueDefinition !== 'none' && valueDefinition !== '';
-                if (hasOriginalShadow && hasAnimationShadow) {
-                    // merge shadows
-                    resolved.textShadow = `${this.animationContext.getData('textShadow')}, ${valueDefinition}`;
-                }
-                else {
-                    resolved.textShadow = valueDefinition;
-                }
-                continue;
-            }
-            resolved[key] = this.resolveValue(valueDefinition, key);
+            resolved[key] = this.resolveTweenVar(key, valueDefinition, resolved, targets);
         }
         return resolved;
+    }
+    resolveTweenVar(key, valueDefinition, resolvedSoFar, targets) {
+        if (key === 'from' && this.isObject(valueDefinition)) {
+            return this.resolveTweenVars(valueDefinition, targets);
+        }
+        if (key === 'stagger' && valueDefinition) {
+            const duration = resolvedSoFar.duration;
+            return this.engineAdaptor.resolveStagger(valueDefinition, this.animationContext, typeof duration === 'number' ? duration : undefined);
+        }
+        if (key === 'textShadow') {
+            return this.mergeTextShadow(valueDefinition);
+        }
+        return this.resolveValue(valueDefinition, key);
+    }
+    // Merge the animation's shadow with the component's own so both effects show.
+    mergeTextShadow(animationShadow) {
+        const originalShadow = this.animationContext.getData('textShadow');
+        const isSet = (shadow) => Boolean(shadow) && shadow !== 'none';
+        return isSet(originalShadow) && isSet(animationShadow)
+            ? `${originalShadow}, ${animationShadow}`
+            : animationShadow;
     }
     isObject(value) {
         return typeof value === 'object' && value !== null;

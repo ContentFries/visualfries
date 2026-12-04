@@ -221,6 +221,37 @@ function builder(data: Record<string, unknown> = {}): any {
 	return new AnimationBuilder(context as any, { createTimeline: () => ({}) } as any);
 }
 
+describe('resolveTweenVars keeps its other rules', () => {
+	it.each([
+		['1px 1px red', '0 0 2px blue', '1px 1px red, 0 0 2px blue'],
+		['1px 1px red', 'none', 'none'],
+		['1px 1px red', '', ''],
+		['none', '0 0 2px blue', '0 0 2px blue'],
+		['', '0 0 2px blue', '0 0 2px blue']
+	])('merges the component shadow %j with the animation shadow %j', (own, animated, expected) => {
+		const vars = builder({ textShadow: own }).resolveTweenVars({ textShadow: animated });
+		expect(vars.textShadow).toBe(expected);
+	});
+
+	it('resolves stagger with the duration resolved before it', () => {
+		const resolveStagger = vi.fn(() => 'stagger');
+		const context = { preset: { preset: {} }, getAllData: () => ({}), getData: () => undefined };
+		const engine = { createTimeline: () => ({}), resolveStagger };
+		const vars = (new AnimationBuilder(context as any, engine as any) as any).resolveTweenVars({
+			duration: 2,
+			stagger: { each: 0.1 },
+			from: { opacity: 0 }
+		});
+		expect(vars).toEqual({ duration: 2, stagger: 'stagger', from: { opacity: 0 } });
+		expect(resolveStagger).toHaveBeenCalledWith({ each: 0.1 }, context, 2);
+	});
+
+	it('passes a non-object from and a zero stagger through unchanged', () => {
+		const vars = builder().resolveTweenVars({ from: 'start', stagger: 0, opacity: 1 });
+		expect(vars).toEqual({ from: 'start', stagger: 0, opacity: 1 });
+	});
+});
+
 describe('values handed to GSAP are primitives', () => {
 	afterEach(() => vi.restoreAllMocks());
 

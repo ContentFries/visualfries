@@ -26,7 +26,7 @@ export declare const dataUrlToBuffer: (dataUrl: string) => Buffer;
 export declare const writeDataUrlFrame: (dataUrl: string, framePath: string) => Promise<void>;
 export declare const resolveTmpParent: (tmpDir?: string) => string;
 export declare const frameFileName: (position: number, imageFormat: string) => string;
-export declare const resolveFrameRanges: (frameIndices: number[], environment: LocalRenderOptions["environment"], oneByOne?: boolean) => {
+export declare const resolveFrameRanges: (frameIndices: number[], environment: LocalRenderOptions["environment"]) => {
     activeRange: FrameRange | null;
     mediaPreparationRange: FrameRange | null;
 };

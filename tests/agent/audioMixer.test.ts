@@ -136,4 +136,18 @@ describe('agent audio mixer helpers', () => {
 		expect(mixArgs.join(' ')).toContain('amix=inputs=1');
 		expect(mixArgs).toContain('/tmp/mixed.flac');
 	});
+
+	it('pads the mix with silence to the full length of the picture', () => {
+		// Sound that ends early (an out-point, a quiet tail) must not end the video with it: the
+		// frame-sequence encoder stops at the shorter stream.
+		const source = collectAudioSourcesForRanges(scene, [{ start: 3, end: 4 }])[0];
+		const mixArgs = createMixAudioArgs([{ plan: source, path: '/tmp/a.flac' }], '/tmp/m.flac', 2.5);
+
+		expect(mixArgs.join(' ')).toContain('[mixraw]apad=whole_dur=2.500,atrim=0:2.500');
+	});
+
+	it('treats settings.endAt 0 as no out-point, as the runtime does', () => {
+		const noOutPoint = { ...scene, settings: { ...scene.settings, endAt: 0 } };
+		expect(collectAudioSourcesForRanges(noOutPoint, [{ start: 3, end: 4 }])).toHaveLength(2);
+	});
 });

@@ -90,9 +90,11 @@ export const frameFileName = (position: number, imageFormat: string): string =>
 // takes the sparse path because it screenshots the live page.
 export const resolveFrameRanges = (
 	frameIndices: number[],
-	environment: LocalRenderOptions['environment']
+	environment: LocalRenderOptions['environment'],
+	oneByOne = false
 ): { activeRange: FrameRange | null; mediaPreparationRange: FrameRange | null } => {
-	const activeRange = environment === 'client' ? null : contiguousFrameRange(frameIndices);
+	const activeRange =
+		environment === 'client' || oneByOne ? null : contiguousFrameRange(frameIndices);
 	if (activeRange) return { activeRange, mediaPreparationRange: activeRange };
 	if (frameIndices.length === 0) return { activeRange, mediaPreparationRange: null };
 	return {
@@ -106,8 +108,8 @@ export const resolveFrameRanges = (
 
 // A range render seeks `frame / fps of the scene` (SceneBuilder.renderFrameRange), while its trim
 // ranges, sound and encoder count frames at `fps`. At another rate the picture would play at the
-// wrong speed under sound at the right one. Frames that are not one contiguous range render one
-// by one at `fps` (renderSparseFrames), so only they may use another rate.
+// wrong speed under sound at the right one. Frames rendered one by one (renderSparseFrames) seek
+// `frame / fps`, so a frames-only request at another rate goes that way instead (renderSceneLocally).
 export const assertRangeFrameRate = (
 	activeRange: FrameRange | null,
 	fps: number,
@@ -116,7 +118,7 @@ export const assertRangeFrameRate = (
 	if (!activeRange || fps === sceneFps) return;
 	throw new Error(
 		`A frame range renders at the frame rate of the scene (${sceneFps} fps), not at ${fps} fps. ` +
-			`Set settings.fps of the scene to ${fps} to render at that rate.`
+			`Set settings.fps of the scene to ${fps} to render a video at that rate.`
 	);
 };
 

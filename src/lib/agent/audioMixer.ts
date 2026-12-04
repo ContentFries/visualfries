@@ -103,8 +103,8 @@ export function resolveAudioMixRanges(
 const audiblePlayRange = (scene: Scene): AudioMixRange => {
 	const { fps, duration, startAt, endAt } = scene.settings;
 	return {
-		start: frameIndexAtTime(startAt ?? 0, fps) / fps,
-		end: Math.min(endAt ?? duration, duration)
+		start: frameIndexAtTime(startAt || 0, fps) / fps,
+		end: Math.min(endAt || duration, duration)
 	};
 };
 
@@ -350,7 +350,8 @@ export function createMixAudioArgs(
 		`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=longest:normalize=false[mixraw]`
 	);
 	filterSegments.push(
-		`[mixraw]atrim=0:${chunkDurationSec.toFixed(3)},asetpts=PTS-STARTPTS[mixtrim]`
+		// Silence up to the full length: sound that ends early must not cut the picture short.
+		`[mixraw]apad=whole_dur=${chunkDurationSec.toFixed(3)},atrim=0:${chunkDurationSec.toFixed(3)},asetpts=PTS-STARTPTS[mixtrim]`
 	);
 
 	args.push(

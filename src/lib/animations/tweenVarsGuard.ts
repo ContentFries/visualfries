@@ -5,9 +5,10 @@
  * names one of the target's methods gets called with the scene's value (`setHTMLUnsafe`). Some keys
  * hold whole vars objects GSAP applies the same way (`css`, `keyframes`, `startAt`), so a value may
  * only be a primitive or a data lookup (`fromData`, `byIndex`), never an object; `from` and
- * `stagger` are the two exceptions and get their own rules. The scene schema refuses all of this so
- * an author gets a clear error, and the AnimationBuilder drops it again, at every level, because
- * not every path parses the scene first.
+ * `stagger` are the two exceptions and get their own rules. An ease is a name or a config ease with
+ * small numbers, since GSAP builds it as the tween is created and a huge one freezes playback. The
+ * scene schema refuses all of this so an author gets a clear error, and the AnimationBuilder drops
+ * it again, at every level, because not every path parses the scene first.
  */
 const BLOCKED_TWEEN_VAR_KEYS = new Set([
 	'innerhtml',
@@ -24,6 +25,8 @@ const BLOCKED_TWEEN_VAR_KEYS = new Set([
 	'keyframes',
 	'startat',
 	'modifiers',
+	// GSAP's MotionPathPlugin looks a string up with querySelector and throws in its ticker.
+	'motionpath',
 	// A JSON `__proto__` key becomes the prototype of an object built from it.
 	'__proto__',
 	'constructor',
@@ -68,6 +71,58 @@ export function isTweenCallbackKey(key: string): boolean {
 	return GSAP_CALLBACK_KEYS.has(key) || GSAP_CALLBACK_PARAMS_KEYS.has(key);
 }
 
+// GSAP builds a config ease (`rough({ points: 50 })`, `back.out(1.7)`) when the tween is created,
+// and RoughEase's cost grows with its points: 2^31-1 of them would freeze the editor and the render
+// worker. So a scene's ease is a name, optionally with a config of small numbers and plain words
+// (`none.out`, `false`), and nothing else GSAP would parse.
+const EASE_PATTERN = /^[A-Za-z][A-Za-z0-9]*(?:\.[A-Za-z]+)?(?:\(([^(){}]*|\{[^(){}]*\})\))?$/;
+const EASE_WORD = /^[A-Za-z][A-Za-z0-9.]*$/;
+const EASE_CONFIG_KEY = /^[A-Za-z]+$/;
+const MAX_EASE_LENGTH = 200;
+const MAX_EASE_NUMBER = 1000;
+const EASE_KEYS = new Set(['ease', 'yoyoEase']);
+
+export function isTweenEaseKey(key: string): boolean {
+	return EASE_KEYS.has(key);
+}
+
+function isEaseConfigValue(raw: string): boolean {
+	const value = raw.trim();
+	if (value === '') return false;
+	const number = Number(value);
+	if (!Number.isNaN(number)) return Math.abs(number) <= MAX_EASE_NUMBER;
+	return EASE_WORD.test(value);
+}
+
+function isEaseConfigEntry(entry: string): boolean {
+	const colon = entry.indexOf(':');
+	return (
+		colon > 0 &&
+		EASE_CONFIG_KEY.test(entry.slice(0, colon).trim()) &&
+		isEaseConfigValue(entry.slice(colon + 1))
+	);
+}
+
+function isEaseConfig(config: string): boolean {
+	if (config.trim() === '') return true;
+	if (!config.startsWith('{')) return config.split(',').every(isEaseConfigValue);
+	return config.slice(1, -1).split(',').every(isEaseConfigEntry);
+}
+
+/** Why a scene may not use this ease, or null when it may. `""` leaves GSAP's default. */
+export function easeProblem(ease: string): string | null {
+	const match = ease.length <= MAX_EASE_LENGTH ? EASE_PATTERN.exec(ease) : null;
+	if (ease === '' || (match && (match[1] === undefined || isEaseConfig(match[1])))) return null;
+	return `The ease "${ease.slice(0, 60)}" is not allowed in tween vars: use an ease name such as power2.out, or a config of numbers up to ${MAX_EASE_NUMBER} such as back.out(1.7).`;
+}
+
+/** Why the value of `ease` or `yoyoEase` cannot reach GSAP, or null when it can. */
+export function badTweenEase(key: string, value: unknown): string | null {
+	if (key === 'yoyoEase' && typeof value === 'boolean') return null;
+	if (typeof value === 'string') return easeProblem(value);
+	return `"${key}" is not allowed in tween vars as anything but an ease name string.`;
+}
+
 export const TWEEN_VALUE_PROBLEM =
 	'is not allowed in tween vars: a value must be a number, string, boolean, null, a fromData lookup or a byIndex expression. Nested objects such as css, keyframes or startAt are not supported.';
 
@@ -100,7 +155,7 @@ const STAGGER_KEYS: Record<string, (value: unknown) => boolean> = {
 	from: (value) => typeof value === 'number' || typeof value === 'string',
 	grid: isStaggerGrid,
 	axis: (value) => value === 'x' || value === 'y',
-	ease: (value) => typeof value === 'string',
+	ease: (value) => typeof value === 'string' && easeProblem(value) === null,
 	type: (value) => value === 'fromData',
 	dataKey: (value) => typeof value === 'string',
 	referencePoint: (value) => typeof value === 'string'

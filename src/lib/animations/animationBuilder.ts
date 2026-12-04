@@ -9,8 +9,10 @@ import { AnimationSetup } from './AnimationSetup.js';
 import { compileByIndexExpression } from './byIndexExpression.js';
 import {
 	badTweenCallback,
+	badTweenEase,
 	droppedTweenVarKey,
 	isTweenCallbackKey,
+	isTweenEaseKey,
 	isTweenPrimitive,
 	primitiveFallback,
 	sanitizeStagger,
@@ -191,6 +193,7 @@ export class AnimationBuilder {
 	private droppedTweenVarValue(key: string, value: unknown, inFrom: boolean): string | null {
 		if (!inFrom && (key === 'from' || key === 'stagger')) return null;
 		if (isTweenCallbackKey(key)) return badTweenCallback(key, value);
+		if (isTweenEaseKey(key)) return badTweenEase(key, value);
 		return tweenVarValueKind(value) ? null : `"${key}" ${TWEEN_VALUE_PROBLEM}`;
 	}
 
@@ -215,7 +218,7 @@ export class AnimationBuilder {
 		}
 
 		if (key === 'textShadow') {
-			return this.mergeTextShadow(valueDefinition);
+			return this.resolveTextShadow(valueDefinition);
 		}
 
 		// A function from code, or its params; droppedTweenVarValue let nothing else through.
@@ -238,13 +241,13 @@ export class AnimationBuilder {
 		);
 	}
 
-	// Merge the animation's shadow with the component's own so both effects show.
-	private mergeTextShadow(animationShadow: any): any {
+	// Resolve the animation's shadow, then merge it with the component's own so both effects show.
+	private resolveTextShadow(definition: unknown): any {
+		const resolved = this.resolveValue(definition, 'textShadow');
 		const originalShadow = this.animationContext.getData('textShadow');
-		const isSet = (shadow: any) => Boolean(shadow) && shadow !== 'none';
-		return isSet(originalShadow) && isSet(animationShadow)
-			? `${originalShadow}, ${animationShadow}`
-			: animationShadow;
+		if (typeof resolved === 'function')
+			return (i: number) => mergeTextShadows(originalShadow, resolved(i));
+		return mergeTextShadows(originalShadow, resolved);
 	}
 
 	private isObject(value: any): boolean {
@@ -436,4 +439,14 @@ export class AnimationBuilder {
 
 		return `${baseTime}+=${offset}`;
 	}
+}
+
+function isShadowSet(shadow: unknown): boolean {
+	return Boolean(shadow) && shadow !== 'none';
+}
+
+function mergeTextShadows(originalShadow: unknown, animationShadow: unknown): unknown {
+	return isShadowSet(originalShadow) && isShadowSet(animationShadow)
+		? `${originalShadow}, ${animationShadow}`
+		: animationShadow;
 }

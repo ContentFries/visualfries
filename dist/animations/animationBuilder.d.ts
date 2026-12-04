@@ -16,12 +16,12 @@ export declare class AnimationBuilder {
     private processTweens;
     private resolveTargets;
     private resolveTweenVars;
+    private droppedTweenVarValue;
     private resolveTweenVar;
+    private resolveTweenStagger;
     private mergeTextShadow;
     private isObject;
     private resolveValue;
-    private isFromDataValue;
-    private isByIndexValue;
     private resolveFromDataValue;
     private createArrayAccessFunction;
     private pickArrayValue;

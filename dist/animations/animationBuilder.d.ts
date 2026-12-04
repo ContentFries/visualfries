@@ -22,6 +22,7 @@ export declare class AnimationBuilder {
     private isByIndexValue;
     private resolveFromDataValue;
     private createArrayAccessFunction;
+    private pickArrayValue;
     private resolveByIndexValue;
     private calculatePosition;
     private resolveStringPosition;

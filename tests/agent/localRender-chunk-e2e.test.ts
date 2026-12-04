@@ -313,6 +313,114 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			expect(drawn).toEqual([270, 271, 272]);
 			expect(differentFrames(frames)).toBe(3);
 		});
+
+		it('keeps the sound of chunks joined by stream copy when the first chunk lies before the in-point', async () => {
+			// Scene C of the review of #155: in-point 2.017 s, out-point 9.5 s, pause cuts. A chunk
+			// before the in-point has nothing to sound. The concat demuxer takes the streams of the
+			// first file, so if that chunk had no sound track, the joined video had no sound at all.
+			const tone = path.join(dir, 'tone.wav');
+			expect(
+				spawnSync('ffmpeg', [
+					'-v',
+					'error',
+					'-y',
+					'-f',
+					'lavfi',
+					'-i',
+					'sine=frequency=440:duration=12',
+					tone
+				]).status
+			).toBe(0);
+			const scene = sceneOf(oneLayer(clip('picture', 0, 12, 0, sourceUrl)), {
+				duration: 12,
+				startAt: 2.017,
+				endAt: 9.5,
+				audio: { src: pathToFileURL(tone).href },
+				trimZones: Array.from({ length: 8 }, (_, index) => ({
+					start: Number((1.137 + index * 1.3).toFixed(3)),
+					end: Number((1.137 + index * 1.3 + 0.413).toFixed(3))
+				}))
+			});
+
+			// Short chunks, so the test stays fast in a headless browser that draws a frame a second.
+			const chunks: Array<[number, number]> = [
+				[0, 6],
+				[61, 67]
+			];
+			const files: string[] = [];
+			for (const [fromFrame, toFrame] of chunks) {
+				const output = path.join(dir, `chunk-${fromFrame}.mp4`);
+				const tmpDir = path.join(dir, `chunk-${fromFrame}-tmp`);
+				await fs.mkdir(tmpDir, { recursive: true });
+				const result = await renderSceneLocally({
+					scene,
+					output,
+					fps: FPS,
+					frameIndices: Array.from({ length: toFrame - fromFrame }, (_, i) => fromFrame + i),
+					streamEncode: true,
+					tmpDir,
+					packageRoot,
+					chromiumPath: findChromium() ?? undefined
+				});
+				expect(result.runtimeErrors).toEqual([]);
+				files.push(output);
+			}
+
+			// Joined the way the ContentFries worker joins chunks.
+			const list = path.join(dir, 'chunks.txt');
+			await fs.writeFile(list, files.map((file) => `file '${file}'`).join('\n'));
+			const merged = path.join(dir, 'merged.mp4');
+			const join = spawnSync('ffmpeg', [
+				'-v',
+				'error',
+				'-y',
+				'-f',
+				'concat',
+				'-safe',
+				'0',
+				'-i',
+				list,
+				'-c',
+				'copy',
+				merged
+			]);
+			expect(join.status).toBe(0);
+
+			const streams = spawnSync('ffprobe', [
+				'-v',
+				'error',
+				'-show_entries',
+				'stream=codec_type,duration',
+				'-of',
+				'csv=p=0',
+				merged
+			])
+				.stdout.toString()
+				.trim()
+				.split('\n');
+			const audio = streams.find((line) => line.startsWith('audio'));
+			expect(audio).toBeDefined();
+			// 12 frames = 0.4 s; AAC rounds to its packets of 1024 samples per chunk.
+			expect(Math.abs(Number(audio!.split(',')[1]) - 12 / FPS)).toBeLessThan(0.05);
+
+			// The second chunk is audible in the joined video.
+			const loudness = spawnSync('ffmpeg', [
+				'-v',
+				'info',
+				'-ss',
+				'0.25',
+				'-i',
+				merged,
+				'-vn',
+				'-af',
+				'volumedetect',
+				'-f',
+				'null',
+				'-'
+			]).stderr.toString();
+			const maxVolume = Number(/max_volume: (-?[\d.]+) dB/.exec(loudness)?.[1]);
+			expect(maxVolume).toBeGreaterThan(-20);
+		});
 	},
 	240_000
 );

@@ -11,7 +11,13 @@ import {
 	byIndexExpressionError,
 	MAX_BY_INDEX_EXPRESSION_LENGTH
 } from '../../animations/byIndexExpression.js';
-import { blockedTweenVarKey } from '../../animations/tweenVarsGuard.js';
+import { blockedTweenVarKey, TWEEN_VALUE_PROBLEM } from '../../animations/tweenVarsGuard.js';
+
+// A lookup's fallbackValue reaches GSAP as it is, so it may only be a primitive.
+const TweenPrimitiveShape = z.union([z.string(), z.number(), z.boolean(), z.null()], {
+	error:
+		'An object fallbackValue is not allowed in tween vars: use a number, string, boolean or null.'
+});
 
 // Utility for numbers that might be strings (e.g., "50%") or actual numbers
 const numberOrStringPercentage = z.union([z.number(), z.string().regex(/^(\d+(\.\d+)?%?)$/)]);
@@ -21,7 +27,7 @@ const PropertyFromDataShape = z.object({
 	type: z.literal('fromData').optional(),
 	fromData: z.string(),
 	mode: z.enum(['cycle', 'useFallback', 'clamp']).optional().prefault('cycle'),
-	fallbackValue: z.any().optional() // Can be any type, as property values vary
+	fallbackValue: TweenPrimitiveShape.optional()
 });
 
 const DynamicByIndexValueShape = z.object({
@@ -52,7 +58,7 @@ const DynamicByIndexValueShape = z.object({
 	 * An optional fallback value to be used if the expression evaluation fails
 	 * or if the expression itself is invalid.
 	 */
-	fallbackValue: z.any().optional()
+	fallbackValue: TweenPrimitiveShape.optional()
 });
 
 function isByIndexLike(value: unknown): boolean {
@@ -98,15 +104,48 @@ const StaggerShape = z.union([
 	StaggerObjectShape
 ]);
 
-// GSAP would write these keys into the live element as markup, handlers or URLs.
-function refuseBlockedTweenVarKeys(vars: Record<string, unknown>, ctx: z.RefinementCtx) {
-	for (const key of Object.keys(vars)) {
-		const problem = blockedTweenVarKey(key);
-		if (problem) ctx.addIssue({ code: 'custom', message: problem, path: [key] });
-	}
+// GSAP would write these keys into the live element as markup, handlers or URLs. Checked on the
+// raw vars: zod turns a JSON `__proto__` key into the prototype of its output, out of sight of a
+// later check.
+function refusingBlockedTweenVarKeys<T extends z.ZodType>(shape: T) {
+	return z.preprocess<unknown, T, z.input<T>>((vars, ctx) => {
+		if (typeof vars !== 'object' || vars === null) return vars;
+		for (const key of Object.keys(vars)) {
+			const problem = blockedTweenVarKey(key);
+			if (problem) ctx.addIssue({ code: 'custom', message: problem, path: [key], input: vars });
+		}
+		return vars;
+	}, shape);
 }
 
-const BaseAnimatableProperties = z
+// A tween var's value: a primitive or a data lookup, never an object GSAP would apply as vars of
+// its own (css, keyframes, startAt).
+const TweenVarValueShape = z.unknown().transform((value, ctx) => {
+	if (isByIndexLike(value)) return forwardIssues(DynamicByIndexValueShape.safeParse(value), ctx);
+	const result = PropertyValueShape.safeParse(value);
+	if (result.success) return result.data;
+	ctx.addIssue({ code: 'custom', message: `This value ${TWEEN_VALUE_PROBLEM}`, input: value });
+	return z.NEVER;
+});
+
+function forwardIssues<T>(result: z.ZodSafeParseResult<T>, ctx: z.RefinementCtx): T {
+	if (result.success) return result.data;
+	for (const issue of result.error.issues) {
+		ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path, input: issue.input });
+	}
+	return z.NEVER;
+}
+
+// GSAP's callbacks need a function, which only code can pass; a scene's string would stop playback.
+const TweenCallbackShape = z
+	.custom<(...args: any[]) => unknown>((value) => typeof value === 'function', {
+		error:
+			'A GSAP callback is not allowed in tween vars unless code passes it as a function: a scene cannot hold one, and GSAP would throw on its value and stop playback.'
+	})
+	.optional();
+const TweenCallbackParamsShape = z.array(z.unknown()).optional();
+
+const BaseAnimatablePropertiesObject = z
 	.object({
 		opacity: PropertyValueShape.optional(),
 		x: PropertyValueShape.optional(),
@@ -120,11 +159,11 @@ const BaseAnimatableProperties = z
 		color: PropertyValueShape.optional()
 		// ... add more common animatable properties explicitly
 	})
-	.catchall(PropertyValueShape) // ANY other property added here must also be a PropertyValueShape
-	.superRefine(refuseBlockedTweenVarKeys);
+	.catchall(TweenVarValueShape); // ANY other property must also be a primitive or a lookup
+const BaseAnimatableProperties = refusingBlockedTweenVarKeys(BaseAnimatablePropertiesObject);
 
 // TweenVarsShape defines the structure of the 'vars' object for a tween
-const TweenVarsShape = z
+const TweenVarsObjectShape = z
 	.object({
 		// Explicitly define 'from' as an object whose values are animatable properties
 		from: BaseAnimatableProperties.optional(),
@@ -133,7 +172,19 @@ const TweenVarsShape = z
 		duration: PropertyValueShape.optional(), // Can be a number, or fromData for dynamic duration
 		ease: z.string().optional(),
 		delay: PropertyValueShape.optional(), // Can be a number, or fromData
-		stagger: StaggerShape.optional()
+		stagger: StaggerShape.optional(),
+		onStart: TweenCallbackShape,
+		onStartParams: TweenCallbackParamsShape,
+		onUpdate: TweenCallbackShape,
+		onUpdateParams: TweenCallbackParamsShape,
+		onComplete: TweenCallbackShape,
+		onCompleteParams: TweenCallbackParamsShape,
+		onRepeat: TweenCallbackShape,
+		onRepeatParams: TweenCallbackParamsShape,
+		onReverseComplete: TweenCallbackShape,
+		onReverseCompleteParams: TweenCallbackParamsShape,
+		onInterrupt: TweenCallbackShape,
+		onInterruptParams: TweenCallbackParamsShape
 		// Add other GSAP control params like repeat, yoyo, overwrite etc. explicitly if needed
 		// repeat: z.number().optional(),
 		// yoyo: z.boolean().optional(),
@@ -143,18 +194,10 @@ const TweenVarsShape = z
 		// A simpler way is to use .catchall() here and ensure 'from', 'duration', etc. are NOT PropertyValueShape.
 		// Let's try with making the "to" state properties part of the catchall.
 	})
-	// This catchall is for the 'to' properties like opacity, x, y etc. Values stay open for GSAP
-	// vars, but a byIndex value must hold a supported expression.
-	.catchall(
-		z.any().superRefine((value, ctx) => {
-			if (!isByIndexLike(value)) return;
-			const result = DynamicByIndexValueShape.safeParse(value);
-			for (const issue of result.error?.issues ?? []) {
-				ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
-			}
-		})
-	)
-	.superRefine(refuseBlockedTweenVarKeys);
+	// This catchall is for the 'to' properties like opacity, x, y etc. It checks every value at run
+	// time; its static type stays open so the explicit `from` and `stagger` fit the index signature.
+	.catchall(TweenVarValueShape as z.ZodType<any>);
+const TweenVarsShape = refusingBlockedTweenVarKeys(TweenVarsObjectShape);
 
 // Refinement to ensure the catchall doesn't incorrectly try to validate our specific control properties
 // or 'from' as if they were simple PropertyValueShapes.

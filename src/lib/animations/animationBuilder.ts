@@ -7,7 +7,16 @@ import type {
 import type { AnimationSequenceItem, AnimationTimelinePosition } from '$lib/index.js';
 import { AnimationSetup } from './AnimationSetup.js';
 import { compileByIndexExpression } from './byIndexExpression.js';
-import { droppedTweenVarKey, isTweenPrimitive } from './tweenVarsGuard.js';
+import {
+	badTweenCallback,
+	droppedTweenVarKey,
+	isTweenCallbackKey,
+	isTweenPrimitive,
+	primitiveFallback,
+	sanitizeStagger,
+	tweenVarValueKind,
+	TWEEN_VALUE_PROBLEM
+} from './tweenVarsGuard.js';
 import { get } from 'lodash-es';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -155,45 +164,78 @@ export class AnimationBuilder {
 			: this.animationContext.rootElement;
 	}
 
-	private resolveTweenVars(vars: Record<string, any>, targets?: unknown): Record<string, any> {
+	// Builds vars GSAP gets from a scene's vars, dropping (with a warning) anything a scene may not
+	// set. `from` is resolved one level deep only; inside it, every key follows the value rule.
+	private resolveTweenVars(
+		vars: Record<string, any>,
+		targets?: unknown,
+		inFrom = false
+	): Record<string, any> {
 		const resolved: Record<string, any> = {};
 
 		for (const [key, valueDefinition] of Object.entries(vars)) {
-			const dropped = droppedTweenVarKey(key, targets);
+			const dropped =
+				droppedTweenVarKey(key, targets) ?? this.droppedTweenVarValue(key, valueDefinition, inFrom);
 			if (dropped) {
 				console.warn(`AnimationBuilder: dropping a tween var. ${dropped}`);
 				continue;
 			}
-			resolved[key] = this.resolveTweenVar(key, valueDefinition, resolved, targets);
+			resolved[key] = this.resolveTweenVar(key, valueDefinition, resolved, targets, inFrom);
 		}
 
 		return resolved;
+	}
+
+	// Why the value of this key cannot reach GSAP, or null. Top-level `from` and `stagger` are
+	// checked where they are resolved.
+	private droppedTweenVarValue(key: string, value: unknown, inFrom: boolean): string | null {
+		if (!inFrom && (key === 'from' || key === 'stagger')) return null;
+		if (isTweenCallbackKey(key)) return badTweenCallback(key, value);
+		return tweenVarValueKind(value) ? null : `"${key}" ${TWEEN_VALUE_PROBLEM}`;
 	}
 
 	private resolveTweenVar(
 		key: string,
 		valueDefinition: any,
 		resolvedSoFar: Record<string, any>,
-		targets?: unknown
+		targets: unknown,
+		inFrom: boolean
 	): any {
-		if (key === 'from' && this.isObject(valueDefinition)) {
-			return this.resolveTweenVars(valueDefinition, targets);
+		if (
+			!inFrom &&
+			key === 'from' &&
+			this.isObject(valueDefinition) &&
+			!Array.isArray(valueDefinition)
+		) {
+			return this.resolveTweenVars(valueDefinition, targets, true);
 		}
 
-		if (key === 'stagger' && valueDefinition) {
-			const duration = resolvedSoFar.duration;
-			return this.engineAdaptor.resolveStagger(
-				valueDefinition,
-				this.animationContext,
-				typeof duration === 'number' ? duration : undefined
-			);
+		if (!inFrom && key === 'stagger' && valueDefinition) {
+			return this.resolveTweenStagger(valueDefinition, resolvedSoFar.duration);
 		}
 
 		if (key === 'textShadow') {
 			return this.mergeTextShadow(valueDefinition);
 		}
 
+		// A function from code, or its params; droppedTweenVarValue let nothing else through.
+		if (isTweenCallbackKey(key)) return valueDefinition;
+
 		return this.resolveValue(valueDefinition, key);
+	}
+
+	private resolveTweenStagger(definition: unknown, duration: unknown): any {
+		const { value, dropped } = sanitizeStagger(definition);
+		if (dropped.length > 0)
+			console.warn(
+				`AnimationBuilder: dropping stagger keys it does not know: ${dropped.join(', ')}.`
+			);
+		if (value === undefined) return undefined;
+		return this.engineAdaptor.resolveStagger(
+			value as Record<string, any> | number,
+			this.animationContext,
+			typeof duration === 'number' ? duration : undefined
+		);
 	}
 
 	// Merge the animation's shadow with the component's own so both effects show.
@@ -209,28 +251,18 @@ export class AnimationBuilder {
 		return typeof value === 'object' && value !== null;
 	}
 
+	// A primitive as it is, a lookup resolved; anything else never reaches GSAP.
 	private resolveValue(valueDefinition: any, key: string): any {
-		if (!this.isObject(valueDefinition)) {
-			return valueDefinition;
+		switch (tweenVarValueKind(valueDefinition)) {
+			case 'primitive':
+				return valueDefinition;
+			case 'fromData':
+				return this.resolveFromDataValue(valueDefinition, key);
+			case 'byIndex':
+				return this.resolveByIndexValue(valueDefinition, key);
+			default:
+				return undefined;
 		}
-
-		if (this.isFromDataValue(valueDefinition)) {
-			return this.resolveFromDataValue(valueDefinition, key);
-		}
-
-		if (this.isByIndexValue(valueDefinition)) {
-			return this.resolveByIndexValue(valueDefinition, key);
-		}
-
-		return valueDefinition;
-	}
-
-	private isFromDataValue(value: any): boolean {
-		return 'fromData' in value && !('type' in value && value.type === 'byIndex');
-	}
-
-	private isByIndexValue(value: any): boolean {
-		return value.type === 'byIndex' && 'expression' in value;
 	}
 
 	private resolveFromDataValue(dataDef: any, key: string): any {
@@ -240,7 +272,7 @@ export class AnimationBuilder {
 			console.warn(
 				`AnimationBuilder: dataKey "${dataDef.fromData}" for property "${key}" not found. Using fallbackValue if provided.`
 			);
-			return dataDef.fallbackValue;
+			return primitiveFallback(dataDef);
 		}
 
 		if (Array.isArray(referencedData)) {
@@ -251,7 +283,7 @@ export class AnimationBuilder {
 			console.warn(
 				`AnimationBuilder: dataKey "${dataDef.fromData}" for property "${key}" is not a number, string, boolean or null. Using fallbackValue if provided.`
 			);
-			return dataDef.fallbackValue;
+			return primitiveFallback(dataDef);
 		}
 
 		return referencedData;
@@ -259,7 +291,7 @@ export class AnimationBuilder {
 
 	private createArrayAccessFunction(valuesArray: any[], dataDef: any): (i: number) => any {
 		const mode = dataDef.mode || 'cycle';
-		const fallback = dataDef.fallbackValue;
+		const fallback = primitiveFallback(dataDef);
 		const arrayClone = [...valuesArray];
 
 		return (i: number) => {
@@ -284,6 +316,7 @@ export class AnimationBuilder {
 
 	private resolveByIndexValue(dynamicValueDef: any, key: string): (i: number) => any {
 		const expr = dynamicValueDef.expression;
+		const fallback = primitiveFallback(dynamicValueDef);
 		const dataContext = this.animationContext.getAllData();
 
 		try {
@@ -295,13 +328,13 @@ export class AnimationBuilder {
 					console.warn(
 						`AnimationBuilder: byIndex expression for '${key}' did not return a number, string, boolean or null: ${expr}. Index: ${i}. Using fallback.`
 					);
-					return dynamicValueDef.fallbackValue;
+					return fallback;
 				} catch (e) {
 					console.warn(
 						`AnimationBuilder: Error evaluating byIndex expression for '${key}': ${expr}. Index: ${i}. Using fallback.`,
 						e
 					);
-					return dynamicValueDef.fallbackValue;
+					return fallback;
 				}
 			};
 		} catch (e) {
@@ -309,7 +342,7 @@ export class AnimationBuilder {
 				`AnimationBuilder: Unsupported byIndex expression '${expr}' for '${key}'. Using fallback.`,
 				e
 			);
-			return () => dynamicValueDef.fallbackValue;
+			return () => fallback;
 		}
 	}
 

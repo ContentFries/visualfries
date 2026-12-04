@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SceneShape } from '$lib';
+import type { TweenVars } from '$lib/schemas/scene/index.ts';
 import { AnimationBuilder } from '$lib/animations/animationBuilder.ts';
 import {
 	byIndexExpressionError,
@@ -275,6 +276,20 @@ describe('byIndex values in the animation schema', () => {
 		expect(SceneShape.safeParse(scene).success).toBe(false);
 		tween.vars.duration = { fromData: 'durations' };
 		expect(SceneShape.safeParse(scene).success).toBe(true);
+		tween.vars.duration = { type: 'fromData', fromData: 'durations' };
+		expect(SceneShape.safeParse(scene).success).toBe(true);
+	});
+
+	it('keeps byIndex narrowing on the public TweenVars type', () => {
+		const expressionOf = (duration: TweenVars['duration']) =>
+			typeof duration === 'object' &&
+			duration !== null &&
+			'type' in duration &&
+			duration.type === 'byIndex'
+				? duration.expression
+				: null;
+		expect(expressionOf({ type: 'byIndex', expression: 'index' })).toBe('index');
+		expect(expressionOf({ fromData: 'durations', mode: 'cycle' })).toBeNull();
 	});
 
 	it('leaves other tween vars open', () => {

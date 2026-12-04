@@ -100,7 +100,8 @@ export type LocalRenderResult = {
 		| { mode: 'none' | 'frame-sequence' }
 		| { mode: 'image2pipe'; elapsedMs: number; audioMuxed: boolean };
 	audio: {
-		mode: 'none' | 'override' | 'mixed' | 'primary-fallback';
+		/** `silent`: a range render where nothing sounds still gets a silent track of its length. */
+		mode: 'none' | 'override' | 'mixed' | 'silent' | 'primary-fallback';
 		selectedSources: number;
 		skippedSources: number;
 		plannedSources: number;
@@ -426,12 +427,14 @@ const resolveRenderAudioInput = async (input: {
 	audioOverride?: string;
 	// The frames of a range render, or null for single frames.
 	effectiveRanges: EffectiveRenderRange[] | null;
+	// Frames alone are never encoded, so they need no sound.
+	framesOnly: boolean;
 	tempRoot: string;
 }): Promise<{
 	audioInput?: string;
 	audioMix: LocalRenderResult['audio'];
 }> => {
-	if (input.audioOverride === 'none') {
+	if (input.audioOverride === 'none' || input.framesOnly) {
 		return {
 			audioInput: undefined,
 			audioMix: { mode: 'none', selectedSources: 0, skippedSources: 0, plannedSources: 0 }
@@ -462,10 +465,11 @@ const resolveRenderAudioInput = async (input: {
 		workDir: path.join(input.tempRoot, 'audio'),
 		renderId: `visualfries-local-${Date.now()}`
 	});
+	const soundMode = mixed.selectedSources > 0 ? 'mixed' : 'silent';
 	return {
 		audioInput: mixed.audioPath ?? undefined,
 		audioMix: {
-			mode: mixed.audioPath ? 'mixed' : 'none',
+			mode: mixed.audioPath ? soundMode : 'none',
 			selectedSources: mixed.selectedSources,
 			skippedSources: mixed.skippedSources,
 			plannedSources: mixed.plannedSources.length,
@@ -799,6 +803,7 @@ export async function renderSceneLocally(options: LocalRenderOptions): Promise<L
 			scene: parsed,
 			audioOverride: options.audioOverride,
 			effectiveRanges: activeRange ? effectiveRanges : null,
+			framesOnly,
 			tempRoot
 		});
 		const outputPath = path.resolve(options.output);

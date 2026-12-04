@@ -82,8 +82,10 @@ const UNARY: Record<string, (a: any) => any> = {
 
 type Token = { kind: 'number' | 'string' | 'name' | 'punct'; text: string; value?: unknown };
 
+// No leading zeros in numbers (JavaScript reads `010` as octal), and `++`/`--` are their own
+// tokens so they are rejected instead of being read as two signs.
 const TOKEN_PATTERN =
-	/\s*(?:(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_$][\w$]*)|(===|!==|==|!=|<=|>=|&&|\|\||[-+*/%!<>?:.[\](),]))/y;
+	/\s*(?:((?:0(?!\d)|[1-9]\d*)(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|([A-Za-z_$][\w$]*)|(===|!==|==|!=|<=|>=|&&|\|\||\+\+|--|[-+*/%!<>?:.[\](),]))/y;
 const ESCAPES: Record<string, string> = {
 	n: '\n',
 	t: '\t',

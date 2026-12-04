@@ -204,6 +204,12 @@ describe('compileByIndexExpression', () => {
 		['index;', /Unexpected character/],
 		['`x`', /Unexpected character/],
 		['"\\x41"', /Unsupported escape/],
+		['010 + index', /Unexpected character/],
+		['00', /Unexpected character/],
+		['++index', /Unexpected "\+\+"/],
+		['--index', /Unexpected "--"/],
+		['1--1', /Unexpected "--"/],
+		['index++', /Unexpected "\+\+"/],
 		['foo', /Unknown name "foo"/],
 		['constructor', /Unknown name "constructor"/],
 		['toString', /Unknown name "toString"/],
@@ -226,6 +232,10 @@ describe('compileByIndexExpression', () => {
 		expect(byIndexExpressionError(expression)).toMatch(message);
 	});
 
+	it('keeps zero, decimals below one and spaced signs', () => {
+		expect(run('0 + 0.5 + 0e1 + - -index', 2)).toBe(2.5);
+	});
+
 	it('allows an empty Math argument list and trailing whitespace', () => {
 		expect(run('Math.max()  ')).toBe(-Infinity);
 	});
@@ -236,7 +246,7 @@ describe('compileByIndexExpression', () => {
 			/longer than/
 		);
 		expect(byIndexExpressionError('('.repeat(60) + '1' + ')'.repeat(60))).toMatch(/too deeply/);
-		expect(byIndexExpressionError('-'.repeat(60) + '1')).toMatch(/too deeply/);
+		expect(byIndexExpressionError('- '.repeat(60) + '1')).toMatch(/too deeply/);
 		expect(byIndexExpressionError('('.repeat(30) + '1' + ')'.repeat(30))).toBeNull();
 	});
 
@@ -256,6 +266,15 @@ describe('byIndex values in the animation schema', () => {
 		expect(SceneShape.safeParse(scene).success).toBe(true);
 		tween.vars.x = { type: 'byIndex' };
 		expect(SceneShape.safeParse(scene).success).toBe(false);
+	});
+
+	it('does not read a byIndex value as a fromData lookup', () => {
+		const scene: any = sceneWith('index');
+		const tween = scene.layers[0].components[0].animations.list[0].animation.timeline[0].tweens[0];
+		tween.vars.duration = { type: 'byIndex', fromData: 'durations' };
+		expect(SceneShape.safeParse(scene).success).toBe(false);
+		tween.vars.duration = { fromData: 'durations' };
+		expect(SceneShape.safeParse(scene).success).toBe(true);
 	});
 
 	it('leaves other tween vars open', () => {

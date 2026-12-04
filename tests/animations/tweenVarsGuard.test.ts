@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { gsap } from 'gsap';
+import { ExpoScaleEase, RoughEase, SlowMo } from 'gsap/EasePack';
+import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 
 import { AnimationPresetShape, SceneShape } from '$lib';
 import { AnimationBuilder } from '$lib/animations/animationBuilder.ts';
@@ -7,6 +9,10 @@ import { AnimationContext } from '$lib/animations/AnimationContext.ts';
 import { GsapEngineAdaptor } from '$lib/animations/engines/GSAPEngineAdaptor.ts';
 import { SplitTextCache } from '$lib/animations/SplitTextCache.ts';
 import { AnimationHook } from '../../src/lib/components/hooks/AnimationHook.js';
+import { easeProblem } from '$lib/animations/tweenVarsGuard.ts';
+
+// The eases and plugins registerGsapPlugins() registers in the app.
+gsap.registerPlugin(ExpoScaleEase, RoughEase, SlowMo, MotionPathPlugin);
 
 // Markup a foreign scene could try to write into the live element.
 const IMG = '<img src=x onerror=globalThis.__tweenPwned=1>';
@@ -243,6 +249,18 @@ const BLOCKED_VARS: Array<[string, Record<string, unknown>]> = [
 	['css.remove', { css: { remove: 1 } }],
 	['keyframes click', { keyframes: [{ click: 1 }] }],
 	['an unknown nested object', { motionPath: { path: '#p' } }],
+	// Re-check of #154: GSAP looks a motionPath string up as a selector and throws in its ticker.
+	['motionPath string', { motionPath: IMG }],
+	['motionPath byIndex', { motionPath: { type: 'byIndex', expression: '"a b <"' } }],
+	// Re-check of #154: a config ease with a huge number freezes the editor and render worker.
+	['rough ease with 2^31-1 points', { ease: 'rough({ points: 2147483647 })' }],
+	['positional rough ease', { ease: 'rough(2147483647)' }],
+	['rough stagger ease', { stagger: { each: 0.1, ease: 'rough({ points: 2147483647 })' } }],
+	['rough yoyoEase', { yoyoEase: 'rough({ points: 2147483647 })', repeat: 1, yoyo: true }],
+	['rough ease in from', { from: { ease: 'rough({ points: 2147483647 })' }, opacity: 1 }],
+	['ease from a data lookup', { ease: { fromData: 'myEase' } }],
+	['yoyoEase from a data lookup', { yoyoEase: { fromData: 'myEase' } }],
+	['nested config ease', { ease: 'rough({ template: rough({ points: 2147483647 }) })' }],
 	['an array value', { x: [1, 2] }],
 	[
 		'object fallbackValue in from',
@@ -325,7 +343,8 @@ describe('tween vars in the animation schema', () => {
 			textShadow: '0 0 4px #000',
 			duration: 1,
 			ease: 'power2.out',
-			stagger: 0.1,
+			yoyoEase: true,
+			stagger: { each: 0.1, ease: 'back.out(1.7)' },
 			onComplete: () => undefined,
 			onCompleteParams: [1]
 		};
@@ -585,5 +604,143 @@ describe('AnimationHook skipping an invalid animation', () => {
 		expect(document.querySelector('img')).toBeNull();
 		expect(handlerAttributes(document.body)).toEqual([]);
 		main.kill();
+	});
+});
+
+// Re-check of #154, R1: GSAP builds a config ease (`rough({ points })`) when the tween is created,
+// so one string from a shared scene or an agent could freeze the editor and the render worker.
+describe('config eases from a scene', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	// 5e6 points take seconds in GSAP; the full 2^31-1 would take over an hour. No space after `{`:
+	// GSAP does not trim the first key of a config object.
+	const SLOW = 'rough({points: 5000000})';
+
+	it.each([
+		['ease', { ease: SLOW, x: 10, duration: 1 }],
+		['positional rough', { ease: 'rough(5000000)', x: 10, duration: 1 }],
+		['stagger.ease', { x: 10, duration: 1, stagger: { each: 0.1, ease: SLOW } }],
+		['yoyoEase', { x: 10, duration: 1, repeat: 1, yoyo: true, yoyoEase: SLOW }],
+		['from.ease', { from: { x: 0, ease: SLOW }, x: 10, duration: 1 }]
+	])('the builder drops a huge %s quickly', (_name, vars) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const target = mountTarget();
+		const method = 'from' in vars ? 'fromTo' : 'to';
+		const started = performance.now();
+		buildAndPlay(target, [{ method, vars }]);
+		expect(performance.now() - started).toBeLessThan(500);
+		expect(warn.mock.calls.some((call) => String(call[0]).includes('ease'))).toBe(true);
+	});
+
+	it.each([
+		'none',
+		'',
+		'power2.out',
+		'expo.inOut',
+		'Power2.easeOut',
+		'back.out',
+		'back.out(1.7)',
+		'elastic.out(1, 0.3)',
+		'steps(12)',
+		'slow(0.7, 0.7, false)',
+		'expoScale(0.5, 7, none)',
+		'rough({ strength: 2, points: 50, template: none.out, taper: none, randomize: true, clamp: false })'
+	])('accepts the ease %j', (ease) => {
+		expect(easeProblem(ease)).toBeNull();
+	});
+
+	it.each([
+		'rough({ points: 2147483647 })',
+		'rough({points:2147483647})',
+		'rough(2147483647)',
+		'rough({ points: 1e9 })',
+		'rough({ points: 0x7fffffff })',
+		'rough({ points: Infinity })',
+		'steps(1001)',
+		'rough({ template: rough({ points: 2147483647 }) })',
+		'rough({ points: 50 }',
+		'power2.out()()',
+		'M0,0 C0.5,0 0.5,1 1,1',
+		'power2.out; x',
+		`rough({ strength: ${'1'.repeat(300)} })`
+	])('refuses the ease %j', (ease) => {
+		expect(easeProblem(ease)).toMatch(/not allowed in tween vars/);
+	});
+
+	it('keeps an ordinary ease, a config ease and yoyoEase true', () => {
+		const vars = builder().resolveTweenVars({
+			ease: 'back.out(1.7)',
+			yoyoEase: true,
+			from: { ease: 'power2.in', opacity: 0 }
+		});
+		expect(vars).toEqual({
+			ease: 'back.out(1.7)',
+			yoyoEase: true,
+			from: { ease: 'power2.in', opacity: 0 }
+		});
+	});
+});
+
+// Re-check of #154, R2: GSAP looks a motionPath string up with querySelector and throws in its ticker.
+describe('motionPath from a scene', () => {
+	afterEach(() => vi.restoreAllMocks());
+
+	it.each([
+		['a selector GSAP cannot parse', 'a b <'],
+		['markup', IMG]
+	])('the builder drops %s and playback does not throw', (_name, motionPath) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const target = mountTarget();
+		expect(() =>
+			buildAndPlay(target, [{ method: 'to', vars: { motionPath, opacity: 0.5, duration: 1 } }])
+		).not.toThrow();
+		expect(target.style.opacity).toBe('0.5');
+		expect(warn.mock.calls.some((call) => String(call[0]).includes('"motionPath"'))).toBe(true);
+	});
+});
+
+// Re-check of #154, R3: a textShadow lookup is resolved before it is merged with the component's.
+describe('textShadow lookups', () => {
+	it.each([
+		['the component has a shadow', '1px 1px red', '1px 1px red, 0 0 2px blue'],
+		['the component has none', 'none', '0 0 2px blue']
+	])('resolves a fromData textShadow when %s', (_name, own, expected) => {
+		const vars = builder({ textShadow: own, glow: '0 0 2px blue' }).resolveTweenVars({
+			textShadow: { fromData: 'glow' }
+		});
+		expect(vars.textShadow).toBe(expected);
+	});
+
+	it('resolves a missing lookup to its fallback', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const vars = builder({ textShadow: '1px 1px red' }).resolveTweenVars({
+			textShadow: { fromData: 'nope', fallbackValue: '0 0 3px green' }
+		});
+		expect(vars.textShadow).toBe('1px 1px red, 0 0 3px green');
+	});
+
+	it('merges each value of a per-target lookup', () => {
+		const vars = builder({
+			textShadow: '1px 1px red',
+			glows: ['0 0 1px a', '0 0 2px b']
+		}).resolveTweenVars({ textShadow: { fromData: 'glows' } });
+		expect(vars.textShadow(0)).toBe('1px 1px red, 0 0 1px a');
+		expect(vars.textShadow(1)).toBe('1px 1px red, 0 0 2px b');
+		const byIndex = builder({ textShadow: '1px 1px red' }).resolveTweenVars({
+			textShadow: { type: 'byIndex', expression: 'index === 0 ? "0 0 4px c" : "none"' }
+		});
+		expect(byIndex.textShadow(0)).toBe('1px 1px red, 0 0 4px c');
+		expect(byIndex.textShadow(1)).toBe('none');
+	});
+
+	it('never hands GSAP [object Object]', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const target = mountTarget();
+		target.style.textShadow = '1px 1px red';
+		buildAndPlay(target, [{ method: 'set', vars: { textShadow: { fromData: 'glow' } } }], {
+			glow: '0 0 2px blue'
+		});
+		expect(target.style.textShadow).not.toContain('object');
+		expect(target.style.textShadow).toContain('blue');
 	});
 });

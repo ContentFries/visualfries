@@ -209,6 +209,45 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			expect(result.frames.count).toBe(1);
 		});
 
+		it('mixes exactly as much sound as there is picture when trim zones cut the scene', async () => {
+			// Three pause cuts off the frame grid. Each one used to leave the picture up to two
+			// frames longer than the sound, and the encoder padded the gap with silence at the end.
+			const tone = path.join(dir, 'tone.wav');
+			const made = spawnSync('ffmpeg', [
+				'-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', tone
+			]);
+			expect(made.status).toBe(0);
+			const trimmed = {
+				...scene,
+				id: 'e2e-trim',
+				settings: {
+					...scene.settings,
+					duration: 4,
+					audio: { src: `file://${tone}` },
+					trimZones: [
+						{ start: 0.537, end: 0.95 },
+						{ start: 1.837, end: 2.25 },
+						{ start: 3.137, end: 3.55 }
+					]
+				}
+			};
+			const { result } = await render({
+				scene: trimmed,
+				output: path.join(dir, 'trimmed.mp4'),
+				streamEncode: true,
+				keepFrames: true,
+				frameIndices: Array.from({ length: 40 }, (_, frame) => frame)
+			});
+			const probe = spawnSync('ffprobe', [
+				'-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', result.audio.path!
+			]);
+			const soundSec = Number(probe.stdout.toString().trim());
+			const pictureSec = result.frames.count / 10;
+
+			expect(result.audio.mode).toBe('mixed');
+			expect(Math.abs(soundSec - pictureSec)).toBeLessThan(1 / 10);
+		});
+
 		it('refuses to stream-encode a request that is not one contiguous range', async () => {
 			await expect(render({ streamEncode: true, frameIndices: [0, 2] })).rejects.toThrow(
 				'streamEncode requires a contiguous frame range.'

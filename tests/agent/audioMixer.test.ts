@@ -63,6 +63,17 @@ describe('agent audio mixer helpers', () => {
 		]);
 	});
 
+	it('keeps the sound of a render that starts before settings.startAt under its picture', () => {
+		// The picture stands on the in-point until second 5, so the sound must wait for it.
+		const startsLate = { ...scene, settings: { ...scene.settings, startAt: 5 } };
+		const ranges = resolveAudioMixRanges(startsLate, 0, 10);
+
+		expect(ranges.reduce((sum, range) => sum + range.end - range.start, 0)).toBeCloseTo(10, 9);
+		expect(
+			collectAudioSourcesForRanges(startsLate, ranges).find((plan) => plan.id === 'voice-video')
+		).toMatchObject({ startInChunkSec: 5, sourceOffsetSec: 7, durationSec: 3 });
+	});
+
 	it('collects component and track audio with timeline offsets', () => {
 		const plans = collectAudioSourcesForRanges(scene, [{ start: 3, end: 4 }]);
 

@@ -465,17 +465,13 @@ const frameUrlIn = (context: FrameExtractionContext, run: FrameRun, frameIndex: 
 	return `${context.publicBasePath}/predecoded/${run.folder}/${fileNumber}.${context.frameExtension}`;
 };
 
-// Where in the source the picture of a frame index lies, by the numbering of the window run:
-// toLocalDeterministicFrameIndex rounds the distance between the two starts to whole frames,
-// and the part of a frame it drops is added back here.
-const sourceTimeOfFrameIndex = (
-	media: LocalDeterministicMediaComponent,
-	frameIndex: number,
-	fps: number
-): number => {
-	const startsApart = media.sourceStartAt * fps - media.timelineStartAt * fps;
-	return Math.max(0, (frameIndex + startsApart - Math.round(startsApart)) / fps);
-};
+// Where a run starts in the source: on the frame of its first index. The page asks for frame
+// index i at source time i / fps (mediaFrameIndexAtSceneTime), so every run seeks on that grid.
+// A seek between two frames drops the source frame just before it, and the fps filter fills
+// the run's first file with the next one: a chunk would then start on another picture than a
+// render of the whole scene has there, and repeat it on its second frame.
+const sourceTimeOfFrameIndex = (frameIndex: number, fps: number): number =>
+	Math.max(0, frameIndex / fps);
 
 const extractRun = async (
 	media: LocalDeterministicMediaComponent,
@@ -506,23 +502,25 @@ const extractRun = async (
 	return run;
 };
 
-// The component's frames in the frame window, extracted and keyed as they have always been:
-// the frames of the window under toLocalDeterministicFrameIndex, and the first and the last
-// file also under the two indices around them. Renders that worked keep exactly the pictures
-// they had this way. One of them is a repeated first picture: for a source start between two
-// frames the page asks for the frame before the first one of the window, and the slack
-// answers with the first file.
+// The component's frames in the frame window, keyed as they have always been: the frames of
+// the window under toLocalDeterministicFrameIndex, and the first and the last file also under
+// the two indices around them. A clip whose source starts more than half a frame past a frame
+// boundary keeps its repeated first picture: the page asks for the frame before the first one
+// of the window there, and the slack answers with the first file.
 const windowRun = (
 	media: LocalDeterministicMediaComponent,
 	window: LocalDeterministicActiveWindow,
 	folder: string,
 	fps: number
-): FrameRun => ({
-	folder,
-	firstIndex: toLocalDeterministicFrameIndex(media, window.activeStartFrame, fps),
-	frameCount: window.activeEndFrame - window.activeStartFrame,
-	sourceStartSec: window.sourceStartSec
-});
+): FrameRun => {
+	const firstIndex = toLocalDeterministicFrameIndex(media, window.activeStartFrame, fps);
+	return {
+		folder,
+		firstIndex,
+		frameCount: window.activeEndFrame - window.activeStartFrame,
+		sourceStartSec: sourceTimeOfFrameIndex(firstIndex, fps)
+	};
+};
 
 const assignWindowFrames = (
 	manifest: LocalDeterministicFrameManifest,
@@ -544,24 +542,14 @@ const assignWindowFrames = (
 };
 
 // A run for the drawn frames the manifest has no file for, from the first to the last of them.
-// Next to a window run its frames are counted from that run, so the two number the source the
-// same way whichever side the window's rounding fell to.
-const runForMissingFrames = (
-	media: LocalDeterministicMediaComponent,
-	missing: number[],
-	folder: string,
-	fps: number,
-	window?: FrameRun
-): FrameRun | null => {
+const runForMissingFrames = (missing: number[], folder: string, fps: number): FrameRun | null => {
 	if (missing.length === 0) return null;
 	const sorted = [...missing].sort((a, b) => a - b);
 	return {
 		folder,
 		firstIndex: sorted[0],
 		frameCount: sorted[sorted.length - 1] - sorted[0] + 1,
-		sourceStartSec: window
-			? Math.max(0, window.sourceStartSec + (sorted[0] - window.firstIndex) / fps)
-			: sourceTimeOfFrameIndex(media, sorted[0], fps)
+		sourceStartSec: sourceTimeOfFrameIndex(sorted[0], fps)
 	};
 };
 
@@ -593,18 +581,16 @@ const prepareMediaFrames = async (
 		assignWindowFrames(manifest, media, context, runs[0]);
 	}
 	const missing = runForMissingFrames(
-		media,
 		asked.rendered.filter((frameIndex) => !(String(frameIndex) in frames)),
 		runs.length ? `${folder}-outside` : folder,
-		context.fps,
-		runs[0]
+		context.fps
 	);
 	if (missing) runs.push(await extractRun(media, context, missing));
 	const framesPrepared = runs.reduce((sum, run) => sum + run.frameCount, 0);
 	if (runs.length === 0) {
 		// Only looked at, never drawn: the first picture of the clip stands for all of it.
 		const firstIndex = Math.round(media.sourceStartAt * context.fps);
-		const sourceStartSec = media.sourceStartAt;
+		const sourceStartSec = sourceTimeOfFrameIndex(firstIndex, context.fps);
 		runs.push(
 			await extractRun(media, context, { folder, firstIndex, frameCount: 1, sourceStartSec })
 		);

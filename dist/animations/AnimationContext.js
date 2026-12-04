@@ -28,7 +28,8 @@ export class AnimationContext {
         this.animationTargetDuration = duration;
     }
     getData(key) {
-        return this.data[key];
+        // Own keys only: "constructor" or "toString" must not reach Object.prototype.
+        return Object.hasOwn(this.data, key) ? this.data[key] : undefined;
     }
     getElement(targetQuery) {
         if (!(this.rootElement instanceof HTMLElement)) {

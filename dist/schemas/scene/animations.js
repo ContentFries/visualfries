@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { coerceValidNumber, coerceNumber, coercePositiveNumber, coerceNormalizedNumber, coerceNonNegativeNumber, coerceInteger } from './utils.js';
 import { byIndexExpressionError, MAX_BY_INDEX_EXPRESSION_LENGTH } from '../../animations/byIndexExpression.js';
+import { blockedTweenVarKey } from '../../animations/tweenVarsGuard.js';
 // Utility for numbers that might be strings (e.g., "50%") or actual numbers
 const numberOrStringPercentage = z.union([z.number(), z.string().regex(/^(\d+(\.\d+)?%?)$/)]);
 const PropertyFromDataShape = z.object({
@@ -75,6 +76,14 @@ const StaggerShape = z.union([
     z.number(), // Shorthand for { each: <number> }
     StaggerObjectShape
 ]);
+// GSAP would write these keys into the live element as markup, handlers or URLs.
+function refuseBlockedTweenVarKeys(vars, ctx) {
+    for (const key of Object.keys(vars)) {
+        const problem = blockedTweenVarKey(key);
+        if (problem)
+            ctx.addIssue({ code: 'custom', message: problem, path: [key] });
+    }
+}
 const BaseAnimatableProperties = z
     .object({
     opacity: PropertyValueShape.optional(),
@@ -89,7 +98,8 @@ const BaseAnimatableProperties = z
     color: PropertyValueShape.optional()
     // ... add more common animatable properties explicitly
 })
-    .catchall(PropertyValueShape); // ANY other property added here must also be a PropertyValueShape
+    .catchall(PropertyValueShape) // ANY other property added here must also be a PropertyValueShape
+    .superRefine(refuseBlockedTweenVarKeys);
 // TweenVarsShape defines the structure of the 'vars' object for a tween
 const TweenVarsShape = z
     .object({
@@ -117,7 +127,8 @@ const TweenVarsShape = z
     for (const issue of result.error?.issues ?? []) {
         ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
     }
-}));
+}))
+    .superRefine(refuseBlockedTweenVarKeys);
 // Refinement to ensure the catchall doesn't incorrectly try to validate our specific control properties
 // or 'from' as if they were simple PropertyValueShapes.
 const FinalTweenVarsShape = TweenVarsShape.refine((vars) => {

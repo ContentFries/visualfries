@@ -351,7 +351,7 @@ export function createMixAudioArgs(
 	);
 	filterSegments.push(
 		// Silence up to the full length: sound that ends early must not cut the picture short.
-		`[mixraw]apad=whole_dur=${chunkDurationSec.toFixed(3)},atrim=0:${chunkDurationSec.toFixed(3)},asetpts=PTS-STARTPTS[mixtrim]`
+		`[mixraw]apad=whole_dur=${chunkDurationSec.toFixed(6)},atrim=0:${chunkDurationSec.toFixed(6)},asetpts=PTS-STARTPTS[mixtrim]`
 	);
 
 	args.push(
@@ -436,7 +436,9 @@ export async function buildLocalMixedAudioTrack(input: {
 		.update(
 			JSON.stringify({
 				renderId: input.renderId ?? 'local',
-				chunkDurationSec: chunkDurationSec.toFixed(3),
+				// The mix is padded to its full length; a mix cached before that may be shorter.
+				padded: true,
+				chunkDurationSec: chunkDurationSec.toFixed(6),
 				inputs: preparedInputs.map((entry) => ({
 					id: entry.plan.id,
 					path: entry.path,

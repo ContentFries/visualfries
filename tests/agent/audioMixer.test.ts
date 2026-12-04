@@ -143,7 +143,7 @@ describe('agent audio mixer helpers', () => {
 		const source = collectAudioSourcesForRanges(scene, [{ start: 3, end: 4 }])[0];
 		const mixArgs = createMixAudioArgs([{ plan: source, path: '/tmp/a.flac' }], '/tmp/m.flac', 2.5);
 
-		expect(mixArgs.join(' ')).toContain('[mixraw]apad=whole_dur=2.500,atrim=0:2.500');
+		expect(mixArgs.join(' ')).toContain('[mixraw]apad=whole_dur=2.500000,atrim=0:2.500000');
 	});
 
 	it('treats settings.endAt 0 as no out-point, as the runtime does', () => {

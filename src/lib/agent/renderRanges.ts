@@ -68,7 +68,8 @@ export const firstFrameAtOrAfter = (time: number, fps: number): number =>
  * The frames of a render, split around the trim zones. This is the one timeline of a render:
  * the picture is these frames and the sound is cut to the same frames
  * (`audioRangesForRenderRanges`), so the two cannot drift apart however many cuts there are.
- * A trim zone removes the frames whose time lies inside it; one shorter than a frame removes none.
+ * A trim zone removes the frames whose time lies inside it, so one shorter than a frame removes
+ * at most one frame and never renders one twice.
  */
 export function resolveEffectiveRenderRanges(input: {
 	scene: Scene | unknown;
@@ -84,7 +85,8 @@ export function resolveEffectiveRenderRanges(input: {
 		startSec: range.start / fps,
 		endSec: range.end / fps
 	});
-	const boundary = { start: input.fromFrame, end: input.toFrame };
+	// The page renders no frame before 0 (SceneBuilder.renderFrameRange), so neither does the sound.
+	const boundary = { start: Math.max(0, input.fromFrame), end: input.toFrame };
 	const untrimmed = { ranges: [toRenderRange(boundary)], trimAppliedInRanges: false };
 	if (boundary.end <= boundary.start) return untrimmed;
 
@@ -115,9 +117,10 @@ export function playRangeFrames(
 	fps: number
 ): { fromFrame: number; toFrame: number } {
 	const { settings } = SceneShape.parse(scene);
-	const end = Math.min(settings.endAt ?? settings.duration, settings.duration);
+	// StateManager reads an unset or 0 out-point as the end of the scene.
+	const end = Math.min(settings.endAt || settings.duration, settings.duration);
 	return {
-		fromFrame: frameIndexAtTime(settings.startAt ?? 0, fps),
+		fromFrame: frameIndexAtTime(settings.startAt || 0, fps),
 		toFrame: firstFrameAtOrAfter(end, fps)
 	};
 }

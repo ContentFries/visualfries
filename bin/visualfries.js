@@ -16,6 +16,7 @@ import {
 	inspectScene,
 	mergeAgentCueFiles,
 	parseSubtitleText,
+	playRangeFrames,
 	renderSceneLocally,
 	resolveAgentRenderPlan,
 	validateAgentCueFile
@@ -176,8 +177,8 @@ render options:
                        Force legacy browser media output for VIDEO/GIF final renders.
                        Use only for local experiments; it is not deterministic.
   --frames-only         Render PNG frame sequence without ffmpeg encode
-  --from-frame <n>      Default: 0
-  --to-frame <n>        Default: ceil(duration * fps)
+  --from-frame <n>      Default: the frame of settings.startAt (0)
+  --to-frame <n>        Default: the frame after settings.endAt (ceil(duration * fps))
   --skip-duplicates     Reuse identical deterministic frames when VisualFries marks them clean
   --stream-encode       Pipe frames directly into ffmpeg instead of writing a temporary sequence
   --crf <number>        H.264 CRF for MP4 output. Default: 18
@@ -404,8 +405,9 @@ function assertBrowserRenderAllowed(scene, args) {
 function fullRenderOptionsFromArgs(args, scene, output) {
 	const { fps, imageFormat, imageQuality } = renderEncodingOptionsFromArgs(args, scene);
 	const renderPlan = resolveAgentRenderPlan(scene, renderPlanOptionsFromArgs(args));
-	const fromFrame = intFlag(args, '--from-frame', 0);
-	const toFrame = intFlag(args, '--to-frame', Math.ceil(scene.settings.duration * fps));
+	const playRange = playRangeFrames(scene, fps);
+	const fromFrame = intFlag(args, '--from-frame', playRange.fromFrame);
+	const toFrame = intFlag(args, '--to-frame', playRange.toFrame);
 	const framesOnly = hasFlag(args, '--frames-only');
 
 	return {

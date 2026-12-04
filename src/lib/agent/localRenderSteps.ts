@@ -104,6 +104,22 @@ export const resolveFrameRanges = (
 	};
 };
 
+// A range render seeks `frame / fps of the scene` (SceneBuilder.renderFrameRange), while its trim
+// ranges, sound and encoder count frames at `fps`. At another rate the picture would play at the
+// wrong speed under sound at the right one. Frames that are not one contiguous range render one
+// by one at `fps` (renderSparseFrames), so only they may use another rate.
+export const assertRangeFrameRate = (
+	activeRange: FrameRange | null,
+	fps: number,
+	sceneFps: number
+): void => {
+	if (!activeRange || fps === sceneFps) return;
+	throw new Error(
+		`A frame range renders at the frame rate of the scene (${sceneFps} fps), not at ${fps} fps. ` +
+			`Set settings.fps of the scene to ${fps} to render at that rate.`
+	);
+};
+
 // The scene times the page seeks to for the frames it draws. The range render seeks to
 // `frame / fps of the scene` (SceneBuilder.renderFrameRange) and leaves out the frames in trim
 // zones; the frame-by-frame render seeks to `frame / options.fps`.

@@ -310,9 +310,11 @@ const listFrameFiles = async (
 const leadInFrames = (sourceStartSec: number, fps: number): number =>
 	Math.max(0, Math.min(Math.ceil(fps / 4), Math.floor(sourceStartSec * fps + 1e-6)));
 
-// The run's frame grid sits a thousandth of a frame early, so a source picture that lies
-// exactly half a frame from it rounds the same way whatever the seek time's float error.
-const SEEK_GRID_BIAS_FRAMES = 1e-3;
+// The seek time, cut down to whole microseconds (ffmpeg reads no finer). Never rounding up
+// keeps a source picture that lies exactly on the grid, or half a frame from it, on the frame
+// a seek from 0 gives it.
+const seekTimeArg = (seconds: number): string =>
+	(Math.max(0, Math.floor(seconds * 1e6 + 1e-6)) / 1e6).toFixed(6);
 
 const extractFrameSequence = async (options: {
 	inputPath: string;
@@ -323,6 +325,8 @@ const extractFrameSequence = async (options: {
 	extension: LocalDeterministicFrameExtension;
 	jpegQualityScale: number;
 	seekMode?: 'fast' | 'accurate';
+	/** Keep the lead-in frames as files in front of the run's own. */
+	keepLeadIn?: boolean;
 	label?: string;
 	timeoutMs: number;
 }): Promise<string[]> => {
@@ -330,12 +334,11 @@ const extractFrameSequence = async (options: {
 	const outputPattern = path.join(options.outputDir, `%d.${options.extension}`);
 	const seekMode = options.seekMode ?? 'fast';
 	const leadIn = leadInFrames(options.sourceStartSec, options.fps);
-	const seekSec = Math.max(
-		0,
-		options.sourceStartSec - (leadIn + SEEK_GRID_BIAS_FRAMES) / options.fps
-	).toFixed(6);
+	const seekSec = seekTimeArg(options.sourceStartSec - leadIn / options.fps);
 	const paddedDurationSec = (leadIn + options.expectedFrameCount + 0.5) / options.fps;
-	const trimLeadIn = leadIn > 0 ? `,trim=start_frame=${leadIn},setpts=PTS-STARTPTS` : '';
+	const trimLeadIn =
+		leadIn > 0 && !options.keepLeadIn ? `,trim=start_frame=${leadIn},setpts=PTS-STARTPTS` : '';
+	const outputFrameCount = options.expectedFrameCount + (options.keepLeadIn ? leadIn : 0);
 	const args = ['-y'];
 
 	if (seekMode === 'fast') {
@@ -351,7 +354,7 @@ const extractFrameSequence = async (options: {
 		'-vf',
 		`fps=${options.fps}:round=near:start_time=0:eof_action=pass${trimLeadIn}`,
 		'-frames:v',
-		String(options.expectedFrameCount),
+		String(outputFrameCount),
 		'-vsync',
 		'cfr',
 		'-start_number',
@@ -442,7 +445,7 @@ const extractComponentFrames = async (
 	const outputDir = path.join(context.predecodedRoot, target.folder);
 	await fs.rm(outputDir, { recursive: true, force: true });
 	await fs.mkdir(outputDir, { recursive: true });
-	const extract = (seekMode: 'fast' | 'accurate', label: string) =>
+	const extract = (seekMode: 'fast' | 'accurate', label: string, keepLeadIn = false) =>
 		extractFrameSequence({
 			inputPath: resolveSourceInput(target.media),
 			outputDir,
@@ -452,6 +455,7 @@ const extractComponentFrames = async (
 			extension: context.frameExtension,
 			jpegQualityScale: context.jpegQualityScale,
 			seekMode,
+			keepLeadIn,
 			label: `${target.media.id}:${label}`,
 			timeoutMs: context.timeoutMs
 		});
@@ -461,7 +465,26 @@ const extractComponentFrames = async (
 		for (const framePath of frames) await fs.rm(framePath, { force: true });
 		frames = await extract('accurate', 'accurate-retry');
 	}
+	if (frames.length === 0)
+		frames = await lastPictureBefore(outputDir, () => extract('accurate', 'last-picture', true));
 	return { outputDir, frames };
+};
+
+// A run that starts after the last picture of a source gets nothing from ffmpeg, while a render
+// of the whole clip holds that picture there. It lies among the lead-in frames: the last of
+// them becomes the run's first file.
+const lastPictureBefore = async (
+	outputDir: string,
+	extractWithLeadIn: () => Promise<string[]>
+): Promise<string[]> => {
+	const frames = await extractWithLeadIn();
+	if (frames.length === 0) return frames;
+	const first = path.join(outputDir, `1${path.extname(frames[0])}`);
+	await fs.rename(frames[frames.length - 1], first);
+	for (const framePath of frames.slice(0, -1)) {
+		if (framePath !== first) await fs.rm(framePath, { force: true });
+	}
+	return [first];
 };
 
 // The frame indices the page asks a component for at the given scene times, by the arithmetic
@@ -560,16 +583,22 @@ const assignWindowFrames = (
 	assignBoundaryFrames(manifest, media.id, lastIndex, frameUrlIn(context, run, lastIndex));
 };
 
-// A run for the drawn frames the manifest has no file for, from the first to the last of them.
-const runForMissingFrames = (missing: number[], folder: string, fps: number): FrameRun | null => {
-	if (missing.length === 0) return null;
-	const sorted = [...missing].sort((a, b) => a - b);
-	return {
-		folder,
-		firstIndex: sorted[0],
-		frameCount: sorted[sorted.length - 1] - sorted[0] + 1,
-		sourceStartSec: sourceTimeOfFrameIndex(sorted[0], fps)
-	};
+// Runs for the drawn frames no run holds. Frames up to a second apart share a run, which
+// extracts the frames between them too; farther ones get runs of their own.
+const runsForMissingFrames = (missing: number[], folder: string, fps: number): FrameRun[] => {
+	const sorted = [...new Set(missing)].sort((a, b) => a - b);
+	const groups: number[][] = [];
+	for (const frameIndex of sorted) {
+		const group = groups[groups.length - 1];
+		if (group && frameIndex - group[group.length - 1] <= fps) group.push(frameIndex);
+		else groups.push([frameIndex]);
+	}
+	return groups.map((group, position) => ({
+		folder: position === 0 ? folder : `${folder}-${position + 1}`,
+		firstIndex: group[0],
+		frameCount: group[group.length - 1] - group[0] + 1,
+		sourceStartSec: sourceTimeOfFrameIndex(group[0], fps)
+	}));
 };
 
 // Prepares the frames of one component and returns how many it extracted for drawn frames.
@@ -600,12 +629,12 @@ const prepareMediaFrames = async (
 		assignWindowFrames(manifest, media, context, runs[0]);
 	}
 	const heldBy = (frameIndex: number) => runs.find((run) => runHolds(run, frameIndex));
-	const missing = runForMissingFrames(
+	const missing = runsForMissingFrames(
 		asked.rendered.filter((frameIndex) => !heldBy(frameIndex)),
 		runs.length ? `${folder}-outside` : folder,
 		context.fps
 	);
-	if (missing) runs.push(await extractRun(media, context, missing));
+	for (const run of missing) runs.push(await extractRun(media, context, run));
 	const framesPrepared = runs.reduce((sum, run) => sum + run.frameCount, 0);
 	if (runs.length === 0) {
 		// Only looked at, never drawn: the first picture of the clip stands for all of it.

@@ -14,6 +14,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { mediaFrameIndexAtSceneTime } from '$lib/agent/sceneTime';
 
 const scene = {
 	id: 'det-media-test',
@@ -462,6 +463,58 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			[1, 1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-video/${file}.jpg`)
 		);
 	}, 60_000);
+
+	describe('a chunk of a clip whose source starts between two frames', () => {
+		// Word-based cuts put `source.startAt` anywhere: 0.0123 s is frame 0.37, 1.517 s is
+		// frame 45.51. A chunk must draw every frame with the picture a render of the whole
+		// scene draws there.
+		const drawn = async (
+			name: string,
+			sourceStartAt: number,
+			fromFrame: number,
+			toFrame: number
+		): Promise<Buffer[]> => {
+			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt: 0, timelineEndAt: 4 };
+			const settings = { fps: FPS, duration: 4 };
+			const { picture } = await prepare(name, {
+				settings,
+				layers: [{ id: 'media', components: [clip('video', 0, 4, sourceStartAt)] }],
+				fromFrame,
+				toFrame
+			});
+			const pictures: Buffer[] = [];
+			for (let frame = fromFrame; frame < toFrame; frame += 1) {
+				const index = mediaFrameIndexAtSceneTime(media, frame / FPS, settings);
+				pictures.push(await picture('video', index!));
+			}
+			return pictures;
+		};
+
+		for (const sourceStartAt of [0.0123, 1.517]) {
+			it(`draws the pictures of the whole render from source start ${sourceStartAt}`, async () => {
+				const tag = String(sourceStartAt).replace('.', '_');
+				const whole = await drawn(`whole-${tag}`, sourceStartAt, 0, 100);
+				const differing: string[] = [];
+				for (const cut of [37, 60, 91]) {
+					const chunk = await drawn(`chunk-${cut}-${tag}`, sourceStartAt, cut, 100);
+					chunk.forEach((pic, offset) => {
+						if (!pic.equals(whole[cut + offset]))
+							differing.push(`chunk ${cut}: frame ${cut + offset}`);
+					});
+				}
+				expect(differing).toEqual([]);
+			}, 120_000);
+		}
+
+		it('draws the source frame the page asks for, also on the first frame of a chunk', async () => {
+			// Source start 0.0123 s: the page asks for frame f on scene frame f. A clip with
+			// source start 0 has those pictures.
+			const reference = await drawn('reference', 0, 60, 63);
+			const chunk = await drawn('chunk-60', 0.0123, 60, 63);
+
+			expect(chunk.map((pic, offset) => pic.equals(reference[offset]))).toEqual([true, true, true]);
+		}, 60_000);
+	});
 
 	describe('a GIF', () => {
 		const gif = (startAt: number, endAt: number, sourceStartAt: number) => ({

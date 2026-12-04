@@ -4,11 +4,8 @@ import { byIndexExpressionError, MAX_BY_INDEX_EXPRESSION_LENGTH } from '../../an
 // Utility for numbers that might be strings (e.g., "50%") or actual numbers
 const numberOrStringPercentage = z.union([z.number(), z.string().regex(/^(\d+(\.\d+)?%?)$/)]);
 const PropertyFromDataShape = z.object({
-    // A value tagged byIndex must be checked as byIndex, not read as a data lookup.
-    type: z
-        .unknown()
-        .refine((type) => type !== 'byIndex', { message: 'A byIndex value needs an expression' })
-        .optional(),
+    // Only 'fromData' may tag a data lookup, so a value tagged byIndex is checked as byIndex.
+    type: z.literal('fromData').optional(),
     fromData: z.string(),
     mode: z.enum(['cycle', 'useFallback', 'clamp']).optional().prefault('cycle'),
     fallbackValue: z.any().optional() // Can be any type, as property values vary

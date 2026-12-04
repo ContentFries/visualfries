@@ -48,7 +48,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -58,7 +58,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -68,7 +68,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -78,7 +78,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -88,7 +88,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -98,7 +98,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -108,7 +108,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -118,7 +118,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -128,7 +128,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -138,7 +138,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -148,7 +148,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -159,7 +159,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -170,7 +170,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -216,7 +216,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -238,7 +238,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -248,7 +248,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -258,7 +258,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -268,7 +268,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -278,7 +278,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -288,7 +288,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -298,7 +298,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -308,7 +308,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -318,7 +318,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -328,7 +328,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -338,7 +338,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -349,7 +349,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -360,7 +360,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -651,7 +651,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -661,7 +661,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -671,7 +671,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -681,7 +681,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -691,7 +691,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -701,7 +701,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -711,7 +711,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -721,7 +721,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -731,7 +731,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -741,7 +741,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -751,7 +751,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -762,7 +762,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -773,7 +773,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -819,7 +819,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -841,7 +841,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -851,7 +851,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -861,7 +861,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -871,7 +871,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -881,7 +881,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -891,7 +891,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -901,7 +901,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -911,7 +911,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -921,7 +921,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -931,7 +931,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -941,7 +941,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -952,7 +952,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -963,7 +963,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1277,7 +1277,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1287,7 +1287,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1297,7 +1297,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1307,7 +1307,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1317,7 +1317,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1327,7 +1327,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1337,7 +1337,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1347,7 +1347,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1357,7 +1357,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1367,7 +1367,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1377,7 +1377,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1388,7 +1388,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1399,7 +1399,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1445,7 +1445,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1467,7 +1467,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1477,7 +1477,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1487,7 +1487,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1497,7 +1497,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1507,7 +1507,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1517,7 +1517,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1527,7 +1527,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1537,7 +1537,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1547,7 +1547,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1557,7 +1557,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1567,7 +1567,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1578,7 +1578,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1589,7 +1589,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1901,7 +1901,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1911,7 +1911,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1921,7 +1921,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1931,7 +1931,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1941,7 +1941,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1951,7 +1951,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1961,7 +1961,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1971,7 +1971,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1981,7 +1981,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1991,7 +1991,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2001,7 +2001,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2012,7 +2012,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2023,7 +2023,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2069,7 +2069,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2091,7 +2091,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2101,7 +2101,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2111,7 +2111,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2121,7 +2121,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2131,7 +2131,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2141,7 +2141,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2151,7 +2151,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2161,7 +2161,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2171,7 +2171,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2181,7 +2181,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2191,7 +2191,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2202,7 +2202,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2213,7 +2213,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2536,7 +2536,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2546,7 +2546,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2556,7 +2556,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2566,7 +2566,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2576,7 +2576,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2586,7 +2586,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2596,7 +2596,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2606,7 +2606,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2616,7 +2616,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2626,7 +2626,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2636,7 +2636,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2647,7 +2647,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2658,7 +2658,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2704,7 +2704,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2726,7 +2726,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2736,7 +2736,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2746,7 +2746,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2756,7 +2756,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2766,7 +2766,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2776,7 +2776,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2786,7 +2786,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2796,7 +2796,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2806,7 +2806,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2816,7 +2816,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2826,7 +2826,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2837,7 +2837,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2848,7 +2848,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3187,7 +3187,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3197,7 +3197,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3207,7 +3207,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3217,7 +3217,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3227,7 +3227,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3237,7 +3237,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3247,7 +3247,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3257,7 +3257,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3267,7 +3267,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3277,7 +3277,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3287,7 +3287,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3298,7 +3298,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3309,7 +3309,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3355,7 +3355,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3377,7 +3377,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3387,7 +3387,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3397,7 +3397,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3407,7 +3407,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3417,7 +3417,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3427,7 +3427,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3437,7 +3437,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3447,7 +3447,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3457,7 +3457,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3467,7 +3467,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3477,7 +3477,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3488,7 +3488,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3499,7 +3499,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3809,7 +3809,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3819,7 +3819,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3829,7 +3829,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3839,7 +3839,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3849,7 +3849,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3859,7 +3859,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3869,7 +3869,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3879,7 +3879,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3889,7 +3889,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3899,7 +3899,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3909,7 +3909,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3920,7 +3920,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3931,7 +3931,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3977,7 +3977,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3999,7 +3999,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4009,7 +4009,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4019,7 +4019,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4029,7 +4029,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4039,7 +4039,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4049,7 +4049,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4059,7 +4059,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4069,7 +4069,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4079,7 +4079,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4089,7 +4089,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4099,7 +4099,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4110,7 +4110,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4121,7 +4121,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4386,7 +4386,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4396,7 +4396,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4406,7 +4406,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4416,7 +4416,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4426,7 +4426,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4436,7 +4436,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4446,7 +4446,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4456,7 +4456,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4466,7 +4466,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4476,7 +4476,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4486,7 +4486,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4497,7 +4497,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4508,7 +4508,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4554,7 +4554,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4576,7 +4576,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4586,7 +4586,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4596,7 +4596,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4606,7 +4606,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4616,7 +4616,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4626,7 +4626,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4636,7 +4636,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4646,7 +4646,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4656,7 +4656,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4666,7 +4666,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4676,7 +4676,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4687,7 +4687,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4698,7 +4698,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4970,7 +4970,7 @@ export declare class Layer implements ILayer {
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4980,7 +4980,7 @@ export declare class Layer implements ILayer {
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4990,7 +4990,7 @@ export declare class Layer implements ILayer {
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5000,7 +5000,7 @@ export declare class Layer implements ILayer {
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5010,7 +5010,7 @@ export declare class Layer implements ILayer {
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5020,7 +5020,7 @@ export declare class Layer implements ILayer {
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5030,7 +5030,7 @@ export declare class Layer implements ILayer {
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5040,7 +5040,7 @@ export declare class Layer implements ILayer {
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5050,7 +5050,7 @@ export declare class Layer implements ILayer {
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5060,7 +5060,7 @@ export declare class Layer implements ILayer {
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5070,7 +5070,7 @@ export declare class Layer implements ILayer {
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
-                                            type?: unknown;
+                                            type?: "fromData" | undefined;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -5081,7 +5081,7 @@ export declare class Layer implements ILayer {
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5092,7 +5092,7 @@ export declare class Layer implements ILayer {
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5138,7 +5138,7 @@ export declare class Layer implements ILayer {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5160,7 +5160,7 @@ export declare class Layer implements ILayer {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5170,7 +5170,7 @@ export declare class Layer implements ILayer {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5180,7 +5180,7 @@ export declare class Layer implements ILayer {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5190,7 +5190,7 @@ export declare class Layer implements ILayer {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5200,7 +5200,7 @@ export declare class Layer implements ILayer {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5210,7 +5210,7 @@ export declare class Layer implements ILayer {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5220,7 +5220,7 @@ export declare class Layer implements ILayer {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5230,7 +5230,7 @@ export declare class Layer implements ILayer {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5240,7 +5240,7 @@ export declare class Layer implements ILayer {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5250,7 +5250,7 @@ export declare class Layer implements ILayer {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5260,7 +5260,7 @@ export declare class Layer implements ILayer {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5271,7 +5271,7 @@ export declare class Layer implements ILayer {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5282,7 +5282,7 @@ export declare class Layer implements ILayer {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";

@@ -15,7 +15,7 @@ declare const StaggerShape: z.ZodUnion<readonly [z.ZodNumber, z.ZodObject<{
 }, z.core.$strip>]>;
 declare const BaseAnimatableProperties: z.ZodObject<{
     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -29,7 +29,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -43,7 +43,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -57,7 +57,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -71,7 +71,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -85,7 +85,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -99,7 +99,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -113,7 +113,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -127,7 +127,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -141,7 +141,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -155,7 +155,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>;
 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-    type: z.ZodOptional<z.ZodUnknown>;
+    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
     fromData: z.ZodString;
     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
         cycle: "cycle";
@@ -171,7 +171,7 @@ declare const BaseAnimatableProperties: z.ZodObject<{
 declare const FinalTweenVarsShape: z.ZodObject<{
     from: z.ZodOptional<z.ZodObject<{
         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -185,7 +185,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -199,7 +199,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -213,7 +213,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -227,7 +227,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -241,7 +241,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -255,7 +255,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -269,7 +269,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -283,7 +283,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -297,7 +297,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
         color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -311,7 +311,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>;
     }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -325,7 +325,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
         fallbackValue: z.ZodOptional<z.ZodAny>;
     }, z.core.$strip>]>>>>;
     duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -340,7 +340,7 @@ declare const FinalTweenVarsShape: z.ZodObject<{
     }, z.core.$strip>]>>;
     ease: z.ZodOptional<z.ZodString>;
     delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -404,7 +404,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
     vars: z.ZodObject<{
         from: z.ZodOptional<z.ZodObject<{
             opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -418,7 +418,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -432,7 +432,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -446,7 +446,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -460,7 +460,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -474,7 +474,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -488,7 +488,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -502,7 +502,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -516,7 +516,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -530,7 +530,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
             color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -544,7 +544,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>;
         }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -558,7 +558,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
             fallbackValue: z.ZodOptional<z.ZodAny>;
         }, z.core.$strip>]>>>>;
         duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -573,7 +573,7 @@ declare const TweenDefinitionShape: z.ZodObject<{
         }, z.core.$strip>]>>;
         ease: z.ZodOptional<z.ZodString>;
         delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -627,7 +627,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
         vars: z.ZodObject<{
             from: z.ZodOptional<z.ZodObject<{
                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -641,7 +641,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -655,7 +655,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -669,7 +669,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -683,7 +683,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -697,7 +697,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -711,7 +711,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -725,7 +725,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -739,7 +739,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -753,7 +753,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -767,7 +767,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -781,7 +781,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>>>;
             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -796,7 +796,7 @@ export declare const KeyframeAnimationShape: z.ZodObject<{
             }, z.core.$strip>]>>;
             ease: z.ZodOptional<z.ZodString>;
             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -866,7 +866,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
         vars: z.ZodObject<{
             from: z.ZodOptional<z.ZodObject<{
                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -880,7 +880,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -894,7 +894,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -908,7 +908,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -922,7 +922,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -936,7 +936,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -950,7 +950,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -964,7 +964,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -978,7 +978,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -992,7 +992,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1006,7 +1006,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -1020,7 +1020,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>>>;
             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -1035,7 +1035,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
             }, z.core.$strip>]>>;
             ease: z.ZodOptional<z.ZodString>;
             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -1068,7 +1068,7 @@ declare const AnimationSequenceItemShape: z.ZodObject<{
 declare const SetupStepShape: z.ZodDiscriminatedUnion<[z.ZodObject<{
     type: z.ZodLiteral<"style">;
     properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-        type: z.ZodOptional<z.ZodUnknown>;
+        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
         fromData: z.ZodString;
         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
             cycle: "cycle";
@@ -1099,7 +1099,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
         type: z.ZodLiteral<"style">;
         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -1160,7 +1160,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
             vars: z.ZodObject<{
                 from: z.ZodOptional<z.ZodObject<{
                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1174,7 +1174,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1188,7 +1188,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1202,7 +1202,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1216,7 +1216,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1230,7 +1230,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1244,7 +1244,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1258,7 +1258,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1272,7 +1272,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1286,7 +1286,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1300,7 +1300,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1314,7 +1314,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>>>;
                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1329,7 +1329,7 @@ export declare const AnimationPresetShape: z.ZodObject<{
                 }, z.core.$strip>]>>;
                 ease: z.ZodOptional<z.ZodString>;
                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1370,7 +1370,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
     setup: z.ZodOptional<z.ZodPrefault<z.ZodArray<z.ZodDiscriminatedUnion<[z.ZodObject<{
         type: z.ZodLiteral<"style">;
         properties: z.ZodObject<{}, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-            type: z.ZodOptional<z.ZodUnknown>;
+            type: z.ZodOptional<z.ZodLiteral<"fromData">>;
             fromData: z.ZodString;
             mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                 cycle: "cycle";
@@ -1431,7 +1431,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
             vars: z.ZodObject<{
                 from: z.ZodOptional<z.ZodObject<{
                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1445,7 +1445,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1459,7 +1459,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1473,7 +1473,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1487,7 +1487,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1501,7 +1501,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1515,7 +1515,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1529,7 +1529,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1543,7 +1543,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1557,7 +1557,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                     color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                        type: z.ZodOptional<z.ZodUnknown>;
+                        type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                         fromData: z.ZodString;
                         mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                             cycle: "cycle";
@@ -1571,7 +1571,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                         fallbackValue: z.ZodOptional<z.ZodAny>;
                     }, z.core.$strip>]>>;
                 }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1585,7 +1585,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>>>;
                 duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1600,7 +1600,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                 }, z.core.$strip>]>>;
                 ease: z.ZodOptional<z.ZodString>;
                 delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1655,7 +1655,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
         vars: z.ZodObject<{
             from: z.ZodOptional<z.ZodObject<{
                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1669,7 +1669,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 x: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1683,7 +1683,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 y: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1697,7 +1697,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scale: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1711,7 +1711,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleX: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1725,7 +1725,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 scaleY: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1739,7 +1739,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 rotation: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1753,7 +1753,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 width: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1767,7 +1767,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 height: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1781,7 +1781,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
                 color: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                    type: z.ZodOptional<z.ZodUnknown>;
+                    type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                     fromData: z.ZodString;
                     mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                         cycle: "cycle";
@@ -1795,7 +1795,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                     fallbackValue: z.ZodOptional<z.ZodAny>;
                 }, z.core.$strip>]>>;
             }, z.core.$catchall<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -1809,7 +1809,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
                 fallbackValue: z.ZodOptional<z.ZodAny>;
             }, z.core.$strip>]>>>>;
             duration: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";
@@ -1824,7 +1824,7 @@ export declare const AnimationReferenceShape: z.ZodUnion<readonly [z.ZodString, 
             }, z.core.$strip>]>>;
             ease: z.ZodOptional<z.ZodString>;
             delay: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
-                type: z.ZodOptional<z.ZodUnknown>;
+                type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                 fromData: z.ZodString;
                 mode: z.ZodPrefault<z.ZodOptional<z.ZodEnum<{
                     cycle: "cycle";

@@ -119,7 +119,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -129,7 +129,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -139,7 +139,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -149,7 +149,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -159,7 +159,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -169,7 +169,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -179,7 +179,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -189,7 +189,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -199,7 +199,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -209,7 +209,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -219,7 +219,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -230,7 +230,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -241,7 +241,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -287,7 +287,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -309,7 +309,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -319,7 +319,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -329,7 +329,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -339,7 +339,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -349,7 +349,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -359,7 +359,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -369,7 +369,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -379,7 +379,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -389,7 +389,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -399,7 +399,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -409,7 +409,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -420,7 +420,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -431,7 +431,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -722,7 +722,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -732,7 +732,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -742,7 +742,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -752,7 +752,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -762,7 +762,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -772,7 +772,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -782,7 +782,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -792,7 +792,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -802,7 +802,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -812,7 +812,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -822,7 +822,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -833,7 +833,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -844,7 +844,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -890,7 +890,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -912,7 +912,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -922,7 +922,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -932,7 +932,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -942,7 +942,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -952,7 +952,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -962,7 +962,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -972,7 +972,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -982,7 +982,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -992,7 +992,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1002,7 +1002,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1012,7 +1012,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1023,7 +1023,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -1034,7 +1034,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -1348,7 +1348,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1358,7 +1358,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1368,7 +1368,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1378,7 +1378,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1388,7 +1388,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1398,7 +1398,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1408,7 +1408,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1418,7 +1418,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1428,7 +1428,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1438,7 +1438,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1448,7 +1448,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1459,7 +1459,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1470,7 +1470,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1516,7 +1516,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -1538,7 +1538,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1548,7 +1548,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1558,7 +1558,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1568,7 +1568,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1578,7 +1578,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1588,7 +1588,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1598,7 +1598,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1608,7 +1608,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1618,7 +1618,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1628,7 +1628,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1638,7 +1638,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1649,7 +1649,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -1660,7 +1660,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -1972,7 +1972,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1982,7 +1982,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1992,7 +1992,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2002,7 +2002,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2012,7 +2012,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2022,7 +2022,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2032,7 +2032,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2042,7 +2042,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2052,7 +2052,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2062,7 +2062,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2072,7 +2072,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2083,7 +2083,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2094,7 +2094,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2140,7 +2140,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -2162,7 +2162,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2172,7 +2172,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2182,7 +2182,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2192,7 +2192,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2202,7 +2202,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2212,7 +2212,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2222,7 +2222,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2232,7 +2232,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2242,7 +2242,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2252,7 +2252,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2262,7 +2262,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2273,7 +2273,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -2284,7 +2284,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -2607,7 +2607,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2617,7 +2617,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2627,7 +2627,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2637,7 +2637,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2647,7 +2647,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2657,7 +2657,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2667,7 +2667,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2677,7 +2677,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2687,7 +2687,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2697,7 +2697,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2707,7 +2707,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2718,7 +2718,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2729,7 +2729,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2775,7 +2775,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -2797,7 +2797,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2807,7 +2807,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2817,7 +2817,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2827,7 +2827,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2837,7 +2837,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2847,7 +2847,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2857,7 +2857,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2867,7 +2867,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2877,7 +2877,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2887,7 +2887,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2897,7 +2897,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2908,7 +2908,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -2919,7 +2919,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -3258,7 +3258,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3268,7 +3268,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3278,7 +3278,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3288,7 +3288,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3298,7 +3298,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3308,7 +3308,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3318,7 +3318,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3328,7 +3328,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3338,7 +3338,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3348,7 +3348,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3358,7 +3358,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3369,7 +3369,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3380,7 +3380,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3426,7 +3426,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -3448,7 +3448,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3458,7 +3458,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3468,7 +3468,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3478,7 +3478,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3488,7 +3488,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3498,7 +3498,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3508,7 +3508,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3518,7 +3518,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3528,7 +3528,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3538,7 +3538,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3548,7 +3548,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3559,7 +3559,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -3570,7 +3570,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -3880,7 +3880,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3890,7 +3890,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3900,7 +3900,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3910,7 +3910,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3920,7 +3920,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3930,7 +3930,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3940,7 +3940,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3950,7 +3950,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3960,7 +3960,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3970,7 +3970,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3980,7 +3980,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3991,7 +3991,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4002,7 +4002,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4048,7 +4048,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -4070,7 +4070,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4080,7 +4080,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4090,7 +4090,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4100,7 +4100,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4110,7 +4110,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4120,7 +4120,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4130,7 +4130,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4140,7 +4140,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4150,7 +4150,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4160,7 +4160,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4170,7 +4170,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4181,7 +4181,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -4192,7 +4192,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -4457,7 +4457,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4467,7 +4467,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4477,7 +4477,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4487,7 +4487,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4497,7 +4497,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4507,7 +4507,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4517,7 +4517,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4527,7 +4527,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4537,7 +4537,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4547,7 +4547,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4557,7 +4557,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4568,7 +4568,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4579,7 +4579,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4625,7 +4625,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -4647,7 +4647,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4657,7 +4657,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4667,7 +4667,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4677,7 +4677,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4687,7 +4687,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4697,7 +4697,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4707,7 +4707,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4717,7 +4717,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4727,7 +4727,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4737,7 +4737,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4747,7 +4747,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4758,7 +4758,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -4769,7 +4769,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -5041,7 +5041,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5051,7 +5051,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5061,7 +5061,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5071,7 +5071,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5081,7 +5081,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5091,7 +5091,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5101,7 +5101,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5111,7 +5111,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5121,7 +5121,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5131,7 +5131,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5141,7 +5141,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
-                                        type?: unknown;
+                                        type?: "fromData" | undefined;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5152,7 +5152,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5163,7 +5163,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5209,7 +5209,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             [x: string]: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -5231,7 +5231,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5241,7 +5241,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5251,7 +5251,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 x?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5261,7 +5261,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 y?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5271,7 +5271,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scale?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5281,7 +5281,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleX?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5291,7 +5291,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 scaleY?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5301,7 +5301,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 rotation?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5311,7 +5311,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 width?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5321,7 +5321,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 height?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5331,7 +5331,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                                 color?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
-                                    type?: unknown;
+                                    type?: "fromData" | undefined;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5342,7 +5342,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             duration?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";
@@ -5353,7 +5353,7 @@ export declare class SceneBuilder implements ISceneBuilder {
                             delay?: string | number | boolean | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
-                                type?: unknown;
+                                type?: "fromData" | undefined;
                                 fallbackValue?: any;
                             } | {
                                 type: "byIndex";

@@ -409,6 +409,8 @@ You can define complex custom animations on the fly. The system supports a GSAP-
 }
 ```
 
+`vars` animate styles and transforms only. Keys that would write into the element itself are rejected by the schema and dropped by the builder: `innerHTML`, `outerHTML`, `attr`, `text`, `setHTMLUnsafe`, `insertAdjacentHTML`, `srcdoc`, `src`, `href` and any key starting with `on` other than GSAP's callbacks such as `onComplete` (case does not matter), also inside `from`. The builder also drops a key that names a method of the target element. `fromData` and `byIndex` values reach the tween only when they are a number, string, boolean or `null`; anything else uses `fallbackValue`.
+
 **Example: Glitch Effect**
 
 ```typescript

@@ -135,6 +135,12 @@ export class AnimationHook implements IComponentHook {
 
 				const parsedPreset = AnimationPresetShape.safeParse(anim);
 				if (!parsedPreset.success) {
+					const issues = parsedPreset.error.issues
+						.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+						.join('; ');
+					console.warn(
+						`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`
+					);
 					continue;
 				}
 

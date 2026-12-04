@@ -7,6 +7,7 @@ import type {
 import type { AnimationSequenceItem, AnimationTimelinePosition } from '$lib/index.js';
 import { AnimationSetup } from './AnimationSetup.js';
 import { compileByIndexExpression } from './byIndexExpression.js';
+import { droppedTweenVarKey, isTweenPrimitive } from './tweenVarsGuard.js';
 import { get } from 'lodash-es';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -126,7 +127,7 @@ export class AnimationBuilder {
 		const tweenTL = this.engineAdaptor.createTimeline();
 
 		item.tweens.forEach((tweenDef, tweenIndex) => {
-			const resolvedVars = this.resolveTweenVars(tweenDef.vars);
+			const resolvedVars = this.resolveTweenVars(tweenDef.vars, targets);
 			const tweenPosition = tweenIndex === 0 ? 0 : '>'; // Always start first tween at 0
 			const tweenFinalPosition = tweenDef.position || tweenPosition;
 			const resolvedPosition = this.calculatePosition(
@@ -154,12 +155,18 @@ export class AnimationBuilder {
 			: this.animationContext.rootElement;
 	}
 
-	private resolveTweenVars(vars: Record<string, any>): Record<string, any> {
+	private resolveTweenVars(vars: Record<string, any>, targets?: unknown): Record<string, any> {
 		const resolved: Record<string, any> = {};
 
 		for (const [key, valueDefinition] of Object.entries(vars)) {
+			const dropped = droppedTweenVarKey(key, targets);
+			if (dropped) {
+				console.warn(`AnimationBuilder: dropping a tween var. ${dropped}`);
+				continue;
+			}
+
 			if (key === 'from' && this.isObject(valueDefinition)) {
-				resolved.from = this.resolveTweenVars(valueDefinition);
+				resolved.from = this.resolveTweenVars(valueDefinition, targets);
 				continue;
 			}
 
@@ -239,6 +246,13 @@ export class AnimationBuilder {
 			return this.createArrayAccessFunction(referencedData, dataDef);
 		}
 
+		if (!isTweenPrimitive(referencedData)) {
+			console.warn(
+				`AnimationBuilder: dataKey "${dataDef.fromData}" for property "${key}" is not a number, string, boolean or null. Using fallbackValue if provided.`
+			);
+			return dataDef.fallbackValue;
+		}
+
 		return referencedData;
 	}
 
@@ -248,18 +262,23 @@ export class AnimationBuilder {
 		const arrayClone = [...valuesArray];
 
 		return (i: number) => {
-			if (arrayClone.length === 0) return fallback;
-			if (i < arrayClone.length) return arrayClone[i];
-
-			switch (mode) {
-				case 'cycle':
-					return arrayClone[i % arrayClone.length];
-				case 'clamp':
-					return arrayClone[arrayClone.length - 1];
-				default:
-					return fallback;
-			}
+			const value = this.pickArrayValue(arrayClone, i, mode, fallback);
+			return isTweenPrimitive(value) ? value : fallback;
 		};
+	}
+
+	private pickArrayValue(values: any[], i: number, mode: string, fallback: any): any {
+		if (values.length === 0) return fallback;
+		if (i < values.length) return values[i];
+
+		switch (mode) {
+			case 'cycle':
+				return values[i % values.length];
+			case 'clamp':
+				return values[values.length - 1];
+			default:
+				return fallback;
+		}
 	}
 
 	private resolveByIndexValue(dynamicValueDef: any, key: string): (i: number) => any {
@@ -270,7 +289,12 @@ export class AnimationBuilder {
 			const evaluate = compileByIndexExpression(expr);
 			return (i: number) => {
 				try {
-					return evaluate(i, dataContext);
+					const value = evaluate(i, dataContext);
+					if (isTweenPrimitive(value)) return value;
+					console.warn(
+						`AnimationBuilder: byIndex expression for '${key}' did not return a number, string, boolean or null: ${expr}. Index: ${i}. Using fallback.`
+					);
+					return dynamicValueDef.fallbackValue;
 				} catch (e) {
 					console.warn(
 						`AnimationBuilder: Error evaluating byIndex expression for '${key}': ${expr}. Index: ${i}. Using fallback.`,

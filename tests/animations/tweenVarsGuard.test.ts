@@ -138,6 +138,7 @@ const BLOCKED_VARS: Array<[string, Record<string, unknown>]> = [
 	['setHTMLUnsafe', { setHTMLUnsafe: IMG }],
 	['srcdoc', { srcdoc: IMG }],
 	['inline handler key', { onclick: 'alert(1)' }],
+	['handler key spelled like a GSAP callback', { OnComplete: 'alert(1)' }],
 	['mixed case', { InnerHtml: IMG }]
 ];
 
@@ -202,7 +203,9 @@ describe('tween vars in the animation schema', () => {
 			textShadow: '0 0 4px #000',
 			duration: 1,
 			ease: 'power2.out',
-			stagger: 0.1
+			stagger: 0.1,
+			onComplete: () => undefined,
+			onCompleteParams: [1]
 		};
 		expect(AnimationPresetShape.safeParse(presetWith(vars)).success).toBe(true);
 		expect(SceneShape.safeParse(sceneWithVars(vars)).success).toBe(true);

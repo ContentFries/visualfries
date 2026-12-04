@@ -16,7 +16,7 @@ export class AnimationContext {
 		}
 
 		this.data.textShadow = textShadow;
-		this.animationTargetDuration = 0
+		this.animationTargetDuration = 0;
 
 		this.preset.preset.data = {
 			...this.preset.preset.data,
@@ -33,7 +33,8 @@ export class AnimationContext {
 	}
 
 	getData(key: string): any {
-		return this.data[key];
+		// Own keys only: "constructor" or "toString" must not reach Object.prototype.
+		return Object.hasOwn(this.data, key) ? this.data[key] : undefined;
 	}
 
 	getElement(targetQuery: string): any {

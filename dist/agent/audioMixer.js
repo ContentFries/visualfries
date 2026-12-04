@@ -5,6 +5,8 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SceneShape } from '../schemas/scene/index.js';
+import { frameIndexAtTime } from '../utils/frameTime.js';
+import { audioRangesForRenderRanges, firstFrameAtOrAfter, resolveEffectiveRenderRanges } from './renderRanges.js';
 const REMOTE_AUDIO_INPUT_OPTIONS = [
     '-reconnect',
     '1',
@@ -38,43 +40,31 @@ const clampRange = (range, boundary) => {
     const end = Math.min(range.end, boundary.end);
     return end > start ? { start, end } : null;
 };
+/**
+ * The sound of a render of the scene from `chunkStartSec` to `chunkEndSec`: the time of the
+ * frames the picture keeps around the trim zones (`resolveEffectiveRenderRanges`), so the sound
+ * lasts exactly as long as the picture. Outside the play range the sources are silent
+ * (`collectAudioSourcesForRanges`), but the time stays in the ranges.
+ */
 export function resolveAudioMixRanges(sceneInput, chunkStartSec, chunkEndSec) {
     const scene = SceneShape.parse(sceneInput);
     const fps = Math.max(1, Number(scene.settings.fps || 30));
-    const oneFrameSec = 1 / fps;
     const sceneDuration = Math.max(0, Number(scene.settings.duration || 0));
-    const boundary = {
-        start: Math.max(0, Math.min(chunkStartSec, sceneDuration)),
-        end: Math.max(0, Math.min(chunkEndSec, sceneDuration))
-    };
-    if (boundary.end <= boundary.start)
+    const fromFrame = firstFrameAtOrAfter(Math.min(chunkStartSec, sceneDuration), fps);
+    const toFrame = firstFrameAtOrAfter(Math.min(chunkEndSec, sceneDuration), fps);
+    if (toFrame <= fromFrame)
         return [];
-    let ranges = [boundary];
-    if (typeof scene.settings.startAt === 'number' && scene.settings.startAt > 0) {
-        const startAt = Math.max(0, scene.settings.startAt - oneFrameSec);
-        ranges = ranges.flatMap((range) => range.end <= startAt ? [] : [{ start: Math.max(range.start, startAt), end: range.end }]);
-    }
-    const sceneEndAt = scene.settings.endAt;
-    if (typeof sceneEndAt === 'number') {
-        ranges = ranges.flatMap((range) => range.start >= sceneEndAt
-            ? []
-            : [{ start: range.start, end: Math.min(range.end, sceneEndAt) }]);
-    }
-    // Keep this local-first module conservative: if trim zones exist, split around them.
-    for (const trim of scene.settings.trimZones ?? []) {
-        ranges = ranges.flatMap((range) => {
-            if (trim.end <= range.start || trim.start >= range.end)
-                return [range];
-            const parts = [];
-            if (trim.start > range.start)
-                parts.push({ start: range.start, end: trim.start });
-            if (trim.end < range.end)
-                parts.push({ start: trim.end, end: range.end });
-            return parts;
-        });
-    }
-    return ranges.filter((range) => range.end > range.start);
+    return audioRangesForRenderRanges(resolveEffectiveRenderRanges({ scene, fromFrame, toFrame, fps }).ranges);
 }
+// StateManager.startTime and endTime: outside them the picture stands on the in- or out-point.
+// The frame of an in-point off the frame grid lies before it, and the sound starts with that frame.
+const audiblePlayRange = (scene) => {
+    const { fps, duration, startAt, endAt } = scene.settings;
+    return {
+        start: frameIndexAtTime(startAt || 0, fps) / fps,
+        end: Math.min(endAt || duration, duration)
+    };
+};
 // Plans one VIDEO or AUDIO component for a boundary, or null when it is silent there.
 // `index` is the number of plans collected so far, used for the fallback id.
 function planComponentAudio(scene, component, boundary, outputOffsetSec, index) {
@@ -171,12 +161,18 @@ function collectAudioSourcesForBoundary(scene, boundary, outputOffsetSec) {
 }
 export function collectAudioSourcesForRanges(sceneInput, ranges) {
     const scene = SceneShape.parse(sceneInput);
+    const playRange = audiblePlayRange(scene);
     const plans = [];
     let outputOffsetSec = 0;
     for (const range of ranges) {
         if (range.end <= range.start)
             continue;
-        plans.push(...collectAudioSourcesForBoundary(scene, range, outputOffsetSec));
+        // Silent outside the play range, but the range keeps its length under the picture.
+        const audible = clampRange(range, playRange);
+        if (audible) {
+            const offset = outputOffsetSec + (audible.start - range.start);
+            plans.push(...collectAudioSourcesForBoundary(scene, audible, offset));
+        }
         outputOffsetSec += range.end - range.start;
     }
     return plans;
@@ -257,10 +253,45 @@ export function createMixAudioArgs(inputs, outputPath, chunkDurationSec) {
         mixInputs.push(`[${label}]`);
     }
     filterSegments.push(`${mixInputs.join('')}amix=inputs=${mixInputs.length}:duration=longest:normalize=false[mixraw]`);
-    filterSegments.push(`[mixraw]atrim=0:${chunkDurationSec.toFixed(3)},asetpts=PTS-STARTPTS[mixtrim]`);
+    filterSegments.push(
+    // Silence up to the full length: sound that ends early must not cut the picture short.
+    `[mixraw]apad=whole_dur=${chunkDurationSec.toFixed(6)},atrim=0:${chunkDurationSec.toFixed(6)},asetpts=PTS-STARTPTS[mixtrim]`);
     args.push('-filter_complex', filterSegments.join(';'), '-map', '[mixtrim]', '-ac', '2', '-ar', '48000', '-acodec', 'flac', outputPath);
     return args;
 }
+/**
+ * Silence of exactly `durationSec`, in the format of a mix (FLAC, 48 kHz, stereo), so the
+ * encoder makes the same sound stream for a silent chunk as for one with sound.
+ */
+export function createSilentAudioArgs(outputPath, durationSec) {
+    return [
+        '-y',
+        '-f',
+        'lavfi',
+        '-i',
+        'anullsrc=channel_layout=stereo:sample_rate=48000',
+        '-af',
+        `atrim=0:${durationSec.toFixed(6)},asetpts=PTS-STARTPTS`,
+        '-ac',
+        '2',
+        '-ar',
+        '48000',
+        '-acodec',
+        'flac',
+        outputPath
+    ];
+}
+// Every chunk with frames gets a sound track, silent where nothing sounds: chunks are joined
+// with a stream copy, which takes its streams from the first chunk, so a first chunk without
+// sound would drop the sound of the whole video.
+const writeSilentAudioTrack = async (workDir, durationSec, debug) => {
+    await fs.mkdir(workDir, { recursive: true });
+    const silentPath = path.join(workDir, `silence-${durationSec.toFixed(6)}.flac`);
+    if (!existsSync(silentPath)) {
+        await runProcess(process.env.FFMPEG_PATH || 'ffmpeg', createSilentAudioArgs(silentPath, durationSec), 'visualfries-audio-silence', { debug });
+    }
+    return silentPath;
+};
 export async function buildLocalMixedAudioTrack(input) {
     const scene = SceneShape.parse(input.scene);
     const chunkDurationSec = input.ranges.reduce((sum, range) => sum + Math.max(0, range.end - range.start), 0);
@@ -268,9 +299,14 @@ export async function buildLocalMixedAudioTrack(input) {
         return { audioPath: null, selectedSources: 0, skippedSources: 0, plannedSources: [] };
     }
     const plannedSources = collectAudioSourcesForRanges(scene, input.ranges);
-    if (plannedSources.length === 0) {
-        return { audioPath: null, selectedSources: 0, skippedSources: 0, plannedSources };
-    }
+    const silence = async (skippedSources) => ({
+        audioPath: await writeSilentAudioTrack(input.workDir, chunkDurationSec, input.debug),
+        selectedSources: 0,
+        skippedSources,
+        plannedSources
+    });
+    if (plannedSources.length === 0)
+        return silence(0);
     await fs.mkdir(input.workDir, { recursive: true });
     const preparedInputs = [];
     let skippedSources = 0;
@@ -295,14 +331,15 @@ export async function buildLocalMixedAudioTrack(input) {
         }
         preparedInputs.push({ plan: source, path: preparedPath });
     }
-    if (preparedInputs.length === 0) {
-        return { audioPath: null, selectedSources: 0, skippedSources, plannedSources };
-    }
+    if (preparedInputs.length === 0)
+        return silence(skippedSources);
     const checksum = crypto
         .createHash('sha1')
         .update(JSON.stringify({
         renderId: input.renderId ?? 'local',
-        chunkDurationSec: chunkDurationSec.toFixed(3),
+        // The mix is padded to its full length; a mix cached before that may be shorter.
+        padded: true,
+        chunkDurationSec: chunkDurationSec.toFixed(6),
         inputs: preparedInputs.map((entry) => ({
             id: entry.plan.id,
             path: entry.path,

@@ -6,13 +6,13 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 import { SceneShape } from '../schemas/scene/index.js';
-import { buildLocalMixedAudioTrack, resolveAudioMixRanges } from './audioMixer.js';
+import { buildLocalMixedAudioTrack } from './audioMixer.js';
 import { prepareLocalDeterministicMedia } from './deterministicMedia.js';
-import { resolveEffectiveRenderRanges } from './renderRanges.js';
+import { audioRangesForRenderRanges, resolveEffectiveRenderRanges } from './renderRanges.js';
 import { resolveAgentRenderPlan } from './renderPlan.js';
 import { discoverSceneFonts } from './sceneFonts.js';
 import { muxAudioWithVideo, PipeFrameEncoder } from './streamingEncoder.js';
-import { attachPageDiagnostics, buildEmptyRangeResult, buildRenderDiagnostic, buildRendererOptions, buildResolveAliases, createFrameWriter, DEFAULT_FRAME_TIMEOUT_MS, DEFAULT_INIT_TIMEOUT_MS, initRenderPage, renderFrameRanges, renderSparseFrames, resolveFrameRanges, resolveRenderTimes, resolveMediaDiagnosticsPath, resolveTmpParent, resolveTransport, withPhaseTimeout } from './localRenderSteps.js';
+import { attachPageDiagnostics, buildEmptyRangeResult, buildRenderDiagnostic, buildRendererOptions, buildResolveAliases, assertRangeFrameRate, createFrameWriter, DEFAULT_FRAME_TIMEOUT_MS, DEFAULT_INIT_TIMEOUT_MS, initRenderPage, renderFrameRanges, renderSparseFrames, resolveFrameRanges, resolveRenderTimes, resolveMediaDiagnosticsPath, resolveTmpParent, resolveTransport, withPhaseTimeout } from './localRenderSteps.js';
 const currentFile = fileURLToPath(import.meta.url);
 const currentDir = path.dirname(currentFile);
 const defaultPackageRoot = path.resolve(currentDir, '..', '..');
@@ -265,7 +265,7 @@ const findBrowserExecutable = (explicit) => {
     return candidates.find((candidate) => existsSync(candidate));
 };
 const resolveRenderAudioInput = async (input) => {
-    if (input.audioOverride === 'none') {
+    if (input.audioOverride === 'none' || input.framesOnly) {
         return {
             audioInput: undefined,
             audioMix: { mode: 'none', selectedSources: 0, skippedSources: 0, plannedSources: 0 }
@@ -277,7 +277,7 @@ const resolveRenderAudioInput = async (input) => {
             audioMix: { mode: 'override', selectedSources: 1, skippedSources: 0, plannedSources: 1 }
         };
     }
-    if (!input.activeRange) {
+    if (!input.effectiveRanges) {
         const fallback = findPrimaryAudioInput(input.scene);
         return {
             audioInput: fallback,
@@ -289,17 +289,17 @@ const resolveRenderAudioInput = async (input) => {
             }
         };
     }
-    const ranges = resolveAudioMixRanges(input.scene, input.activeRange.fromFrame / input.fps, input.activeRange.toFrame / input.fps);
     const mixed = await buildLocalMixedAudioTrack({
         scene: input.scene,
-        ranges,
+        ranges: audioRangesForRenderRanges(input.effectiveRanges),
         workDir: path.join(input.tempRoot, 'audio'),
         renderId: `visualfries-local-${Date.now()}`
     });
+    const soundMode = mixed.selectedSources > 0 ? 'mixed' : 'silent';
     return {
         audioInput: mixed.audioPath ?? undefined,
         audioMix: {
-            mode: mixed.audioPath ? 'mixed' : 'none',
+            mode: mixed.audioPath ? soundMode : 'none',
             selectedSources: mixed.selectedSources,
             skippedSources: mixed.skippedSources,
             plannedSources: mixed.plannedSources.length,
@@ -470,6 +470,7 @@ export async function renderSceneLocally(options) {
     let activeStreamEncoder;
     try {
         const { activeRange, mediaPreparationRange } = resolveFrameRanges(options.frameIndices, options.environment);
+        assertRangeFrameRate(activeRange, options.fps, parsed.settings.fps);
         const effectiveRanges = activeRange
             ? resolveEffectiveRenderRanges({
                 scene: parsed,
@@ -533,8 +534,8 @@ export async function renderSceneLocally(options) {
         const { audioInput, audioMix } = await resolveRenderAudioInput({
             scene: parsed,
             audioOverride: options.audioOverride,
-            activeRange,
-            fps: options.fps,
+            effectiveRanges: activeRange ? effectiveRanges : null,
+            framesOnly,
             tempRoot
         });
         const outputPath = path.resolve(options.output);

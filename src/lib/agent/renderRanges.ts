@@ -1,4 +1,5 @@
 import { SceneShape, type Scene } from '../schemas/scene/index.js';
+import { FRAME_EPSILON, frameIndexAtTime } from '../utils/frameTime.js';
 
 export type TimeRange = {
 	start: number;
@@ -59,6 +60,17 @@ export const invertRemovedRanges = (
 	return keptRanges;
 };
 
+/** The first frame whose time is not before `time`: the page shows that time on it, unmoved. */
+export const firstFrameAtOrAfter = (time: number, fps: number): number =>
+	Math.max(0, Math.ceil(Math.max(time, 0) * fps - FRAME_EPSILON));
+
+/**
+ * The frames of a render, split around the trim zones. This is the one timeline of a render:
+ * the picture is these frames and the sound is cut to the same frames
+ * (`audioRangesForRenderRanges`), so the two cannot drift apart however many cuts there are.
+ * A trim zone removes the frames whose time lies inside it, so one shorter than a frame removes
+ * at most one frame and never renders one twice.
+ */
 export function resolveEffectiveRenderRanges(input: {
 	scene: Scene | unknown;
 	fromFrame: number;
@@ -67,45 +79,56 @@ export function resolveEffectiveRenderRanges(input: {
 }): EffectiveRenderRangesResult {
 	const scene = SceneShape.parse(input.scene);
 	const fps = Math.max(1, Number(input.fps || scene.settings.fps || 30));
-	const boundary = {
-		start: input.fromFrame / fps,
-		end: input.toFrame / fps
+	const toRenderRange = (range: TimeRange): EffectiveRenderRange => ({
+		fromFrame: range.start,
+		toFrame: range.end,
+		startSec: range.start / fps,
+		endSec: range.end / fps
+	});
+	// The page renders no frame before 0 (SceneBuilder.renderFrameRange), so neither does the sound.
+	const boundary = { start: Math.max(0, input.fromFrame), end: input.toFrame };
+	const untrimmed = { ranges: [toRenderRange(boundary)], trimAppliedInRanges: false };
+	if (boundary.end <= boundary.start) return untrimmed;
+
+	const removedFrames = normalizeAndFilterRanges(
+		(scene.settings.trimZones ?? []).map((zone) => ({
+			start: firstFrameAtOrAfter(zone.start, fps),
+			end: firstFrameAtOrAfter(zone.end, fps)
+		})),
+		boundary
+	);
+	if (removedFrames.length === 0) return untrimmed;
+
+	const keptFrames = invertRemovedRanges(mergeOverlappingRanges(removedFrames), boundary);
+	return { ranges: keptFrames.map(toRenderRange), trimAppliedInRanges: true };
+}
+
+/** The sound of each render range: exactly the time of its frames. */
+export const audioRangesForRenderRanges = (ranges: EffectiveRenderRange[]): TimeRange[] =>
+	ranges.map((range) => ({ start: range.startSec, end: range.endSec }));
+
+/**
+ * The frames a whole-scene render covers when the caller names none: the play range
+ * (`settings.startAt` to `settings.endAt`). The first one is the frame of the in-point, which
+ * the runtime shows from the in-point on; the last one is the last frame before the out-point.
+ */
+export function playRangeFrames(
+	scene: Scene | unknown,
+	fps: number
+): { fromFrame: number; toFrame: number } {
+	const { settings } = SceneShape.parse(scene);
+	const start = settings.startAt || 0;
+	// StateManager reads an unset or 0 out-point as the end of the scene.
+	const end = Math.min(settings.endAt || settings.duration, settings.duration);
+	if (start >= end) {
+		const endName =
+			end === settings.endAt ? `settings.endAt (${end} s)` : `the end of the scene (${end} s)`;
+		throw new Error(
+			`The play range of the scene is empty: settings.startAt (${start} s) is not before ${endName}.`
+		);
+	}
+	return {
+		fromFrame: frameIndexAtTime(start, fps),
+		toFrame: firstFrameAtOrAfter(end, fps)
 	};
-	const fallbackRange: EffectiveRenderRange = {
-		fromFrame: input.fromFrame,
-		toFrame: input.toFrame,
-		startSec: boundary.start,
-		endSec: boundary.end
-	};
-
-	const trimZones = scene.settings.trimZones || [];
-	if (trimZones.length === 0 || boundary.end <= boundary.start) {
-		return { ranges: [fallbackRange], trimAppliedInRanges: false };
-	}
-
-	const filteredRanges = normalizeAndFilterRanges(trimZones, boundary);
-	if (filteredRanges.length === 0) {
-		return { ranges: [fallbackRange], trimAppliedInRanges: false };
-	}
-
-	const removedRanges = mergeOverlappingRanges(filteredRanges);
-	const keptRanges = invertRemovedRanges(removedRanges, boundary);
-	if (keptRanges.length === 0) {
-		return { ranges: [], trimAppliedInRanges: true };
-	}
-
-	const ranges = keptRanges
-		.map((range) => ({
-			fromFrame: Math.max(input.fromFrame, Math.floor(range.start * fps + 1e-9)),
-			toFrame: Math.min(input.toFrame, Math.ceil(range.end * fps - 1e-9)),
-			startSec: range.start,
-			endSec: range.end
-		}))
-		.filter((range) => range.toFrame > range.fromFrame);
-
-	if (ranges.length === 0) {
-		return { ranges: [], trimAppliedInRanges: true };
-	}
-
-	return { ranges, trimAppliedInRanges: true };
 }

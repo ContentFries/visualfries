@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+	assertRangeFrameRate,
 	attachPageDiagnostics,
 	buildEmptyRangeResult,
 	buildRenderDiagnostic,
@@ -641,5 +642,18 @@ describe('page-driving steps', () => {
 			{ selector: '#vf-root', shot: { type: 'png' } }
 		]);
 		expect(await fs.readFile(path.join(workDir, 'frame-000001.jpg'), 'utf8')).toBe('pixels');
+	});
+});
+
+describe('assertRangeFrameRate', () => {
+	it('lets a range at the scene rate and single frames at any rate through', () => {
+		expect(() => assertRangeFrameRate({ fromFrame: 0, toFrame: 10 }, 30, 30)).not.toThrow();
+		expect(() => assertRangeFrameRate(null, 60, 30)).not.toThrow();
+	});
+
+	it('refuses a range at another rate than the scene', () => {
+		expect(() => assertRangeFrameRate({ fromFrame: 0, toFrame: 10 }, 60, 30)).toThrow(
+			'A frame range renders at the frame rate of the scene (30 fps), not at 60 fps.'
+		);
 	});
 });

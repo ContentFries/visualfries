@@ -2,6 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SceneShape } from '$lib';
 import { AnimationBuilder } from '$lib/animations/animationBuilder.ts';
+import {
+	byIndexExpressionError,
+	compileByIndexExpression,
+	MAX_BY_INDEX_EXPRESSION_LENGTH
+} from '$lib/animations/byIndexExpression.ts';
 
 function builder(data: Record<string, unknown> = {}): any {
 	const context = {
@@ -145,5 +150,119 @@ describe('byIndex expressions from scene JSON', () => {
 		const value = opacityFor('data.missing.deep + index', {}, 7);
 		vi.spyOn(console, 'warn').mockImplementation(() => {});
 		expect(value(0)).toBe(7);
+	});
+});
+
+describe('compileByIndexExpression', () => {
+	const run = (expression: string, index = 0, data: unknown = {}) =>
+		compileByIndexExpression(expression)(index, data);
+
+	it.each([
+		['1 + 2 * 3 - 4 / 2', 5],
+		['(1 + 2) * 3 % 4', 1],
+		['2 ** 3', null],
+		['1e3 + .5 + 2.', 1002.5],
+		['"a" + \'b\' + "\\n\\t\\"\\\'"', 'ab\n\t"\''],
+		['1 < 2 && 2 <= 2 && 3 > 2 && 3 >= 3', true],
+		['1 == "1" && 1 != 2 && !(1 === "1") && 1 !== 2', true],
+		['null || false || 0', 0],
+		['true ? false ? 1 : 2 : 3', 2],
+		['- - +"4"', 4],
+		['Math.min(3, Math.abs(-2), Math.floor(2.7)) + Math.E * 0', 2],
+		['Math.atan2(0, 1) + Math.pow(2, 2) + Math.sqrt(9)', 7]
+	])('%s', (expression, expected) => {
+		if (expected === null) {
+			expect(byIndexExpressionError(expression)).toMatch(/Unexpected/);
+			return;
+		}
+		expect(run(expression)).toEqual(expected);
+	});
+
+	it('reads only own data properties', () => {
+		const data = { list: [10, 20], nested: { a: { b: 'deep' } } };
+		expect(run('data.list[index]', 1, data)).toBe(20);
+		expect(run('data.list.length', 0, data)).toBe(2);
+		expect(run('data.nested["a"].b', 0, data)).toBe('deep');
+		expect(run('data.missing', 0, data)).toBeUndefined();
+		expect(run('data.list["constructor"]', 0, data)).toBeUndefined();
+		expect(run('data["__pro" + "to__"]', 0, data)).toBeUndefined();
+		expect(run('data.toString', 0, data)).toBeUndefined();
+	});
+
+	it('throws when reading through a value that is not an object', () => {
+		expect(() => run('data.missing.deep')).toThrow(/Cannot read "deep" of undefined/);
+		expect(() => run('data.list[0].x', 0, { list: [1] })).toThrow(/Cannot read "x" of 1/);
+	});
+
+	it.each([
+		['', /Unexpected end/],
+		['index +', /Unexpected end/],
+		['index index', /Unexpected "index"/],
+		['(1', /Unexpected end/],
+		['1 ? 2', /Unexpected end/],
+		['index = 1', /Unexpected character/],
+		['index;', /Unexpected character/],
+		['`x`', /Unexpected character/],
+		['"\\x41"', /Unsupported escape/],
+		['foo', /Unknown name "foo"/],
+		['constructor', /Unknown name "constructor"/],
+		['toString', /Unknown name "toString"/],
+		['Math.toString', /Math.toString is not allowed/],
+		['Math.random()', /Math.random is not allowed/],
+		['Math.constructor', /Math.constructor is not allowed/],
+		['Math', /Unexpected end/],
+		['Math.max', /Unexpected end/],
+		['Math.max(1,', /Unexpected end/],
+		['Math.max(1 2)', /Unexpected "2"/],
+		['data.constructor', /"constructor" is not allowed/],
+		['data.prototype', /"prototype" is not allowed/],
+		['data.', /Unexpected end/],
+		['data.1', /Unexpected "\.1"/],
+		['data[1', /Unexpected end/],
+		['index.x', /Unexpected "\."/],
+		['(data).x', /Unexpected "\."/],
+		[')', /Unexpected "\)"/]
+	])('rejects %s', (expression, message) => {
+		expect(byIndexExpressionError(expression)).toMatch(message);
+	});
+
+	it('allows an empty Math argument list and trailing whitespace', () => {
+		expect(run('Math.max()  ')).toBe(-Infinity);
+	});
+
+	it('limits length and nesting', () => {
+		expect(byIndexExpressionError('1'.repeat(MAX_BY_INDEX_EXPRESSION_LENGTH))).toBeNull();
+		expect(byIndexExpressionError('1'.repeat(MAX_BY_INDEX_EXPRESSION_LENGTH + 1))).toMatch(
+			/longer than/
+		);
+		expect(byIndexExpressionError('('.repeat(60) + '1' + ')'.repeat(60))).toMatch(/too deeply/);
+		expect(byIndexExpressionError('-'.repeat(60) + '1')).toMatch(/too deeply/);
+		expect(byIndexExpressionError('('.repeat(30) + '1' + ')'.repeat(30))).toBeNull();
+	});
+
+	it('rejects a value that is not a string', () => {
+		expect(byIndexExpressionError(42 as unknown as string)).toMatch(/must be a string/);
+	});
+});
+
+describe('byIndex values in the animation schema', () => {
+	it('checks byIndex values in vars.from and requires an expression', () => {
+		const scene: any = sceneWith('index');
+		const tween = scene.layers[0].components[0].animations.list[0].animation.timeline[0].tweens[0];
+		tween.method = 'fromTo';
+		tween.vars.from = { opacity: { type: 'byIndex', expression: 'alert(1)' } };
+		expect(SceneShape.safeParse(scene).success).toBe(false);
+		tween.vars.from = { opacity: { type: 'byIndex', expression: 'index / 2' } };
+		expect(SceneShape.safeParse(scene).success).toBe(true);
+		tween.vars.x = { type: 'byIndex' };
+		expect(SceneShape.safeParse(scene).success).toBe(false);
+	});
+
+	it('leaves other tween vars open', () => {
+		const scene: any = sceneWith('index');
+		const tween = scene.layers[0].components[0].animations.list[0].animation.timeline[0].tweens[0];
+		tween.vars.repeat = 2;
+		tween.vars.motionPath = { path: [{ x: 0 }], type: 'soft' };
+		expect(SceneShape.safeParse(scene).success).toBe(true);
 	});
 });

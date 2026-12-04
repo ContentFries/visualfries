@@ -265,7 +265,7 @@ const findBrowserExecutable = (explicit) => {
     return candidates.find((candidate) => existsSync(candidate));
 };
 const resolveRenderAudioInput = async (input) => {
-    if (input.audioOverride === 'none') {
+    if (input.audioOverride === 'none' || input.framesOnly) {
         return {
             audioInput: undefined,
             audioMix: { mode: 'none', selectedSources: 0, skippedSources: 0, plannedSources: 0 }
@@ -295,10 +295,11 @@ const resolveRenderAudioInput = async (input) => {
         workDir: path.join(input.tempRoot, 'audio'),
         renderId: `visualfries-local-${Date.now()}`
     });
+    const soundMode = mixed.selectedSources > 0 ? 'mixed' : 'silent';
     return {
         audioInput: mixed.audioPath ?? undefined,
         audioMix: {
-            mode: mixed.audioPath ? 'mixed' : 'none',
+            mode: mixed.audioPath ? soundMode : 'none',
             selectedSources: mixed.selectedSources,
             skippedSources: mixed.skippedSources,
             plannedSources: mixed.plannedSources.length,
@@ -534,6 +535,7 @@ export async function renderSceneLocally(options) {
             scene: parsed,
             audioOverride: options.audioOverride,
             effectiveRanges: activeRange ? effectiveRanges : null,
+            framesOnly,
             tempRoot
         });
         const outputPath = path.resolve(options.output);

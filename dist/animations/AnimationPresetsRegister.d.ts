@@ -15,6 +15,7 @@ export declare class AnimationPresetsRegister {
                         [x: string]: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -24,6 +25,7 @@ export declare class AnimationPresetsRegister {
                         opacity?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -33,6 +35,7 @@ export declare class AnimationPresetsRegister {
                         x?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -42,6 +45,7 @@ export declare class AnimationPresetsRegister {
                         y?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -51,6 +55,7 @@ export declare class AnimationPresetsRegister {
                         scale?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -60,6 +65,7 @@ export declare class AnimationPresetsRegister {
                         scaleX?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -69,6 +75,7 @@ export declare class AnimationPresetsRegister {
                         scaleY?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -78,6 +85,7 @@ export declare class AnimationPresetsRegister {
                         rotation?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -87,6 +95,7 @@ export declare class AnimationPresetsRegister {
                         width?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -96,6 +105,7 @@ export declare class AnimationPresetsRegister {
                         height?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -105,6 +115,7 @@ export declare class AnimationPresetsRegister {
                         color?: string | number | boolean | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
+                            type?: unknown;
                             fallbackValue?: any;
                         } | {
                             type: "byIndex";
@@ -115,6 +126,7 @@ export declare class AnimationPresetsRegister {
                     duration?: string | number | boolean | {
                         fromData: string;
                         mode: "cycle" | "useFallback" | "clamp";
+                        type?: unknown;
                         fallbackValue?: any;
                     } | {
                         type: "byIndex";
@@ -125,6 +137,7 @@ export declare class AnimationPresetsRegister {
                     delay?: string | number | boolean | {
                         fromData: string;
                         mode: "cycle" | "useFallback" | "clamp";
+                        type?: unknown;
                         fallbackValue?: any;
                     } | {
                         type: "byIndex";
@@ -170,6 +183,7 @@ export declare class AnimationPresetsRegister {
                 [x: string]: string | number | boolean | {
                     fromData: string;
                     mode: "cycle" | "useFallback" | "clamp";
+                    type?: unknown;
                     fallbackValue?: any;
                 } | {
                     type: "byIndex";

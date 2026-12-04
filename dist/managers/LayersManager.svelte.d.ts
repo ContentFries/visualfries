@@ -42,6 +42,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -51,6 +52,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -60,6 +62,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -69,6 +72,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -78,6 +82,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -87,6 +92,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -96,6 +102,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -105,6 +112,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -114,6 +122,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -123,6 +132,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -132,6 +142,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -142,6 +153,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -152,6 +164,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -197,6 +210,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -218,6 +232,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -227,6 +242,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -236,6 +252,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -245,6 +262,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -254,6 +272,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -263,6 +282,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -272,6 +292,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -281,6 +302,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -290,6 +312,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -299,6 +322,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -308,6 +332,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -318,6 +343,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -328,6 +354,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -618,6 +645,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -627,6 +655,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -636,6 +665,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -645,6 +675,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -654,6 +685,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -663,6 +695,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -672,6 +705,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -681,6 +715,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -690,6 +725,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -699,6 +735,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -708,6 +745,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -718,6 +756,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -728,6 +767,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -773,6 +813,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -794,6 +835,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -803,6 +845,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -812,6 +855,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -821,6 +865,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -830,6 +875,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -839,6 +885,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -848,6 +895,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -857,6 +905,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -866,6 +915,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -875,6 +925,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -884,6 +935,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -894,6 +946,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -904,6 +957,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1217,6 +1271,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1226,6 +1281,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1235,6 +1291,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1244,6 +1301,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1253,6 +1311,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1262,6 +1321,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1271,6 +1331,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1280,6 +1341,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1289,6 +1351,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1298,6 +1361,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1307,6 +1371,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1317,6 +1382,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1327,6 +1393,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1372,6 +1439,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1393,6 +1461,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1402,6 +1471,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1411,6 +1481,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1420,6 +1491,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1429,6 +1501,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1438,6 +1511,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1447,6 +1521,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1456,6 +1531,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1465,6 +1541,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1474,6 +1551,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1483,6 +1561,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1493,6 +1572,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1503,6 +1583,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1814,6 +1895,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1823,6 +1905,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1832,6 +1915,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1841,6 +1925,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1850,6 +1935,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1859,6 +1945,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1868,6 +1955,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1877,6 +1965,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1886,6 +1975,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1895,6 +1985,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1904,6 +1995,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -1914,6 +2006,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1924,6 +2017,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1969,6 +2063,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -1990,6 +2085,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -1999,6 +2095,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2008,6 +2105,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2017,6 +2115,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2026,6 +2125,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2035,6 +2135,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2044,6 +2145,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2053,6 +2155,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2062,6 +2165,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2071,6 +2175,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2080,6 +2185,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2090,6 +2196,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2100,6 +2207,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2422,6 +2530,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2431,6 +2540,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2440,6 +2550,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2449,6 +2560,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2458,6 +2570,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2467,6 +2580,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2476,6 +2590,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2485,6 +2600,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2494,6 +2610,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2503,6 +2620,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2512,6 +2630,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -2522,6 +2641,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2532,6 +2652,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2577,6 +2698,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2598,6 +2720,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2607,6 +2730,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2616,6 +2740,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2625,6 +2750,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2634,6 +2760,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2643,6 +2770,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2652,6 +2780,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2661,6 +2790,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2670,6 +2800,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2679,6 +2810,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2688,6 +2820,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -2698,6 +2831,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -2708,6 +2842,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3046,6 +3181,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3055,6 +3191,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3064,6 +3201,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3073,6 +3211,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3082,6 +3221,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3091,6 +3231,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3100,6 +3241,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3109,6 +3251,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3118,6 +3261,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3127,6 +3271,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3136,6 +3281,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3146,6 +3292,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3156,6 +3303,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3201,6 +3349,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3222,6 +3371,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3231,6 +3381,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3240,6 +3391,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3249,6 +3401,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3258,6 +3411,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3267,6 +3421,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3276,6 +3431,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3285,6 +3441,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3294,6 +3451,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3303,6 +3461,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3312,6 +3471,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3322,6 +3482,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3332,6 +3493,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3641,6 +3803,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3650,6 +3813,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3659,6 +3823,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3668,6 +3833,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3677,6 +3843,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3686,6 +3853,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3695,6 +3863,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3704,6 +3873,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3713,6 +3883,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3722,6 +3893,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3731,6 +3903,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -3741,6 +3914,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3751,6 +3925,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3796,6 +3971,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3817,6 +3993,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3826,6 +4003,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3835,6 +4013,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3844,6 +4023,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3853,6 +4033,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3862,6 +4043,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3871,6 +4053,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3880,6 +4063,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3889,6 +4073,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3898,6 +4083,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3907,6 +4093,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -3917,6 +4104,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -3927,6 +4115,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4191,6 +4380,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4200,6 +4390,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4209,6 +4400,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4218,6 +4410,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4227,6 +4420,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4236,6 +4430,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4245,6 +4440,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4254,6 +4450,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4263,6 +4460,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4272,6 +4470,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4281,6 +4480,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4291,6 +4491,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4301,6 +4502,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4346,6 +4548,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4367,6 +4570,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4376,6 +4580,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4385,6 +4590,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4394,6 +4600,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4403,6 +4610,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4412,6 +4620,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4421,6 +4630,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4430,6 +4640,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4439,6 +4650,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4448,6 +4660,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4457,6 +4670,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4467,6 +4681,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4477,6 +4692,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4748,6 +4964,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         [x: string]: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4757,6 +4974,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4766,6 +4984,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         x?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4775,6 +4994,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         y?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4784,6 +5004,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scale?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4793,6 +5014,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleX?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4802,6 +5024,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         scaleY?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4811,6 +5034,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         rotation?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4820,6 +5044,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         width?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4829,6 +5054,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         height?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4838,6 +5064,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                         color?: string | number | boolean | {
                                             fromData: string;
                                             mode: "cycle" | "useFallback" | "clamp";
+                                            type?: unknown;
                                             fallbackValue?: any;
                                         } | {
                                             type: "byIndex";
@@ -4848,6 +5075,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     duration?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4858,6 +5086,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     delay?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4903,6 +5132,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 [x: string]: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -4924,6 +5154,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     [x: string]: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4933,6 +5164,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4942,6 +5174,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     x?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4951,6 +5184,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     y?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4960,6 +5194,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scale?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4969,6 +5204,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleX?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4978,6 +5214,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     scaleY?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4987,6 +5224,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     rotation?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -4996,6 +5234,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     width?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5005,6 +5244,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     height?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5014,6 +5254,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                     color?: string | number | boolean | {
                                         fromData: string;
                                         mode: "cycle" | "useFallback" | "clamp";
+                                        type?: unknown;
                                         fallbackValue?: any;
                                     } | {
                                         type: "byIndex";
@@ -5024,6 +5265,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 duration?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";
@@ -5034,6 +5276,7 @@ export declare class LayersManager implements ResourceManager<ILayer, SceneLayer
                                 delay?: string | number | boolean | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
+                                    type?: unknown;
                                     fallbackValue?: any;
                                 } | {
                                     type: "byIndex";

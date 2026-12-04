@@ -467,18 +467,21 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		expect(added.equals(await whole.picture('half-apart', 298))).toBe(true);
 	}, 60_000);
 
-	it('repeats the first picture of a clip whose source starts between two frames, as it always did', async () => {
-		// Source start 0.02 s is frame 0.6: the window keys scene frame 0 as frame 1, the page
-		// asks for frame 0 there, and the slack around the source start gives it the first file.
-		const { manifest } = await prepare('source-between-frames', {
+	it('gives the first frame of a clip whose source starts between two frames its own picture', async () => {
+		// Source start 0.02 s is frame 0.6: the window keys scene frame 0 as frame 1, and the
+		// page asks for frame 0 there. Frame 0 gets a run of its own instead of the window's
+		// first file, which repeated the picture of frame 1.
+		const { manifest, picture } = await prepare('source-between-frames', {
 			layers: [{ id: 'media', components: [clip('video', 0, 3, 0.02)] }],
 			fromFrame: 0,
 			toFrame: 5
 		});
 
-		expect([0, 1, 2, 3, 4].map((frame) => manifest['video'][String(frame)])).toEqual(
-			[1, 1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-video/${file}.jpg`)
-		);
+		expect([0, 1, 2, 3, 4].map((frame) => manifest['video'][String(frame)])).toEqual([
+			'/deterministic-media/predecoded/0-video-outside/1.jpg',
+			...[1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-video/${file}.jpg`)
+		]);
+		expect((await picture('video', 0)).equals(await picture('video', 1))).toBe(false);
 	}, 60_000);
 
 	describe('a chunk of a clip whose source starts between two frames', () => {
@@ -603,9 +606,10 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			appearance: { x: 0, y: 0, width: 64, height: 48 }
 		});
 
-		it('repeats its first picture when it has a source start, as it always did', async () => {
+		it('gives its first frame its own picture when it has a source start', async () => {
 			// 10 fps, source start 0.1 s: the window keys scene frame 0 as frame 1. The page
-			// leaves the source start of a GIF out and asks for frame 0 there.
+			// leaves the source start of a GIF out and asks for frame 0 there, which gets a run
+			// of its own.
 			const { manifest, picture } = await prepare('gif-from-0', {
 				settings: { fps: 10 },
 				layers: [{ id: 'media', components: [gif(0, 2, 0.1), clip('video', 0, 2, 0.1)] }],
@@ -613,10 +617,12 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				toFrame: 5
 			});
 
-			expect([0, 1, 2, 3, 4].map((frame) => manifest['gif'][String(frame)])).toEqual(
-				[1, 1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-gif/${file}.jpg`)
-			);
-			expect((await picture('gif', 0)).equals(await picture('video', 1))).toBe(true);
+			expect([0, 1, 2, 3, 4].map((frame) => manifest['gif'][String(frame)])).toEqual([
+				'/deterministic-media/predecoded/0-gif-outside/1.jpg',
+				...[1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-gif/${file}.jpg`)
+			]);
+			expect((await picture('gif', 1)).equals(await picture('video', 1))).toBe(true);
+			expect((await picture('gif', 0)).equals(await picture('gif', 1))).toBe(false);
 		}, 60_000);
 
 		it('gets the frames the page asks for when it starts later on the timeline', async () => {

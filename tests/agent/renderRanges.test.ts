@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resolveAudioMixRanges, resolveEffectiveRenderRanges } from '$lib/agent';
+import { playRangeFrames, resolveAudioMixRanges, resolveEffectiveRenderRanges } from '$lib/agent';
 
 const baseScene = {
 	id: 'render-ranges-test',
@@ -119,3 +119,18 @@ describe('one timeline for the video and the audio of a trimmed render', () => {
 	});
 });
 
+describe('playRangeFrames', () => {
+	it('covers the whole scene when it has no play range', () => {
+		expect(playRangeFrames(baseScene, 10)).toEqual({ fromFrame: 0, toFrame: 100 });
+	});
+
+	it('starts on the frame of the in-point and stops before the out-point', () => {
+		const scene = { ...baseScene, settings: { ...baseScene.settings, startAt: 2.55, endAt: 7.21 } };
+		expect(playRangeFrames(scene, 10)).toEqual({ fromFrame: 25, toFrame: 73 });
+	});
+
+	it('stops at the end of the scene when the out-point lies past it', () => {
+		const scene = { ...baseScene, settings: { ...baseScene.settings, endAt: 12 } };
+		expect(playRangeFrames(scene, 10).toFrame).toBe(100);
+	});
+});

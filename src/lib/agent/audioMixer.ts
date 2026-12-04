@@ -6,6 +6,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SceneShape, type Scene } from '../schemas/scene/index.js';
+import { frameIndexAtTime } from '../utils/frameTime.js';
+import {
+	audioRangesForRenderRanges,
+	firstFrameAtOrAfter,
+	resolveEffectiveRenderRanges
+} from './renderRanges.js';
 
 export type AudioMixRange = {
 	start: number;
@@ -69,6 +75,12 @@ const clampRange = (range: AudioMixRange, boundary: AudioMixRange): AudioMixRang
 	return end > start ? { start, end } : null;
 };
 
+/**
+ * The sound of a render of the scene from `chunkStartSec` to `chunkEndSec`: the time of the
+ * frames the picture keeps around the trim zones (`resolveEffectiveRenderRanges`), so the sound
+ * lasts exactly as long as the picture. Outside the play range the sources are silent
+ * (`collectAudioSourcesForRanges`), but the time stays in the ranges.
+ */
 export function resolveAudioMixRanges(
 	sceneInput: unknown,
 	chunkStartSec: number,
@@ -76,43 +88,25 @@ export function resolveAudioMixRanges(
 ): AudioMixRange[] {
 	const scene = SceneShape.parse(sceneInput);
 	const fps = Math.max(1, Number(scene.settings.fps || 30));
-	const oneFrameSec = 1 / fps;
 	const sceneDuration = Math.max(0, Number(scene.settings.duration || 0));
-	const boundary = {
-		start: Math.max(0, Math.min(chunkStartSec, sceneDuration)),
-		end: Math.max(0, Math.min(chunkEndSec, sceneDuration))
-	};
-	if (boundary.end <= boundary.start) return [];
+	const fromFrame = firstFrameAtOrAfter(Math.min(chunkStartSec, sceneDuration), fps);
+	const toFrame = firstFrameAtOrAfter(Math.min(chunkEndSec, sceneDuration), fps);
+	if (toFrame <= fromFrame) return [];
 
-	let ranges: AudioMixRange[] = [boundary];
-	if (typeof scene.settings.startAt === 'number' && scene.settings.startAt > 0) {
-		const startAt = Math.max(0, scene.settings.startAt - oneFrameSec);
-		ranges = ranges.flatMap((range) =>
-			range.end <= startAt ? [] : [{ start: Math.max(range.start, startAt), end: range.end }]
-		);
-	}
-	const sceneEndAt = scene.settings.endAt;
-	if (typeof sceneEndAt === 'number') {
-		ranges = ranges.flatMap((range) =>
-			range.start >= sceneEndAt
-				? []
-				: [{ start: range.start, end: Math.min(range.end, sceneEndAt) }]
-		);
-	}
-
-	// Keep this local-first module conservative: if trim zones exist, split around them.
-	for (const trim of scene.settings.trimZones ?? []) {
-		ranges = ranges.flatMap((range) => {
-			if (trim.end <= range.start || trim.start >= range.end) return [range];
-			const parts: AudioMixRange[] = [];
-			if (trim.start > range.start) parts.push({ start: range.start, end: trim.start });
-			if (trim.end < range.end) parts.push({ start: trim.end, end: range.end });
-			return parts;
-		});
-	}
-
-	return ranges.filter((range) => range.end > range.start);
+	return audioRangesForRenderRanges(
+		resolveEffectiveRenderRanges({ scene, fromFrame, toFrame, fps }).ranges
+	);
 }
+
+// StateManager.startTime and endTime: outside them the picture stands on the in- or out-point.
+// The frame of an in-point off the frame grid lies before it, and the sound starts with that frame.
+const audiblePlayRange = (scene: Scene): AudioMixRange => {
+	const { fps, duration, startAt, endAt } = scene.settings;
+	return {
+		start: frameIndexAtTime(startAt ?? 0, fps) / fps,
+		end: Math.min(endAt ?? duration, duration)
+	};
+};
 
 type SceneComponent = Scene['layers'][number]['components'][number];
 
@@ -238,12 +232,18 @@ export function collectAudioSourcesForRanges(
 	ranges: AudioMixRange[]
 ): AudioSourcePlan[] {
 	const scene = SceneShape.parse(sceneInput);
+	const playRange = audiblePlayRange(scene);
 	const plans: AudioSourcePlan[] = [];
 	let outputOffsetSec = 0;
 
 	for (const range of ranges) {
 		if (range.end <= range.start) continue;
-		plans.push(...collectAudioSourcesForBoundary(scene, range, outputOffsetSec));
+		// Silent outside the play range, but the range keeps its length under the picture.
+		const audible = clampRange(range, playRange);
+		if (audible) {
+			const offset = outputOffsetSec + (audible.start - range.start);
+			plans.push(...collectAudioSourcesForBoundary(scene, audible, offset));
+		}
 		outputOffsetSec += range.end - range.start;
 	}
 

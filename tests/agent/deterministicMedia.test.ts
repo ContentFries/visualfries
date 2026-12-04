@@ -138,9 +138,11 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 	const MISSING_SOURCE = 'file:///tmp/visualfries-no-such-source.mp4';
 	let dir: string;
 	let sourceUrl: string;
-	// A 15 fps source, and a 50 fps source whose last picture lies at 1.12 s.
+	// A 15 fps source, a 50 fps source whose last picture lies at 1.12 s, and a 59.94 fps
+	// source with a 1/60000 time base.
 	let sourceUrl15: string;
 	let sourceUrl50: string;
+	let sourceUrl5994: string;
 
 	type Clip = ReturnType<typeof clip>;
 	const clip = (
@@ -221,16 +223,23 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		]);
 		expect(made.status).toBe(0);
 		sourceUrl = pathToFileURL(source).href;
-		const makeSource = (name: string, rate: number, duration: number) => {
+		const makeSource = (
+			name: string,
+			rate: number | string,
+			duration: number,
+			extra: string[] = [],
+			lavfi?: string
+		) => {
 			const file = path.join(dir, name);
 			const result = spawnSync('ffmpeg', [
 				'-y',
 				'-f',
 				'lavfi',
 				'-i',
-				`testsrc=size=64x48:rate=${rate}:duration=${duration}`,
+				lavfi ?? `testsrc=size=64x48:rate=${rate}:duration=${duration}`,
 				'-pix_fmt',
 				'yuv420p',
+				...extra,
 				file
 			]);
 			expect(result.status).toBe(0);
@@ -238,6 +247,14 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		};
 		sourceUrl15 = makeSource('source15.mp4', 15, 4);
 		sourceUrl50 = makeSource('source50.mp4', 50, 1.14);
+		// testsrc draws the same picture on neighbouring frames of this rate and size.
+		sourceUrl5994 = makeSource(
+			'source5994.mp4',
+			'60000/1001',
+			34,
+			['-video_track_timescale', '60000'],
+			"nullsrc=size=64x48:rate=60000/1001:duration=34,geq=lum='mod(N*37+X+Y,256)':cb=128:cr=128"
+		);
 	}, 60_000);
 
 	afterAll(async () => {
@@ -594,6 +611,63 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			expect(
 				await differingFrames('fps50-end', clipInput, { from: 0, to: 34, cuts: [33] })
 			).toEqual([]);
+		}, 60_000);
+
+		it('draws the last picture of the source on a frame the page asks for after it', async () => {
+			// The same 50 fps source, timeline start 0.03 s and source start 0.003 s: on scene
+			// frame 35 the page asks for frame 35, past the last picture (frame 33.6), where a
+			// render of the whole clip holds the last picture.
+			const clipInput = { sourceStartAt: 0.003, timelineStartAt: 0.03, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-after-end', clipInput, { from: 1, to: 36, cuts: [35] })
+			).toEqual([]);
+		}, 60_000);
+
+		it('rounds a source picture half a frame from the grid the way a whole render does', async () => {
+			// 59.94 fps, time base 1/60000: picture 1999 lies at scene frame 1000.4995, and a
+			// render from frame 0 draws it on frame 1000.
+			const layers = [{ id: 'media', components: [clip('video', 0, 40, 0)] }];
+			layers[0].components[0].source.url = sourceUrl5994;
+			const settings = { duration: 40 };
+			const whole = await prepare('fps5994-whole', {
+				settings,
+				layers,
+				fromFrame: 0,
+				toFrame: 1003
+			});
+			const chunk = await prepare('fps5994-chunk', {
+				settings,
+				layers,
+				fromFrame: 1000,
+				toFrame: 1003
+			});
+			const same: boolean[] = [];
+			for (const frame of [1000, 1001, 1002]) {
+				same.push(
+					(await chunk.picture('video', frame)).equals(await whole.picture('video', frame))
+				);
+			}
+
+			expect(same).toEqual([true, true, true]);
+		}, 60_000);
+
+		it('extracts sparse frames the window does not hold in runs of their own', async () => {
+			// Source start 0.02 s (frame 0.6): the window [0, 2) keys frames 1 and 2, the page
+			// draws frames 0 and 300. They get one frame each, not a run over the 300 between.
+			const { result, manifest } = await prepare('sparse', {
+				layers: [{ id: 'media', components: [clip('sparse', 0, 11, 0.02)] }],
+				fromFrame: 0,
+				toFrame: 2,
+				renderTimes: [0, 10]
+			});
+
+			expect(result.media.map((item) => item.framesPrepared)).toEqual([4]);
+			expect(manifest['sparse']['0']).toBe(
+				'/deterministic-media/predecoded/0-sparse-outside/1.jpg'
+			);
+			expect(manifest['sparse']['300']).toBe(
+				'/deterministic-media/predecoded/0-sparse-outside-2/1.jpg'
+			);
 		}, 60_000);
 	});
 

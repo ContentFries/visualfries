@@ -75,7 +75,61 @@ const XSS_TWEENS: Array<[string, Tween]> = [
 	],
 	['attr inline handler', { method: 'set', vars: { attr: { onmouseover: 'globalThis.__x=1' } } }],
 	['attr src + onerror', { method: 'set', vars: { attr: { src: 'x', onerror: 'alert(1)' } } }],
-	['mixed-case key', { method: 'set', vars: { InnerHTML: IMG, OUTERHTML: IMG } }]
+	['mixed-case key', { method: 'set', vars: { InnerHTML: IMG, OUTERHTML: IMG } }],
+	// Review of #154: GSAP applies the nested vars objects css, keyframes and startAt like vars.
+	['css.innerHTML', { method: 'set', vars: { css: { innerHTML: IMG } } }],
+	['css.attr handler', { method: 'set', vars: { css: { attr: { onmouseover: 'x()' } } } }],
+	['keyframes array innerHTML', { method: 'to', vars: { keyframes: [{ innerHTML: IMG }] } }],
+	[
+		'keyframes array attr handler',
+		{ method: 'to', vars: { keyframes: [{ attr: { onclick: 'x()' } }] } }
+	],
+	['keyframes object form', { method: 'to', vars: { keyframes: { innerHTML: [IMG, IMG] } } }],
+	['startAt.innerHTML', { method: 'to', vars: { startAt: { innerHTML: IMG }, duration: 1 } }],
+	[
+		'startAt.attr handler',
+		{ method: 'to', vars: { startAt: { attr: { onclick: 'x()' } }, duration: 1 } }
+	],
+	[
+		'object fallbackValue in from',
+		{
+			method: 'fromTo',
+			vars: {
+				from: { css: { fromData: 'nope', fallbackValue: { innerHTML: IMG } } },
+				opacity: 1,
+				duration: 1
+			}
+		}
+	],
+	[
+		'object fallbackValue of a top-level fromData',
+		{ method: 'set', vars: { css: { fromData: 'nope', fallbackValue: { innerHTML: IMG } } } }
+	],
+	[
+		'object fallbackValue of byIndex',
+		{
+			method: 'set',
+			vars: { css: { type: 'byIndex', expression: 'data.x.y', fallbackValue: { innerHTML: IMG } } }
+		}
+	],
+	[
+		'__proto__ in from (JSON)',
+		{
+			method: 'fromTo',
+			vars: JSON.parse(
+				`{"from": {"__proto__": {"innerHTML": ${JSON.stringify(IMG)}}}, "opacity": 1}`
+			)
+		}
+	],
+	[
+		'__proto__ lookup in from (JSON)',
+		{
+			method: 'fromTo',
+			vars: JSON.parse(
+				`{"from": {"__proto__": {"fromData": "nope", "fallbackValue": {"innerHTML": ${JSON.stringify(IMG)}}}}, "opacity": 1}`
+			)
+		}
+	]
 ];
 
 describe('tween vars cannot write markup into the element', () => {
@@ -114,6 +168,45 @@ describe('tween vars cannot write markup into the element', () => {
 		expect(document.querySelector('img')).toBeNull();
 	});
 
+	it('builder never calls an element method through css or keyframes', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const target = mountTarget();
+		const click = vi.fn();
+		target.addEventListener('click', click);
+
+		buildAndPlay(target, [
+			{ method: 'set', vars: { css: { remove: 1 } } },
+			{ method: 'to', vars: { keyframes: [{ click: 1 }], duration: 1 } }
+		]);
+
+		expect(target.isConnected).toBe(true);
+		expect(click).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		['onComplete', { onComplete: 'globalThis.__tweenPwned=1' }],
+		['onUpdate', { onUpdate: 'x' }],
+		['onStart with params', { onStart: 'x', onStartParams: [1] }]
+	])('a string %s from a scene neither runs nor stops playback', (_name, callbacks) => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const target = mountTarget();
+		expect(() =>
+			buildAndPlay(target, [{ method: 'to', vars: { opacity: 0.5, duration: 1, ...callbacks } }])
+		).not.toThrow();
+		expect((globalThis as any).__tweenPwned).toBeUndefined();
+		expect(target.style.opacity).toBe('0.5');
+		expect(warn.mock.calls.some((call) => String(call[0]).includes('callback'))).toBe(true);
+	});
+
+	it('still runs a GSAP callback that code passes as a function', () => {
+		const target = mountTarget();
+		const onComplete = vi.fn();
+		buildAndPlay(target, [
+			{ method: 'to', vars: { opacity: 0.5, duration: 1, onComplete, onCompleteParams: [7] } }
+		]);
+		expect(onComplete).toHaveBeenCalledWith(7);
+	});
+
 	it('keeps the safe keys of a tween and says which key it dropped', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const target = mountTarget();
@@ -139,7 +232,36 @@ const BLOCKED_VARS: Array<[string, Record<string, unknown>]> = [
 	['srcdoc', { srcdoc: IMG }],
 	['inline handler key', { onclick: 'alert(1)' }],
 	['handler key spelled like a GSAP callback', { OnComplete: 'alert(1)' }],
-	['mixed case', { InnerHtml: IMG }]
+	['mixed case', { InnerHtml: IMG }],
+	['css.innerHTML', { css: { innerHTML: IMG } }],
+	['css.attr', { css: { attr: { onmouseover: 'x()' } } }],
+	['keyframes array', { keyframes: [{ innerHTML: IMG }] }],
+	['keyframes array attr', { keyframes: [{ attr: { onclick: 'x()' } }] }],
+	['keyframes object form', { keyframes: { innerHTML: [IMG, IMG] } }],
+	['startAt.innerHTML', { startAt: { innerHTML: IMG } }],
+	['startAt.attr', { startAt: { attr: { onclick: 'x()' } } }],
+	['css.remove', { css: { remove: 1 } }],
+	['keyframes click', { keyframes: [{ click: 1 }] }],
+	['an unknown nested object', { motionPath: { path: '#p' } }],
+	['an array value', { x: [1, 2] }],
+	[
+		'object fallbackValue in from',
+		{ from: { css: { fromData: 'nope', fallbackValue: { innerHTML: IMG } } }, opacity: 1 }
+	],
+	['object fallbackValue of fromData', { opacity: { fromData: 'nope', fallbackValue: { a: 1 } } }],
+	[
+		'object fallbackValue of byIndex',
+		{ opacity: { type: 'byIndex', expression: 'index', fallbackValue: { a: 1 } } }
+	],
+	['string onComplete', { onComplete: 'globalThis.__p=1' }],
+	['string onUpdate', { onUpdate: 'x' }],
+	['constructor key', { constructor: 1 }],
+	// zod would assign a JSON __proto__ key as the prototype of its output.
+	[
+		'__proto__ in from (JSON)',
+		JSON.parse('{"from": {"__proto__": {"fromData": "nope", "fallbackValue": "x"}}, "opacity": 1}')
+	],
+	['top-level __proto__ (JSON)', JSON.parse('{"__proto__": {"innerHTML": "<b>"}, "opacity": 1}')]
 ];
 
 function presetWith(vars: Record<string, unknown>) {
@@ -244,6 +366,44 @@ describe('resolveTweenVars keeps its other rules', () => {
 		});
 		expect(vars).toEqual({ duration: 2, stagger: 'stagger', from: { opacity: 0 } });
 		expect(resolveStagger).toHaveBeenCalledWith({ each: 0.1 }, context, 2);
+	});
+
+	it('keeps only the known stagger keys', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const resolveStagger = vi.fn((stagger) => stagger);
+		const context = { preset: { preset: {} }, getAllData: () => ({}), getData: () => undefined };
+		const engine = { createTimeline: () => ({}), resolveStagger };
+		const vars = (new AnimationBuilder(context as any, engine as any) as any).resolveTweenVars({
+			stagger: {
+				each: 0.1,
+				amount: 1,
+				from: 'center',
+				grid: ['auto', 3],
+				axis: 'x',
+				ease: 'power1.in',
+				innerHTML: IMG,
+				onComplete: 'x',
+				attr: { onclick: 'x()' }
+			}
+		});
+		expect(vars.stagger).toEqual({
+			each: 0.1,
+			amount: 1,
+			from: 'center',
+			grid: ['auto', 3],
+			axis: 'x',
+			ease: 'power1.in'
+		});
+	});
+
+	it('builds from without a scene-set prototype', () => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const vars = builder().resolveTweenVars(
+			JSON.parse('{"from": {"__proto__": {"innerHTML": "<b>"}, "opacity": 0}}')
+		);
+		expect(Object.getPrototypeOf(vars.from)).toBe(Object.prototype);
+		expect('innerHTML' in vars.from).toBe(false);
+		expect(vars.from).toEqual({ opacity: 0 });
 	});
 
 	it('passes a non-object from and a zero stagger through unchanged', () => {
@@ -389,7 +549,12 @@ describe('AnimationHook skipping an invalid animation', () => {
 			'an unsupported byIndex expression',
 			{ opacity: { type: 'byIndex', expression: 'Math.random()' } }
 		],
-		['markup in tween vars', { innerHTML: IMG }]
+		['markup in tween vars', { innerHTML: IMG }],
+		['css.innerHTML', { css: { innerHTML: IMG } }],
+		['css.attr handler', { css: { attr: { onmouseover: 'x()' } } }],
+		['keyframes', { keyframes: [{ innerHTML: IMG }], duration: 1 }],
+		['startAt', { startAt: { innerHTML: IMG }, duration: 1 }],
+		['a string onComplete', { opacity: 0.5, duration: 1, onComplete: 'x' }]
 	])('warns which animation it dropped for %s', async (_name, vars) => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const { hook, context, main, target } = hookHarness(vars);
@@ -399,6 +564,26 @@ describe('AnimationHook skipping an invalid animation', () => {
 		expect(target.innerHTML).toBe('hi');
 		const messages = warn.mock.calls.map((call) => call.map(String).join(' ')).join('\n');
 		expect(messages).toContain('bad-anim');
+		main.kill();
+	});
+
+	// The review's end-to-end path: a scene that passed SceneShape, set up by the hook, then seeked.
+	it.each([
+		['css.innerHTML', { css: { innerHTML: IMG } }],
+		['css.attr handler', { css: { attr: { onmouseover: 'x()' } } }],
+		['keyframes', { keyframes: [{ innerHTML: IMG }], duration: 1 }],
+		['startAt', { startAt: { innerHTML: IMG }, duration: 1 }],
+		['a string onComplete', { opacity: 0.5, duration: 1, onComplete: 'x' }]
+	])('a scene with %s fails SceneShape and plays clean', async (_name, vars) => {
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		expect(SceneShape.safeParse(sceneWithVars(vars)).success).toBe(false);
+		const { hook, context, main, target } = hookHarness(vars);
+		await hook.handle('setup', context);
+		expect(() => main.seek(1, false)).not.toThrow();
+
+		expect(target.innerHTML).toBe('hi');
+		expect(document.querySelector('img')).toBeNull();
+		expect(handlerAttributes(document.body)).toEqual([]);
 		main.kill();
 	});
 });

@@ -448,8 +448,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -586,21 +610,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -704,6 +740,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -900,18 +948,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -939,8 +975,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -1077,21 +1137,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -1195,6 +1267,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -1391,18 +1475,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -2146,8 +2218,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -2284,21 +2380,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -2402,6 +2510,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -2598,18 +2718,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -2637,8 +2745,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -2775,21 +2907,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -2893,6 +3037,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -3089,18 +3245,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -3867,8 +4011,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -4005,21 +4173,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -4123,6 +4303,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -4319,18 +4511,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -4358,8 +4538,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -4496,21 +4700,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -4614,6 +4830,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -4810,18 +5038,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -5586,8 +5802,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -5724,21 +5964,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -5842,6 +6094,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -6038,18 +6302,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -6077,8 +6329,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -6215,21 +6491,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -6333,6 +6621,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -6529,18 +6829,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -7316,8 +7604,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -7454,21 +7766,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -7572,6 +7896,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -7768,18 +8104,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -7807,8 +8131,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -7945,21 +8293,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -8063,6 +8423,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -8259,18 +8631,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -9104,8 +9464,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -9242,21 +9626,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -9360,6 +9756,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -9556,18 +9964,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -9595,8 +9991,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -9733,21 +10153,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -9851,6 +10283,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -10047,18 +10491,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -10821,8 +11253,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -10959,21 +11415,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -11077,6 +11545,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -11273,18 +11753,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -11312,8 +11780,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -11450,21 +11942,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -11568,6 +12072,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -11764,18 +12280,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -12440,8 +12944,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -12578,21 +13106,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -12696,6 +13236,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -12892,18 +13444,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -12931,8 +13471,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -13069,21 +13633,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -13187,6 +13763,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -13383,18 +13971,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -14072,8 +14648,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -14210,21 +14810,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -14328,6 +14940,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -14524,18 +15148,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>>;
                     }, z.core.$strip>>;
@@ -14563,8 +15175,32 @@ export declare const SceneLayerShape: z.ZodObject<{
                         }, z.core.$strip>]>>;
                         vars: z.ZodPipe<z.ZodTransform<unknown, {
                             [x: string]: unknown;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -14701,21 +15337,33 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 amount?: unknown;
                             } | undefined;
-                            onStart?: ((...args: any[]) => unknown) | undefined;
-                            onStartParams?: unknown[] | undefined;
-                            onUpdate?: ((...args: any[]) => unknown) | undefined;
-                            onUpdateParams?: unknown[] | undefined;
-                            onComplete?: ((...args: any[]) => unknown) | undefined;
-                            onCompleteParams?: unknown[] | undefined;
-                            onRepeat?: ((...args: any[]) => unknown) | undefined;
-                            onRepeatParams?: unknown[] | undefined;
-                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                            onReverseCompleteParams?: unknown[] | undefined;
-                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                            onInterruptParams?: unknown[] | undefined;
                         }>, z.ZodObject<{
+                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
                                     fromData: string;
                                     type?: "fromData" | undefined;
@@ -14819,6 +15467,18 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease?: string | undefined;
                                 yoyoEase?: string | boolean | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                     type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                     fromData: z.ZodString;
@@ -15015,18 +15675,6 @@ export declare const SceneLayerShape: z.ZodObject<{
                                 ease: z.ZodOptional<z.ZodString>;
                                 amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                             }, z.core.$strip>]>>;
-                            onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                            onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                            onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                         }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                     }, z.core.$strip>;
                     target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -16089,8 +16737,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -16227,21 +16899,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -16345,6 +17029,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -16541,18 +17237,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -16580,8 +17264,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -16718,21 +17426,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -16836,6 +17556,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -17032,18 +17764,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -17787,8 +18507,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -17925,21 +18669,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -18043,6 +18799,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -18239,18 +19007,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -18278,8 +19034,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -18416,21 +19196,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -18534,6 +19326,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -18730,18 +19534,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -19508,8 +20300,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -19646,21 +20462,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -19764,6 +20592,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -19960,18 +20800,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -19999,8 +20827,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -20137,21 +20989,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -20255,6 +21119,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -20451,18 +21327,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -21227,8 +22091,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -21365,21 +22253,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -21483,6 +22383,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -21679,18 +22591,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -21718,8 +22618,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -21856,21 +22780,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -21974,6 +22910,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -22170,18 +23118,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -22957,8 +23893,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -23095,21 +24055,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -23213,6 +24185,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -23409,18 +24393,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -23448,8 +24420,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -23586,21 +24582,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -23704,6 +24712,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -23900,18 +24920,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -24745,8 +25753,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -24883,21 +25915,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -25001,6 +26045,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -25197,18 +26253,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -25236,8 +26280,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -25374,21 +26442,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -25492,6 +26572,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -25688,18 +26780,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -26462,8 +27542,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -26600,21 +27704,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -26718,6 +27834,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -26914,18 +28042,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -26953,8 +28069,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -27091,21 +28231,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -27209,6 +28361,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -27405,18 +28569,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -28081,8 +29233,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -28219,21 +29395,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -28337,6 +29525,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -28533,18 +29733,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -28572,8 +29760,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -28710,21 +29922,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -28828,6 +30052,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -29024,18 +30260,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;
@@ -29713,8 +30937,32 @@ export declare const SceneShape: z.ZodObject<{
                                 }, z.core.$strip>]>>;
                                 vars: z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     from?: {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -29851,21 +31099,33 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         amount?: unknown;
                                     } | undefined;
-                                    onStart?: ((...args: any[]) => unknown) | undefined;
-                                    onStartParams?: unknown[] | undefined;
-                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                    onUpdateParams?: unknown[] | undefined;
-                                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onCompleteParams?: unknown[] | undefined;
-                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                    onRepeatParams?: unknown[] | undefined;
-                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                    onReverseCompleteParams?: unknown[] | undefined;
-                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                    onInterruptParams?: unknown[] | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                         [x: string]: unknown;
+                                        onStart?: ((...args: any[]) => unknown) | undefined;
+                                        onStartParams?: unknown[] | undefined;
+                                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                        onUpdateParams?: unknown[] | undefined;
+                                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onCompleteParams?: unknown[] | undefined;
+                                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                        onRepeatParams?: unknown[] | undefined;
+                                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                        onReverseCompleteParams?: unknown[] | undefined;
+                                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                        onInterruptParams?: unknown[] | undefined;
                                         opacity?: string | number | boolean | {
                                             fromData: string;
                                             type?: "fromData" | undefined;
@@ -29969,6 +31229,18 @@ export declare const SceneShape: z.ZodObject<{
                                         ease?: string | undefined;
                                         yoyoEase?: string | boolean | undefined;
                                     }>, z.ZodObject<{
+                                        onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                        onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                        onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                         opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                             type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                             fromData: z.ZodString;
@@ -30165,18 +31437,6 @@ export declare const SceneShape: z.ZodObject<{
                                         ease: z.ZodOptional<z.ZodString>;
                                         amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                     }, z.core.$strip>]>>;
-                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                             }, z.core.$strip>>;
                         }, z.core.$strip>>;
@@ -30204,8 +31464,32 @@ export declare const SceneShape: z.ZodObject<{
                             }, z.core.$strip>]>>;
                             vars: z.ZodPipe<z.ZodTransform<unknown, {
                                 [x: string]: unknown;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 from?: {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -30342,21 +31626,33 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     amount?: unknown;
                                 } | undefined;
-                                onStart?: ((...args: any[]) => unknown) | undefined;
-                                onStartParams?: unknown[] | undefined;
-                                onUpdate?: ((...args: any[]) => unknown) | undefined;
-                                onUpdateParams?: unknown[] | undefined;
-                                onComplete?: ((...args: any[]) => unknown) | undefined;
-                                onCompleteParams?: unknown[] | undefined;
-                                onRepeat?: ((...args: any[]) => unknown) | undefined;
-                                onRepeatParams?: unknown[] | undefined;
-                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                                onReverseCompleteParams?: unknown[] | undefined;
-                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                                onInterruptParams?: unknown[] | undefined;
                             }>, z.ZodObject<{
+                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                 from: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, {
                                     [x: string]: unknown;
+                                    onStart?: ((...args: any[]) => unknown) | undefined;
+                                    onStartParams?: unknown[] | undefined;
+                                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                    onUpdateParams?: unknown[] | undefined;
+                                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onCompleteParams?: unknown[] | undefined;
+                                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                    onRepeatParams?: unknown[] | undefined;
+                                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                    onReverseCompleteParams?: unknown[] | undefined;
+                                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                    onInterruptParams?: unknown[] | undefined;
                                     opacity?: string | number | boolean | {
                                         fromData: string;
                                         type?: "fromData" | undefined;
@@ -30460,6 +31756,18 @@ export declare const SceneShape: z.ZodObject<{
                                     ease?: string | undefined;
                                     yoyoEase?: string | boolean | undefined;
                                 }>, z.ZodObject<{
+                                    onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
+                                    onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
+                                    onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                                     opacity: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber, z.ZodBoolean, z.ZodNull, z.ZodObject<{
                                         type: z.ZodOptional<z.ZodLiteral<"fromData">>;
                                         fromData: z.ZodString;
@@ -30656,18 +31964,6 @@ export declare const SceneShape: z.ZodObject<{
                                     ease: z.ZodOptional<z.ZodString>;
                                     amount: z.ZodOptional<z.ZodPipe<z.ZodTransform<unknown, unknown>, z.ZodCoercedNumber<unknown>>>;
                                 }, z.core.$strip>]>>;
-                                onStart: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onStartParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onUpdate: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onUpdateParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onRepeat: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onRepeatParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onReverseComplete: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onReverseCompleteParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
-                                onInterrupt: z.ZodOptional<z.ZodCustom<(...args: any[]) => unknown, (...args: any[]) => unknown>>;
-                                onInterruptParams: z.ZodOptional<z.ZodArray<z.ZodUnknown>>;
                             }, z.core.$catchall<z.ZodType<any, unknown, z.core.$ZodTypeInternals<any, unknown>>>>>;
                         }, z.core.$strip>;
                         target: z.ZodOptional<z.ZodPrefault<z.ZodString>>;

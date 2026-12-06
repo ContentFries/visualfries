@@ -6,4 +6,12 @@ export declare class ComponentAnimationTransformer {
         animationPresetsRegister: AnimationPresetsRegister;
     });
     handle(input: unknown): AnimationPreset | null;
+    /** The normalized preset, or null with the reasons it was rejected. */
+    normalize(input: unknown): {
+        preset: AnimationPreset;
+        issues: null;
+    } | {
+        preset: null;
+        issues: string;
+    };
 }

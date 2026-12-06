@@ -1,6 +1,6 @@
 import * as PIXI from 'pixi.js-legacy';
 import { gsap } from 'gsap';
-import { ComponentShape } from './index.js';
+import { ComponentShape, recoverComponentAnimations } from './index.js';
 import { buildCharactersListFromComponentsAndSubtitles, changeIdDeep } from './utils/utils.js';
 import { loadFonts } from './utils/document.js';
 import { discoverRequiredFontVariants } from './fonts/fontDiscovery.js';
@@ -285,7 +285,9 @@ export class SceneBuilder {
         this.eventManager.emit('componentschange');
         return layer ? layer : undefined;
     }
-    async addComponent(componentInput) {
+    async addComponent(input) {
+        // A saved component may hold a tween the schema now refuses: drop that animation only.
+        const componentInput = recoverComponentAnimations(input);
         // 1. Parse the input using the Zod schema
         const result = ComponentShape.safeParse(componentInput);
         // 2. Handle validation failure

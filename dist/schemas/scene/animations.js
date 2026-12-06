@@ -131,6 +131,21 @@ const TweenCallbackShape = z
 })
     .optional();
 const TweenCallbackParamsShape = z.array(z.unknown()).optional();
+// Explicit in both `vars` and `vars.from`, so a scene's string callback fails in either.
+const TweenCallbackFields = {
+    onStart: TweenCallbackShape,
+    onStartParams: TweenCallbackParamsShape,
+    onUpdate: TweenCallbackShape,
+    onUpdateParams: TweenCallbackParamsShape,
+    onComplete: TweenCallbackShape,
+    onCompleteParams: TweenCallbackParamsShape,
+    onRepeat: TweenCallbackShape,
+    onRepeatParams: TweenCallbackParamsShape,
+    onReverseComplete: TweenCallbackShape,
+    onReverseCompleteParams: TweenCallbackParamsShape,
+    onInterrupt: TweenCallbackShape,
+    onInterruptParams: TweenCallbackParamsShape
+};
 const BaseAnimatablePropertiesObject = z
     .object({
     opacity: PropertyValueShape.optional(),
@@ -144,7 +159,8 @@ const BaseAnimatablePropertiesObject = z
     height: PropertyValueShape.optional(),
     color: PropertyValueShape.optional(),
     ease: EaseShape.optional(),
-    yoyoEase: YoyoEaseShape.optional()
+    yoyoEase: YoyoEaseShape.optional(),
+    ...TweenCallbackFields
     // ... add more common animatable properties explicitly
 })
     .catchall(TweenVarValueShape); // ANY other property must also be a primitive or a lookup
@@ -160,18 +176,7 @@ const TweenVarsObjectShape = z
     yoyoEase: YoyoEaseShape.optional(),
     delay: PropertyValueShape.optional(), // Can be a number, or fromData
     stagger: StaggerShape.optional(),
-    onStart: TweenCallbackShape,
-    onStartParams: TweenCallbackParamsShape,
-    onUpdate: TweenCallbackShape,
-    onUpdateParams: TweenCallbackParamsShape,
-    onComplete: TweenCallbackShape,
-    onCompleteParams: TweenCallbackParamsShape,
-    onRepeat: TweenCallbackShape,
-    onRepeatParams: TweenCallbackParamsShape,
-    onReverseComplete: TweenCallbackShape,
-    onReverseCompleteParams: TweenCallbackParamsShape,
-    onInterrupt: TweenCallbackShape,
-    onInterruptParams: TweenCallbackParamsShape
+    ...TweenCallbackFields
     // Add other GSAP control params like repeat, yoyo, overwrite etc. explicitly if needed
     // repeat: z.number().optional(),
     // yoyo: z.boolean().optional(),

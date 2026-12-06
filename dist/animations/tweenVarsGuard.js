@@ -134,7 +134,10 @@ export function tweenVarValueKind(value) {
 export function primitiveFallback(lookup) {
     return isTweenPrimitive(lookup.fallbackValue) ? lookup.fallbackValue : undefined;
 }
+// GSAP takes `'auto'` (measure the grid from the targets' layout) or `[rows, columns]`.
 function isStaggerGrid(value) {
+    if (value === 'auto')
+        return true;
     return (Array.isArray(value) &&
         value.length === 2 &&
         value.every((cell) => cell === 'auto' || typeof cell === 'number'));

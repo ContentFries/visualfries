@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
-import { SceneShape } from '../schemas/scene/index.js';
+import { recoverSceneAnimations, SceneShape } from '../schemas/scene/index.js';
 import { buildLocalMixedAudioTrack, resolveAudioMixRanges } from './audioMixer.js';
 import { prepareLocalDeterministicMedia } from './deterministicMedia.js';
 import { resolveEffectiveRenderRanges } from './renderRanges.js';
@@ -458,7 +458,8 @@ const writeMediaDiagnostics = async (filePath, diagnostics) => {
     await fs.writeFile(filePath, `${JSON.stringify(diagnostics, null, 2)}\n`, 'utf8');
 };
 export async function renderSceneLocally(options) {
-    const parsed = SceneShape.parse(options.scene);
+    // A saved scene may hold a tween the schema now refuses: drop that animation, not the render.
+    const parsed = SceneShape.parse(recoverSceneAnimations(options.scene));
     const normalizedImageFormat = normalizeImageFormat(options.imageFormat);
     const imageQuality = normalizeImageQuality(options.imageQuality);
     const tempRoot = await fs.mkdtemp(path.join(resolveTmpParent(options.tmpDir), 'visualfries-render-'));

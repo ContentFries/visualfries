@@ -75,15 +75,16 @@ export class AnimationHook {
             };
         });
         // first we need to transform / normalize strings or simplified animations into animations
-        const anims = animations
-            .map((anim) => {
-            const animation = this.animTransformer.handle(anim.animation);
-            if (animation) {
-                animation.id = anim.id;
-                return animation;
+        const anims = [];
+        for (const anim of animations) {
+            const { preset, issues } = this.animTransformer.normalize(anim.animation);
+            if (!preset) {
+                console.warn(`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`);
+                continue;
             }
-        })
-            .filter((anim) => anim !== null);
+            preset.id = anim.id;
+            anims.push(preset);
+        }
         // build timeline and add it to the main timeline
         const animationData = this.#context.resources.get('animationData') ??
             {};

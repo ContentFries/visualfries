@@ -11,6 +11,18 @@ export declare class AnimationPresetsRegister {
                 method: "set" | "to" | "from" | "fromTo";
                 vars: {
                     [x: string]: any;
+                    onStart?: ((...args: any[]) => unknown) | undefined;
+                    onStartParams?: unknown[] | undefined;
+                    onUpdate?: ((...args: any[]) => unknown) | undefined;
+                    onUpdateParams?: unknown[] | undefined;
+                    onComplete?: ((...args: any[]) => unknown) | undefined;
+                    onCompleteParams?: unknown[] | undefined;
+                    onRepeat?: ((...args: any[]) => unknown) | undefined;
+                    onRepeatParams?: unknown[] | undefined;
+                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                    onReverseCompleteParams?: unknown[] | undefined;
+                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                    onInterruptParams?: unknown[] | undefined;
                     from?: {
                         [x: string]: string | number | boolean | {
                             type: "byIndex";
@@ -22,6 +34,18 @@ export declare class AnimationPresetsRegister {
                             type?: "fromData" | undefined;
                             fallbackValue?: string | number | boolean | null | undefined;
                         } | null;
+                        onStart?: ((...args: any[]) => unknown) | undefined;
+                        onStartParams?: unknown[] | undefined;
+                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                        onUpdateParams?: unknown[] | undefined;
+                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                        onCompleteParams?: unknown[] | undefined;
+                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                        onRepeatParams?: unknown[] | undefined;
+                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                        onReverseCompleteParams?: unknown[] | undefined;
+                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                        onInterruptParams?: unknown[] | undefined;
                         opacity?: string | number | boolean | {
                             type: "byIndex";
                             expression: string;
@@ -158,18 +182,6 @@ export declare class AnimationPresetsRegister {
                         ease?: string | undefined;
                         amount?: number | undefined;
                     } | undefined;
-                    onStart?: ((...args: any[]) => unknown) | undefined;
-                    onStartParams?: unknown[] | undefined;
-                    onUpdate?: ((...args: any[]) => unknown) | undefined;
-                    onUpdateParams?: unknown[] | undefined;
-                    onComplete?: ((...args: any[]) => unknown) | undefined;
-                    onCompleteParams?: unknown[] | undefined;
-                    onRepeat?: ((...args: any[]) => unknown) | undefined;
-                    onRepeatParams?: unknown[] | undefined;
-                    onReverseComplete?: ((...args: any[]) => unknown) | undefined;
-                    onReverseCompleteParams?: unknown[] | undefined;
-                    onInterrupt?: ((...args: any[]) => unknown) | undefined;
-                    onInterruptParams?: unknown[] | undefined;
                 };
                 position?: string | number | {
                     anchor: string;

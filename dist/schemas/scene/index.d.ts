@@ -6,6 +6,7 @@ export * from './properties.js';
 export type * from './properties.js';
 export * from './animations.js';
 export type * from './animations.js';
+export * from './recoverAnimations.js';
 export * from './subtitles.js';
 export type * from './subtitles.js';
 export type FontType = {

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.0...visualfries-v0.15.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **animations:** evaluate byIndex expressions without running code ([#153](https://github.com/ContentFries/visualfries/issues/153)) ([3e308db](https://github.com/ContentFries/visualfries/commit/3e308db90702635e2a996265b08e108821cc8951))
+* **animations:** keep scene tween vars from writing markup into the element ([#154](https://github.com/ContentFries/visualfries/issues/154)) ([25fe4e1](https://github.com/ContentFries/visualfries/commit/25fe4e189ea417986333563079a13e9dd9c8754d))
+
 ## [0.15.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.14.0...visualfries-v0.15.0) (2026-12-04)
 
 

@@ -89,6 +89,21 @@ class FullPresetHandler extends AbstractNormalizationHandler {
         return parseResult.data;
     }
 }
+function formatIssues(issues) {
+    return issues
+        .map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+        .join('; ');
+}
+// Why no handler took this animation reference, for the warning that names it.
+function rejectionIssues(input) {
+    if (typeof input === 'string')
+        return `preset "${input}" is unknown or invalid.`;
+    if (typeof input !== 'object' || input === null)
+        return 'an animation must be a preset name, a preset or a keyframe animation.';
+    const shape = 'tween' in input ? KeyframeAnimationShape : AnimationPresetShape;
+    const result = shape.safeParse(input);
+    return result.success ? 'normalization failed.' : formatIssues(result.error.issues);
+}
 export class ComponentAnimationTransformer {
     animationPresetsRegister;
     constructor(cradle) {
@@ -110,5 +125,10 @@ export class ComponentAnimationTransformer {
             return null;
         }
         return normalizedPreset;
+    }
+    /** The normalized preset, or null with the reasons it was rejected. */
+    normalize(input) {
+        const preset = this.handle(input);
+        return preset ? { preset, issues: null } : { preset: null, issues: rejectionIssues(input) };
     }
 }

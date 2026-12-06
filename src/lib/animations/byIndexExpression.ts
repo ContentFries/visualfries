@@ -14,7 +14,8 @@
  * - `Math.PI`, `Math.E` and the pure `Math` functions in {@link MATH_FUNCTIONS}
  *
  * There are no assignments, no other names or globals, and no calls besides `Math` functions,
- * so an expression cannot reach code.
+ * so an expression cannot reach code. Which tween vars keys a value may land in, and which result
+ * types reach GSAP, is decided in `tweenVarsGuard.ts` and the AnimationBuilder.
  */
 
 type Evaluate = (index: number, data: unknown) => any;

@@ -27,7 +27,9 @@ function createHarness(entries: any[]) {
 	} as any;
 	const hook = new AnimationHook({
 		timelineManager: timelineManager as any,
-		componentAnimationTransformer: { handle: (value: unknown) => value } as any,
+		componentAnimationTransformer: {
+			normalize: (value: unknown) => ({ preset: value, issues: null })
+		} as any,
 		splitTextCache: { clearCache: vi.fn(), getSplitText: vi.fn() } as any
 	});
 	return { hook, context, main, target };

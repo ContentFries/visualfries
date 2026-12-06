@@ -292,11 +292,12 @@ describe('byIndex values in the animation schema', () => {
 		expect(expressionOf({ fromData: 'durations', mode: 'cycle' })).toBeNull();
 	});
 
-	it('leaves other tween vars open', () => {
+	it('accepts other primitive tween vars but no nested vars objects', () => {
 		const scene: any = sceneWith('index');
 		const tween = scene.layers[0].components[0].animations.list[0].animation.timeline[0].tweens[0];
 		tween.vars.repeat = 2;
-		tween.vars.motionPath = { path: [{ x: 0 }], type: 'soft' };
 		expect(SceneShape.safeParse(scene).success).toBe(true);
+		tween.vars.motionPath = { path: [{ x: 0 }], type: 'soft' };
+		expect(SceneShape.safeParse(scene).success).toBe(false);
 	});
 });

@@ -11,7 +11,7 @@ import type {
 	SceneSubtitlesSettings,
 	FontType
 } from '$lib/index.js';
-import { ComponentShape } from '$lib/index.js';
+import { ComponentShape, recoverComponentAnimations } from '$lib/index.js';
 
 import { buildCharactersListFromComponentsAndSubtitles, changeIdDeep } from './utils/utils.js';
 import { loadFonts } from './utils/document.js';
@@ -398,7 +398,9 @@ export class SceneBuilder implements ISceneBuilder {
 		return layer ? layer : undefined;
 	}
 
-	async addComponent(componentInput: ComponentInput) {
+	async addComponent(input: ComponentInput) {
+		// A saved component may hold a tween the schema now refuses: drop that animation only.
+		const componentInput = recoverComponentAnimations(input);
 		// 1. Parse the input using the Zod schema
 		const result = ComponentShape.safeParse(componentInput);
 

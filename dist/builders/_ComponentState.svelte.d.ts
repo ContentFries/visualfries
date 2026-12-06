@@ -43,138 +43,165 @@ export declare class ComponentState implements ComponentProps {
                         method: "set" | "to" | "from" | "fromTo";
                         vars: {
                             [x: string]: any;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             from?: {
                                 [x: string]: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null;
+                                onStart?: ((...args: any[]) => unknown) | undefined;
+                                onStartParams?: unknown[] | undefined;
+                                onUpdate?: ((...args: any[]) => unknown) | undefined;
+                                onUpdateParams?: unknown[] | undefined;
+                                onComplete?: ((...args: any[]) => unknown) | undefined;
+                                onCompleteParams?: unknown[] | undefined;
+                                onRepeat?: ((...args: any[]) => unknown) | undefined;
+                                onRepeatParams?: unknown[] | undefined;
+                                onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                                onReverseCompleteParams?: unknown[] | undefined;
+                                onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                                onInterruptParams?: unknown[] | undefined;
                                 opacity?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 x?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 y?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 scale?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 scaleX?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 scaleY?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 rotation?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 width?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 height?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
                                 color?: string | number | boolean | {
+                                    type: "byIndex";
+                                    expression: string;
+                                    fallbackValue?: string | number | boolean | null | undefined;
+                                } | {
                                     fromData: string;
                                     mode: "cycle" | "useFallback" | "clamp";
                                     type?: "fromData" | undefined;
-                                    fallbackValue?: any;
-                                } | {
-                                    type: "byIndex";
-                                    expression: string;
-                                    fallbackValue?: any;
+                                    fallbackValue?: string | number | boolean | null | undefined;
                                 } | null | undefined;
+                                ease?: string | undefined;
+                                yoyoEase?: string | boolean | undefined;
                             } | undefined;
                             duration?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                             delay?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             stagger?: number | {
                                 type?: "fromData" | undefined;
@@ -213,14 +240,14 @@ export declare class ComponentState implements ComponentProps {
                     type: "style";
                     properties: {
                         [x: string]: string | number | boolean | {
+                            type: "byIndex";
+                            expression: string;
+                            fallbackValue?: string | number | boolean | null | undefined;
+                        } | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
                             type?: "fromData" | undefined;
-                            fallbackValue?: any;
-                        } | {
-                            type: "byIndex";
-                            expression: string;
-                            fallbackValue?: any;
+                            fallbackValue?: string | number | boolean | null | undefined;
                         } | null;
                     };
                 } | {
@@ -233,138 +260,165 @@ export declare class ComponentState implements ComponentProps {
                     method: "set" | "to" | "from" | "fromTo";
                     vars: {
                         [x: string]: any;
+                        onStart?: ((...args: any[]) => unknown) | undefined;
+                        onStartParams?: unknown[] | undefined;
+                        onUpdate?: ((...args: any[]) => unknown) | undefined;
+                        onUpdateParams?: unknown[] | undefined;
+                        onComplete?: ((...args: any[]) => unknown) | undefined;
+                        onCompleteParams?: unknown[] | undefined;
+                        onRepeat?: ((...args: any[]) => unknown) | undefined;
+                        onRepeatParams?: unknown[] | undefined;
+                        onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                        onReverseCompleteParams?: unknown[] | undefined;
+                        onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                        onInterruptParams?: unknown[] | undefined;
                         from?: {
                             [x: string]: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null;
+                            onStart?: ((...args: any[]) => unknown) | undefined;
+                            onStartParams?: unknown[] | undefined;
+                            onUpdate?: ((...args: any[]) => unknown) | undefined;
+                            onUpdateParams?: unknown[] | undefined;
+                            onComplete?: ((...args: any[]) => unknown) | undefined;
+                            onCompleteParams?: unknown[] | undefined;
+                            onRepeat?: ((...args: any[]) => unknown) | undefined;
+                            onRepeatParams?: unknown[] | undefined;
+                            onReverseComplete?: ((...args: any[]) => unknown) | undefined;
+                            onReverseCompleteParams?: unknown[] | undefined;
+                            onInterrupt?: ((...args: any[]) => unknown) | undefined;
+                            onInterruptParams?: unknown[] | undefined;
                             opacity?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             x?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             y?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             scale?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             scaleX?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             scaleY?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             rotation?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             width?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             height?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
                             color?: string | number | boolean | {
+                                type: "byIndex";
+                                expression: string;
+                                fallbackValue?: string | number | boolean | null | undefined;
+                            } | {
                                 fromData: string;
                                 mode: "cycle" | "useFallback" | "clamp";
                                 type?: "fromData" | undefined;
-                                fallbackValue?: any;
-                            } | {
-                                type: "byIndex";
-                                expression: string;
-                                fallbackValue?: any;
+                                fallbackValue?: string | number | boolean | null | undefined;
                             } | null | undefined;
+                            ease?: string | undefined;
+                            yoyoEase?: string | boolean | undefined;
                         } | undefined;
                         duration?: string | number | boolean | {
+                            type: "byIndex";
+                            expression: string;
+                            fallbackValue?: string | number | boolean | null | undefined;
+                        } | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
                             type?: "fromData" | undefined;
-                            fallbackValue?: any;
-                        } | {
-                            type: "byIndex";
-                            expression: string;
-                            fallbackValue?: any;
+                            fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         ease?: string | undefined;
+                        yoyoEase?: string | boolean | undefined;
                         delay?: string | number | boolean | {
+                            type: "byIndex";
+                            expression: string;
+                            fallbackValue?: string | number | boolean | null | undefined;
+                        } | {
                             fromData: string;
                             mode: "cycle" | "useFallback" | "clamp";
                             type?: "fromData" | undefined;
-                            fallbackValue?: any;
-                        } | {
-                            type: "byIndex";
-                            expression: string;
-                            fallbackValue?: any;
+                            fallbackValue?: string | number | boolean | null | undefined;
                         } | null | undefined;
                         stagger?: number | {
                             type?: "fromData" | undefined;

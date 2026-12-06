@@ -6,5 +6,7 @@ export * from './components.js';
 export * from './properties.js';
 // Export all schemas from animations.ts
 export * from './animations.js';
+// Recovery of saved scenes whose animations the strict schema now refuses
+export * from './recoverAnimations.js';
 // Re-export subtitle types from subtitles.ts
 export * from './subtitles.js';

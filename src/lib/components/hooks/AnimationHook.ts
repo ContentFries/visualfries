@@ -28,6 +28,9 @@ export class AnimationHook implements IComponentHook {
 	#context!: IComponentContext;
 	#currentId: string | undefined = undefined;
 	#componentTimeline: gsap.core.Timeline | undefined | null = undefined;
+	// Rejection warnings already logged since the last setup reset, so an active
+	// component with only rejected animations does not repeat them on every update.
+	#warnedRejections = new Set<string>();
 
 	private timeline: TimelineManager;
 	private splitTextCache: SplitTextCache;
@@ -73,6 +76,15 @@ export class AnimationHook implements IComponentHook {
 		return animations;
 	}
 
+	#warnRejected(animationId: string, issues: string) {
+		const message = `AnimationHook: skipping animation "${animationId}" on component "${this.#context.contextData.id}". ${issues}`;
+		if (this.#warnedRejections.has(message)) {
+			return;
+		}
+		this.#warnedRejections.add(message);
+		console.warn(message);
+	}
+
 	/**
 	 * Handle hook setup
 	 */
@@ -110,15 +122,16 @@ export class AnimationHook implements IComponentHook {
 		});
 
 		// first we need to transform / normalize strings or simplified animations into animations
-		const anims: AnimationPresetData[] = animations
-			.map((anim) => {
-				const animation = this.animTransformer.handle(anim.animation);
-				if (animation) {
-					animation.id = anim.id;
-					return animation;
-				}
-			})
-			.filter((anim) => anim !== null) as AnimationPresetData[];
+		const anims: AnimationPresetData[] = [];
+		for (const anim of animations) {
+			const { preset, issues } = this.animTransformer.normalize(anim.animation);
+			if (!preset) {
+				this.#warnRejected(anim.id, issues);
+				continue;
+			}
+			preset.id = anim.id;
+			anims.push(preset);
+		}
 
 		// build timeline and add it to the main timeline
 		const animationData =
@@ -135,6 +148,10 @@ export class AnimationHook implements IComponentHook {
 
 				const parsedPreset = AnimationPresetShape.safeParse(anim);
 				if (!parsedPreset.success) {
+					const issues = parsedPreset.error.issues
+						.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
+						.join('; ');
+					this.#warnRejected(anim.id, issues);
 					continue;
 				}
 
@@ -206,6 +223,7 @@ export class AnimationHook implements IComponentHook {
 	async #handleDestroy() {
 		// this.#controls
 		this.#currentId = undefined;
+		this.#warnedRejections.clear();
 		this.#componentTimeline?.revert();
 		this.#componentTimeline?.kill();
 		this.#componentTimeline = undefined;

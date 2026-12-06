@@ -23,6 +23,9 @@ export class AnimationHook {
     #context;
     #currentId = undefined;
     #componentTimeline = undefined;
+    // Rejection warnings already logged since the last setup reset, so an active
+    // component with only rejected animations does not repeat them on every update.
+    #warnedRejections = new Set();
     timeline;
     splitTextCache;
     types = Object.keys(this.#handlers);
@@ -43,6 +46,14 @@ export class AnimationHook {
         animations.push(...customAnimations);
         animations.push(...lineAnimations);
         return animations;
+    }
+    #warnRejected(animationId, issues) {
+        const message = `AnimationHook: skipping animation "${animationId}" on component "${this.#context.contextData.id}". ${issues}`;
+        if (this.#warnedRejections.has(message)) {
+            return;
+        }
+        this.#warnedRejections.add(message);
+        console.warn(message);
     }
     /**
      * Handle hook setup
@@ -79,7 +90,7 @@ export class AnimationHook {
         for (const anim of animations) {
             const { preset, issues } = this.animTransformer.normalize(anim.animation);
             if (!preset) {
-                console.warn(`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`);
+                this.#warnRejected(anim.id, issues);
                 continue;
             }
             preset.id = anim.id;
@@ -100,7 +111,7 @@ export class AnimationHook {
                     const issues = parsedPreset.error.issues
                         .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
                         .join('; ');
-                    console.warn(`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`);
+                    this.#warnRejected(anim.id, issues);
                     continue;
                 }
                 const animationPreset = new AnimationPreset(anim);
@@ -157,6 +168,7 @@ export class AnimationHook {
     async #handleDestroy() {
         // this.#controls
         this.#currentId = undefined;
+        this.#warnedRejections.clear();
         this.#componentTimeline?.revert();
         this.#componentTimeline?.kill();
         this.#componentTimeline = undefined;

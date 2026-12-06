@@ -140,7 +140,9 @@ export function primitiveFallback(lookup: { fallbackValue?: unknown }): unknown 
 	return isTweenPrimitive(lookup.fallbackValue) ? lookup.fallbackValue : undefined;
 }
 
+// GSAP takes `'auto'` (measure the grid from the targets' layout) or `[rows, columns]`.
 function isStaggerGrid(value: unknown): boolean {
+	if (value === 'auto') return true;
 	return (
 		Array.isArray(value) &&
 		value.length === 2 &&

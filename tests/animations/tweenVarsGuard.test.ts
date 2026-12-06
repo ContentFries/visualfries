@@ -9,7 +9,8 @@ import { AnimationContext } from '$lib/animations/AnimationContext.ts';
 import { GsapEngineAdaptor } from '$lib/animations/engines/GSAPEngineAdaptor.ts';
 import { SplitTextCache } from '$lib/animations/SplitTextCache.ts';
 import { AnimationHook } from '../../src/lib/components/hooks/AnimationHook.js';
-import { easeProblem } from '$lib/animations/tweenVarsGuard.ts';
+import { easeProblem, sanitizeStagger } from '$lib/animations/tweenVarsGuard.ts';
+import { ComponentAnimationTransformer } from '$lib/animations/transformers/AnimationReferenceTransformer.ts';
 import * as systemPresets from '$lib/animations/presets/index.ts';
 
 // The eases and plugins registerGsapPlugins() registers in the app.
@@ -552,7 +553,9 @@ function hookHarness(vars: Record<string, unknown>) {
 			addLabel: (label: string, position: number) => main.addLabel(label, position),
 			add: (timeline: gsap.core.Timeline, position: gsap.Position) => main.add(timeline, position)
 		} as any,
-		componentAnimationTransformer: { handle: (value: unknown) => value } as any,
+		componentAnimationTransformer: {
+			normalize: (value: unknown) => ({ preset: value, issues: null })
+		} as any,
 		splitTextCache: { clearCache: vi.fn(), getSplitText: vi.fn() } as any
 	});
 	return { hook, context, main, target };
@@ -766,5 +769,86 @@ describe('textShadow lookups', () => {
 		});
 		expect(target.style.textShadow).not.toContain('object');
 		expect(target.style.textShadow).toContain('blue');
+	});
+});
+
+// CodeRabbit on #154: callbacks in vars.from, a bare stagger grid, inline animations the
+// transformer refuses.
+describe('callbacks in vars.from', () => {
+	it.each([
+		['a string onComplete', { onComplete: 'done' }],
+		['a string onStart', { onStart: 'x()' }],
+		['onCompleteParams that are not an array', { onCompleteParams: 'x' }]
+	])('the schema rejects %s in from', (_name, from) => {
+		const vars = { from: { opacity: 0, ...from }, opacity: 1, duration: 1 };
+		const fromTo = { id: 'p', timeline: [{ tweens: [{ method: 'fromTo', vars }] }] };
+		const result = AnimationPresetShape.safeParse(fromTo);
+		expect(result.success).toBe(false);
+		expect(result.error!.issues.map((issue) => issue.path.join('.')).join('\n')).toMatch(
+			/vars\.from\.on/
+		);
+	});
+
+	it('still accepts a function code passes in from', () => {
+		const vars = { from: { opacity: 0, onComplete: () => undefined }, opacity: 1, duration: 1 };
+		const fromTo = { id: 'p', timeline: [{ tweens: [{ method: 'fromTo', vars }] }] };
+		expect(AnimationPresetShape.safeParse(fromTo).success).toBe(true);
+	});
+});
+
+describe('a bare stagger grid', () => {
+	it("keeps grid: 'auto' for the direct builder", () => {
+		expect(sanitizeStagger({ grid: 'auto', each: 0.1 })).toEqual({
+			value: { grid: 'auto', each: 0.1 },
+			dropped: []
+		});
+	});
+
+	it('still drops any other grid string', () => {
+		expect(sanitizeStagger({ grid: 'x', each: 0.1 })).toEqual({
+			value: { each: 0.1 },
+			dropped: ['grid']
+		});
+	});
+});
+
+describe('AnimationHook with an inline animation the transformer refuses', () => {
+	afterEach(() => {
+		document.body.innerHTML = '';
+		vi.restoreAllMocks();
+	});
+
+	it('warns with both ids and keeps the sibling animations', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const { hook, context, main, target } = hookHarness({});
+		hook.animTransformer = new ComponentAnimationTransformer({
+			animationPresetsRegister: { getPresets: () => new Map() } as any
+		});
+		context.contextData.animations.list = [
+			{
+				id: 'bad-keyframe',
+				name: 'Bad',
+				startAt: 0,
+				animation: {
+					tween: {
+						method: 'set',
+						vars: { x: { type: 'byIndex', expression: '1', fallbackValue: { innerHTML: IMG } } }
+					}
+				}
+			},
+			{ id: 'bad-inline', name: 'Bad', startAt: 0, animation: presetWith({ innerHTML: IMG }) },
+			{ id: 'good', name: 'Good', startAt: 0, animation: presetWith({ opacity: 0.25 }) }
+		];
+
+		await hook.handle('setup', context);
+		main.seek(1, false);
+
+		expect(target.style.opacity).toBe('0.25');
+		expect(target.innerHTML).toBe('hi');
+		const messages = warn.mock.calls.map((call) => call.map(String).join(' ')).join('\n');
+		expect(messages).toMatch(/"bad-keyframe" on component "text-card".*fallbackValue/);
+		expect(messages).toMatch(/"bad-inline" on component "text-card".*not allowed in tween vars/);
+		main.kill();
 	});
 });

@@ -1,8 +1,5 @@
 import { AnimationPresetShape, KeyframeAnimationShape } from '$lib/index.js';
-import type {
-	AnimationPreset,
-	AnimationReferenceTransformer
-} from '$lib/index.js';
+import type { AnimationPreset, AnimationReferenceTransformer } from '$lib/index.js';
 import type { AnimationPresetsRegister } from '../AnimationPresetsRegister.js';
 
 abstract class AbstractNormalizationHandler implements AnimationReferenceTransformer {
@@ -126,6 +123,22 @@ class FullPresetHandler extends AbstractNormalizationHandler {
 	}
 }
 
+function formatIssues(issues: ReadonlyArray<{ path: PropertyKey[]; message: string }>): string {
+	return issues
+		.map((issue) => `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`)
+		.join('; ');
+}
+
+// Why no handler took this animation reference, for the warning that names it.
+function rejectionIssues(input: unknown): string {
+	if (typeof input === 'string') return `preset "${input}" is unknown or invalid.`;
+	if (typeof input !== 'object' || input === null)
+		return 'an animation must be a preset name, a preset or a keyframe animation.';
+	const shape = 'tween' in input ? KeyframeAnimationShape : AnimationPresetShape;
+	const result = shape.safeParse(input);
+	return result.success ? 'normalization failed.' : formatIssues(result.error.issues);
+}
+
 export class ComponentAnimationTransformer {
 	private animationPresetsRegister: AnimationPresetsRegister;
 	constructor(cradle: { animationPresetsRegister: AnimationPresetsRegister }) {
@@ -155,5 +168,16 @@ export class ComponentAnimationTransformer {
 		}
 
 		return normalizedPreset as AnimationPreset;
+	}
+
+	/** The normalized preset, or null with the reasons it was rejected. */
+	public normalize(input: unknown):
+		| { preset: AnimationPreset; issues: null }
+		| {
+				preset: null;
+				issues: string;
+		  } {
+		const preset = this.handle(input);
+		return preset ? { preset, issues: null } : { preset: null, issues: rejectionIssues(input) };
 	}
 }

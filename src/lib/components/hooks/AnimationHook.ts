@@ -28,6 +28,9 @@ export class AnimationHook implements IComponentHook {
 	#context!: IComponentContext;
 	#currentId: string | undefined = undefined;
 	#componentTimeline: gsap.core.Timeline | undefined | null = undefined;
+	// Rejection warnings already logged since the last setup reset, so an active
+	// component with only rejected animations does not repeat them on every update.
+	#warnedRejections = new Set<string>();
 
 	private timeline: TimelineManager;
 	private splitTextCache: SplitTextCache;
@@ -73,6 +76,15 @@ export class AnimationHook implements IComponentHook {
 		return animations;
 	}
 
+	#warnRejected(animationId: string, issues: string) {
+		const message = `AnimationHook: skipping animation "${animationId}" on component "${this.#context.contextData.id}". ${issues}`;
+		if (this.#warnedRejections.has(message)) {
+			return;
+		}
+		this.#warnedRejections.add(message);
+		console.warn(message);
+	}
+
 	/**
 	 * Handle hook setup
 	 */
@@ -114,9 +126,7 @@ export class AnimationHook implements IComponentHook {
 		for (const anim of animations) {
 			const { preset, issues } = this.animTransformer.normalize(anim.animation);
 			if (!preset) {
-				console.warn(
-					`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`
-				);
+				this.#warnRejected(anim.id, issues);
 				continue;
 			}
 			preset.id = anim.id;
@@ -141,9 +151,7 @@ export class AnimationHook implements IComponentHook {
 					const issues = parsedPreset.error.issues
 						.map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
 						.join('; ');
-					console.warn(
-						`AnimationHook: skipping animation "${anim.id}" on component "${this.#context.contextData.id}". ${issues}`
-					);
+					this.#warnRejected(anim.id, issues);
 					continue;
 				}
 
@@ -215,6 +223,7 @@ export class AnimationHook implements IComponentHook {
 	async #handleDestroy() {
 		// this.#controls
 		this.#currentId = undefined;
+		this.#warnedRejections.clear();
 		this.#componentTimeline?.revert();
 		this.#componentTimeline?.kill();
 		this.#componentTimeline = undefined;

@@ -851,4 +851,18 @@ describe('AnimationHook with an inline animation the transformer refuses', () =>
 		expect(messages).toMatch(/"bad-inline" on component "text-card".*not allowed in tween vars/);
 		main.kill();
 	});
+
+	it('warns once while the component stays active, and again after a refresh', async () => {
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { hook, context, main } = hookHarness({ innerHTML: IMG });
+
+		await hook.handle('setup', context);
+		await hook.handle('update', context);
+		await hook.handle('update', context);
+		expect(warn).toHaveBeenCalledTimes(1);
+
+		await hook.handle('refresh', context);
+		expect(warn).toHaveBeenCalledTimes(2);
+		main.kill();
+	});
 });

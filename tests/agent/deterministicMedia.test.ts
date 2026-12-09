@@ -149,6 +149,8 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 	let sourceUrlGap: string;
 	let sourceUrl120: string;
 	let sourceUrl30Long: string;
+	// Sources a chunk past their first seconds seeks into.
+	let seekSources: Record<string, string>;
 
 	type Clip = ReturnType<typeof clip>;
 	const clip = (
@@ -270,6 +272,62 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		]);
 		sourceUrl120 = makeSource('source120.mp4', 120, 1);
 		sourceUrl30Long = makeSource('source30long.mp4', 30, 14);
+		const x264 = (gop: number, ...extra: string[]) => [
+			'-c:v',
+			'libx264',
+			'-g',
+			String(gop),
+			...extra
+		];
+		const testsrc2 = (rate: number, duration: number) =>
+			`testsrc2=size=64x48:rate=${rate}:duration=${duration}`;
+		// Two MPEG-TS files one after the other: the time starts again at the join.
+		const joinedTs = path.join(dir, 'joined.ts');
+		await fs.writeFile(
+			joinedTs,
+			Buffer.concat(
+				await Promise.all(
+					[
+						makeSource('part1.ts', 30, 5, x264(30), testsrc2(30, 5)),
+						makeSource('part2.ts', 30, 5, x264(30))
+					].map((url) => fs.readFile(new URL(url)))
+				)
+			)
+		);
+		seekSources = {
+			'Matroska with millisecond timestamps': makeSource(
+				'long20.mkv',
+				20,
+				14,
+				x264(20),
+				testsrc2(20, 14)
+			),
+			// Key pictures 10 s apart, and a stream that starts at 1.4 s.
+			'MPEG-TS with a long key picture interval': makeSource(
+				'gop10.ts',
+				25,
+				14,
+				x264(250, '-output_ts_offset', '1.4'),
+				testsrc2(25, 14)
+			),
+			'MPEG-TS whose time starts again': pathToFileURL(joinedTs).href,
+			// No pictures from 3 s to 8 s, and B-frames.
+			'MP4 with B-frames and a gap': makeSource(
+				'bframe-gap.mp4',
+				30,
+				12,
+				[...x264(30, '-bf', '3'), '-vf', 'select=lt(t\\,3)+gte(t\\,8)', '-fps_mode', 'vfr'],
+				testsrc2(30, 12)
+			),
+			'60 fps MP4 whose last picture rounds to the frame after it': makeSource(
+				'eof60.mp4',
+				60,
+				10,
+				x264(60),
+				testsrc2(60, 10)
+			),
+			GIF: makeSource('long.gif', 10, 8, [], testsrc2(10, 8))
+		};
 	}, 60_000);
 
 	afterAll(async () => {
@@ -648,6 +706,39 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				await differingFrames('fps50-after-end', clipInput, { from: 1, to: 36, cuts: [35] })
 			).toEqual([]);
 		}, 60_000);
+
+		describe('a chunk that seeks into its source', () => {
+			// Cuts far enough into the source that a chunk seeks instead of reading from the start.
+			const cuts = [95, 181, 239, 241, 300, 344];
+			for (const name of [
+				'Matroska with millisecond timestamps',
+				'MPEG-TS with a long key picture interval',
+				'MPEG-TS whose time starts again',
+				'MP4 with B-frames and a gap',
+				'60 fps MP4 whose last picture rounds to the frame after it',
+				'GIF'
+			]) {
+				it(`draws the pictures of the whole render from a ${name}`, async () => {
+					const tag = name.replace(/[^a-z0-9]+/gi, '-');
+					const clipInput = {
+						sourceStartAt: 0,
+						timelineEndAt: 12,
+						url: seekSources[name]
+					};
+					expect(
+						await differingFrames(tag, clipInput, { from: 0, to: 350, cuts, chunkTo: 350 })
+					).toEqual([]);
+				}, 240_000);
+			}
+
+			it('holds the last picture for a chunk seconds after the end of the source', async () => {
+				// The 50 fps source ends at 1.14 s; the chunk starts at 4 s.
+				const clipInput = { sourceStartAt: 0, timelineEndAt: 5, url: sourceUrl50 };
+				expect(
+					await differingFrames('long-after-end', clipInput, { from: 0, to: 125, cuts: [120] })
+				).toEqual([]);
+			}, 60_000);
+		});
 
 		it('rounds a source picture half a frame from the grid the way a whole render does', async () => {
 			// 59.94 fps, time base 1/60000: picture 1999 lies at scene frame 1000.4995, and a

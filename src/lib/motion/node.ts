@@ -1299,7 +1299,11 @@ type PageLike = {
 	route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
 	evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 	locator(sel: string): {
-		screenshot(opts: { omitBackground?: boolean; type?: 'png' }): Promise<Buffer>;
+		screenshot(opts: {
+			omitBackground?: boolean;
+			type?: 'png' | 'jpeg';
+			quality?: number;
+		}): Promise<Buffer>;
 	};
 	on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
 	close(): Promise<void>;
@@ -1338,9 +1342,18 @@ export async function launch(): Promise<BrowserLike> {
 	}) as unknown as Promise<BrowserLike>;
 }
 
+/**
+ * How a page hands over a captured frame: PNG (lossless, the default) or JPEG at
+ * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
+ * opaque frames that go straight into a lossy H.264 encode.
+ */
+export type CaptureFormat = 'png' | 'jpeg';
+/** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
+export const JPEG_QUALITY = 0.95;
+
 export type MotionPage = {
 	mode: 'html-in-canvas' | 'dom';
-	capture(frame: number): Promise<Buffer>;
+	capture(frame: number, format?: CaptureFormat): Promise<Buffer>;
 	check(frames: number[]): Promise<{
 		errors: { frame: number; message: string }[];
 		warnings: { frame: number; message: string }[];
@@ -1476,15 +1489,15 @@ export async function openStagePage(
 	}
 	return {
 		mode: info.mode,
-		async capture(frame) {
+		async capture(frame, format = 'png') {
 			if (errors.length) throw new Error(`${name} page errors:\n${errors.join('\n')}`);
 			let r: { image?: string };
 			try {
 				r = await settle(
 					`frame ${frame}`,
 					page.evaluate(
-						(n) => (window as any).__vfMotionStage.frame(n, true) as Promise<{ image?: string }>,
-						frame
+						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<{ image?: string }>,
+						[frame, format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true] as const
 					)
 				);
 			} catch (error) {
@@ -1493,7 +1506,13 @@ export async function openStagePage(
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
 				`frame ${frame}`,
-				page.locator('#vf-stage').screenshot({ omitBackground: target.alpha, type: 'png' })
+				page
+					.locator('#vf-stage')
+					.screenshot(
+						format === 'jpeg'
+							? { type: 'jpeg', quality: Math.round(JPEG_QUALITY * 100) }
+							: { omitBackground: target.alpha, type: 'png' }
+					)
 			);
 		},
 		async check(frames) {

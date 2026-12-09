@@ -1,4 +1,4 @@
-import { type LoadedMotionProject } from './node.js';
+import { type CaptureFormat, type LoadedMotionProject } from './node.js';
 import type { ProgramChunk } from './chunks.js';
 import { type MixReport, type StemName } from './audio.js';
 /** A chunk of the grid as the render drew or found it. */
@@ -50,6 +50,11 @@ export type ProgramRenderOptions = {
     /** Seconds of a chunk; the project's `chunkSeconds` (15 by default) when omitted. */
     chunkSeconds?: number;
     invalidate?: string;
+    /**
+     * How pages hand frames to the encoder: `png` (lossless, the default) or `jpeg` (faster; the
+     * frames are then compressed twice, see `CaptureFormat`). Part of a chunk's hash.
+     */
+    capture?: CaptureFormat;
     /** Draw every segment again, replacing what the cache holds. */
     fresh?: boolean;
     /**

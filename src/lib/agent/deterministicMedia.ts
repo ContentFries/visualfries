@@ -248,20 +248,31 @@ export function resolveLocalPredecodedExtractionPlan(
 
 // ffmpeg reads the source before the page loads, so nothing else bounds it: a source that
 // never answers would hang the render. ffmpeg prints nothing while it seeks, so the limit is
-// on the whole call, not on silence.
-// The start of ffmpeg's log a run reads back: the input it opened and its first picture.
-const FFMPEG_LOG_HEAD = 16000;
-
+// on the whole call, not on silence. It resolves with the first match of each of `find` among
+// the lines of ffmpeg's log, wherever they come in it.
 const runFfmpeg = async (
 	args: string[],
-	input: { label: string; timeoutMs: number }
-): Promise<string> => {
+	input: { label: string; timeoutMs: number; find?: RegExp[] }
+): Promise<(RegExpExecArray | undefined)[]> => {
 	const ffmpegPath = process.env.FFMPEG_PATH || 'ffmpeg';
 	const tag = `[visualfries deterministic media][${input.label}]`;
-	return new Promise<string>((resolve, reject) => {
+	const find = input.find ?? [];
+	const found: (RegExpExecArray | undefined)[] = find.map(() => undefined);
+	let partLine = '';
+	const scan = (text: string) => {
+		const lines = (partLine + text).split(/[\r\n]/);
+		partLine = (lines.pop() ?? '').slice(-4000);
+		for (const line of lines) {
+			// eslint-disable-next-line no-control-regex
+			const plain = line.replace(/\u001b\[[\d;]*m/g, '');
+			find.forEach((pattern, index) => {
+				found[index] ??= pattern.exec(plain) ?? undefined;
+			});
+		}
+	};
+	return new Promise<(RegExpExecArray | undefined)[]>((resolve, reject) => {
 		const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
 		let stderr = '';
-		let head = '';
 		let timedOut = false;
 		const timer =
 			input.timeoutMs > 0
@@ -272,7 +283,7 @@ const runFfmpeg = async (
 				: undefined;
 		child.stderr?.on('data', (chunk) => {
 			const text = String(chunk);
-			if (head.length < FFMPEG_LOG_HEAD) head += text.slice(0, FFMPEG_LOG_HEAD - head.length);
+			if (find.length > 0) scan(text);
 			stderr = (stderr + text).slice(-4000);
 		});
 		child.on('error', (error) => {
@@ -281,7 +292,10 @@ const runFfmpeg = async (
 		});
 		child.on('close', (code) => {
 			clearTimeout(timer);
-			if (code === 0) return resolve(head);
+			if (code === 0) {
+				scan('\n');
+				return resolve(found);
+			}
 			reject(
 				new Error(
 					timedOut
@@ -320,11 +334,10 @@ const SEEK_MARGINS_SEC = [2, 10, 60];
 // start, as a render of the whole clip does, so a run reads it from there too.
 const SEEKABLE_FORMATS = /^(mov,mp4,m4a,3gp,3g2,mj2|matroska,webm)$/;
 
-// Seeks are whole seconds: a run read from second S counts source time t as t - S, so with a
-// whole number of frames per second every picture falls on the frame it falls on in a run from
-// the start. Any other frame rate reads from the start.
+// Seeks are whole seconds: a run read from second S counts source time t as t - S, so with the
+// whole number of frames per second a scene has, every picture falls on the frame it falls on
+// in a run from the start.
 const seekSecondsToTry = (firstFrame: number, fps: number): number[] => {
-	if (!Number.isInteger(fps)) return [0];
 	const seconds = SEEK_MARGINS_SEC.map((margin) =>
 		Math.max(0, Math.floor(firstFrame / fps - margin))
 	);
@@ -349,13 +362,12 @@ type FrameSequenceOptions = {
 	timeoutMs: number;
 };
 
-type RunRead = {
-	frames: string[];
-	/** The demuxer ffmpeg read the source with, as its log names it. */
-	format?: string;
-	/** The time of the first picture the run got, counted from its seek. */
-	firstPictureSec?: number;
-};
+/** The first picture a run decoded: its timestamp in the time base the filters got it in. */
+type FirstPicture = { pts: bigint; timeBaseNum: bigint; timeBaseDen: bigint };
+
+const SHOWINFO = String.raw`^\[Parsed_showinfo_\d+ @ 0x[\da-f]+\] `;
+const SHOWINFO_TIME_BASE = new RegExp(`${SHOWINFO}config in time_base: (\\d+)/(\\d+)`);
+const SHOWINFO_FIRST_PICTURE = new RegExp(`${SHOWINFO}n:\\s*0 pts:\\s*(-?\\d+) `);
 
 // One ffmpeg run from second `seekSec`. The fps filter puts every picture on the frame it rounds
 // to, as in a run from the start of the source: `start_time=0` keeps its grid on the seek
@@ -365,12 +377,15 @@ type RunRead = {
 //   the run's first.
 // - `held`: file 1 is the last frame the source has, the one a render of the whole clip holds
 //   past the end of the source.
-// A second branch logs the first picture, to tell where the seek landed.
+// `-reinit_filter 0` keeps the filters, and so the frame count of the fps filter, through a
+// change of picture size or pixel format in the source; the scale gives every picture the size
+// of the first, with square pixels. A second branch logs the first picture, to tell where the
+// seek landed.
 const readRun = async (
 	options: FrameSequenceOptions,
 	seekSec: number,
 	mode: 'sequence' | 'held'
-): Promise<RunRead> => {
+): Promise<{ frames: string[]; firstPicture?: FirstPicture }> => {
 	await fs.rm(options.outputDir, { recursive: true, force: true });
 	await fs.mkdir(options.outputDir, { recursive: true });
 	const firstFrame = Math.round(options.sourceStartSec * options.fps) - seekSec * options.fps;
@@ -391,15 +406,19 @@ const readRun = async (
 					...frameQualityArgs(options.extension, options.jpegQualityScale),
 					path.join(options.outputDir, `1.${options.extension}`)
 				];
-	const log = await runFfmpeg(
+	const [timeBase, firstPicture] = await runFfmpeg(
 		[
 			'-y',
 			'-nostats',
+			'-loglevel',
+			'info',
 			...(seekSec > 0 ? ['-noaccurate_seek', '-ss', String(seekSec)] : []),
+			'-reinit_filter',
+			'0',
 			'-i',
 			options.inputPath,
 			'-vf',
-			`split[run][probe];[probe]trim=end_frame=1,showinfo,nullsink;[run]${
+			`scale=iw:ih,setsar=1,split[run][probe];[probe]trim=end_frame=1,showinfo,nullsink;[run]${
 				mode === 'sequence' ? `${grid},trim=start_frame=${firstFrame}` : grid
 			}`,
 			'-fps_mode',
@@ -408,39 +427,74 @@ const readRun = async (
 		],
 		{
 			label: mode === 'sequence' ? options.label : `${options.label}:held-picture`,
-			timeoutMs: options.timeoutMs
+			timeoutMs: options.timeoutMs,
+			find: [SHOWINFO_TIME_BASE, SHOWINFO_FIRST_PICTURE]
 		}
 	);
-	const firstPicture = /\] n:\s*0 .*?pts_time:(-?[\d.]+(?:e[-+]?\d+)?)/.exec(log);
 	return {
 		frames: await listFrameFiles(options.outputDir, options.extension),
-		format: /Input #0, (.+?), from /.exec(log)?.[1],
-		firstPictureSec: firstPicture ? Number(firstPicture[1]) : undefined
+		firstPicture:
+			timeBase && firstPicture
+				? {
+						pts: BigInt(firstPicture[1]),
+						timeBaseNum: BigInt(timeBase[1]),
+						timeBaseDen: BigInt(timeBase[2])
+					}
+				: undefined
 	};
+};
+
+// The demuxer ffmpeg opens the source with, as its log names it, without decoding a picture.
+const sourceFormat = async (options: FrameSequenceOptions): Promise<string | undefined> => {
+	const [input] = await runFfmpeg(
+		['-nostats', '-loglevel', 'info', '-i', options.inputPath, '-frames:v', '0', '-f', 'null', '-'],
+		{
+			label: `${options.label}:format`,
+			timeoutMs: options.timeoutMs,
+			find: [/^Input #0, (.+?), from /]
+		}
+	);
+	return input?.[1];
+};
+
+// Whether a run from second `seekSec` got the picture its first frame holds: its first picture
+// rounds to that frame or one before it (a tie rounds to the later frame). The arithmetic is on
+// the integer timestamp. A seek second that is no whole number of time base ticks moves every
+// timestamp off the one a run from the start gets, so such a run does not count.
+const landedInTime = (
+	picture: FirstPicture | undefined,
+	seekSec: number,
+	firstFrame: number,
+	fps: number
+): boolean => {
+	if (!picture || picture.timeBaseNum <= 0n || picture.timeBaseDen <= 0n) return false;
+	if ((BigInt(seekSec) * picture.timeBaseDen) % picture.timeBaseNum !== 0n) return false;
+	const runFirstFrame = BigInt(firstFrame - seekSec * fps);
+	return (
+		2n * picture.pts * picture.timeBaseNum * BigInt(fps) <
+		(2n * runFirstFrame + 1n) * picture.timeBaseDen
+	);
 };
 
 // The run's frames, read from the latest seek that lands no later than the picture its first
 // frame holds. A run that starts after the last picture of the source gets no frame from the fps
-// filter, while a render of the whole clip holds that picture there.
+// filter, while a render of the whole clip holds that picture there. When a seek past the end
+// gets no picture at all, the next try reads from the start.
 const readFrames = async (options: FrameSequenceOptions): Promise<string[]> => {
 	const firstFrame = Math.round(options.sourceStartSec * options.fps);
-	const seeks = seekSecondsToTry(firstFrame, options.fps);
+	let seeks = seekSecondsToTry(firstFrame, options.fps);
+	if (seeks[0] > 0) {
+		const format = await sourceFormat(options);
+		if (!format || !SEEKABLE_FORMATS.test(format)) seeks = [0];
+	}
 	for (let i = 0; i < seeks.length; i += 1) {
 		const seekSec = seeks[i];
 		const run = await readRun(options, seekSec, 'sequence');
-		if (seekSec > 0) {
-			if (!run.format || !SEEKABLE_FORMATS.test(run.format)) {
-				i = seeks.length - 2;
-				continue;
-			}
-			const landedInTime =
-				run.firstPictureSec !== undefined &&
-				run.firstPictureSec * options.fps < firstFrame - seekSec * options.fps + 0.5;
-			if (!landedInTime) continue;
-		}
+		if (seekSec > 0 && !landedInTime(run.firstPicture, seekSec, firstFrame, options.fps)) continue;
 		if (run.frames.length > 0) return run.frames;
 		const held = await readRun(options, seekSec, 'held');
 		if (held.frames.length > 0 || seekSec === 0) return held.frames;
+		i = seeks.length - 2;
 	}
 	return [];
 };

@@ -294,6 +294,18 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				)
 			)
 		);
+		const sizeChangeTs = path.join(dir, 'size-change.ts');
+		await fs.writeFile(
+			sizeChangeTs,
+			Buffer.concat(
+				await Promise.all(
+					[
+						makeSource('small.ts', 30, 4, x264(30), 'testsrc2=size=48x32:rate=30:duration=4'),
+						makeSource('large.ts', 30, 4, [...x264(30), '-output_ts_offset', '4'])
+					].map((url) => fs.readFile(new URL(url)))
+				)
+			)
+		);
 		seekSources = {
 			'Matroska with millisecond timestamps': makeSource(
 				'long20.mkv',
@@ -311,12 +323,22 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				testsrc2(25, 14)
 			),
 			'MPEG-TS whose time starts again': pathToFileURL(joinedTs).href,
+			'MPEG-TS whose picture size changes': pathToFileURL(sizeChangeTs).href,
 			// No pictures from 3 s to 8 s, and B-frames.
 			'MP4 with B-frames and a gap': makeSource(
 				'bframe-gap.mp4',
 				30,
 				12,
-				[...x264(30, '-bf', '3'), '-vf', 'select=lt(t\\,3)+gte(t\\,8)', '-fps_mode', 'vfr'],
+				[
+					...x264(30, '-bf', '3'),
+					// A comment that reads like the log line of the first picture.
+					'-metadata',
+					'comment=[Parsed_showinfo_1 @ 0x1] n:   0 pts:      0 pts_time:0',
+					'-vf',
+					'select=lt(t\\,3)+gte(t\\,8)',
+					'-fps_mode',
+					'vfr'
+				],
 				testsrc2(30, 12)
 			),
 			'60 fps MP4 whose last picture rounds to the frame after it': makeSource(
@@ -714,6 +736,7 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				'Matroska with millisecond timestamps',
 				'MPEG-TS with a long key picture interval',
 				'MPEG-TS whose time starts again',
+				'MPEG-TS whose picture size changes',
 				'MP4 with B-frames and a gap',
 				'60 fps MP4 whose last picture rounds to the frame after it',
 				'GIF'

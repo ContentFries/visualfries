@@ -118,6 +118,9 @@ export async function buildCleanRange(
 			[
 				'-i',
 				source.matte,
+				// The same track as the masks and the subject boxes.
+				'-map',
+				'0:v:0',
 				'-vf',
 				// As the cut-outs: decoded from its start and padded before it is cut, so a matte a
 				// frame or two short holds its last frame.

@@ -16,21 +16,21 @@ my-video/
 
 Before writing a block, check this list: each need below has a built-in.
 
-| The edit needs | Built-in |
-| --- | --- |
+| The edit needs                                                | Built-in                                                                                                                                                                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The speaker reads (eyes off the lens) while a visual explains | `window` shot (corner window with ring and shadow, morphs to and from the other shots) plus a clip with `"slot": "panel"`, or a full-frame clip over the camera. Not a `<Footage program>` in a hand-made rounded box. |
-| The speaker talks into the lens | `full`; `punch` on a claim; `strip` with a `panel` clip for a list |
-| Words behind the head | `behind` shot plus a clip with `"layer": "behind", "slot": "word"`; needs a matte |
-| The speaker in part of the frame, without the room | `cutout` shot (`anchor`, `size`) |
-| The speaker on screen only while they talk to the camera | `away` ranges on a `behind` or `cutout` shot |
-| A full-screen card for the one thing worth showing | `whip` shot plus a clip with `"slot": "card"` |
-| A handover between two pictures | `transition` on a cut, shot or clip: `push`, `wipe`, `zoom-through`, `shape-mask`, `blinds`, `card` |
-| Entrances, exits, emphasis, counters | `use:motion={{ enter: 'pop', at: 'cue', exit: 'fade' }}` from `visualfries/motion` |
-| Labels in front of a scene that sits behind the speaker | one clip with `"layer": "behind"` and the front markup in `<Front>` |
-| Gags on the body (head flying off, a hole) | a clip with `"block": "@visualfries/subject"`, footage `"clean": true` |
-| Captions | a clip with `"block": "@visualfries/captions"` |
-| Picture after the last word | `"hold"` on the last cut |
-| A teaser from the long video | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`) |
+| The speaker talks into the lens                               | `full`; `punch` on a claim; `strip` with a `panel` clip for a list                                                                                                                                                     |
+| Words behind the head                                         | `behind` shot plus a clip with `"layer": "behind", "slot": "word"`; needs a matte                                                                                                                                      |
+| The speaker in part of the frame, without the room            | `cutout` shot (`anchor`, `size`)                                                                                                                                                                                       |
+| The speaker on screen only while they talk to the camera      | `away` ranges on a `behind` or `cutout` shot                                                                                                                                                                           |
+| A full-screen card for the one thing worth showing            | `whip` shot plus a clip with `"slot": "card"`                                                                                                                                                                          |
+| A handover between two pictures                               | `transition` on a cut, shot or clip: `push`, `wipe`, `zoom-through`, `shape-mask`, `blinds`, `card`                                                                                                                    |
+| Entrances, exits, emphasis, counters                          | `use:motion={{ enter: 'pop', at: 'cue', exit: 'fade' }}` from `visualfries/motion`                                                                                                                                     |
+| Labels in front of a scene that sits behind the speaker       | one clip with `"layer": "behind"` and the front markup in `<Front>`                                                                                                                                                    |
+| Gags on the body (head flying off, a hole)                    | a clip with `"block": "@visualfries/subject"`, footage `"clean": true`                                                                                                                                                 |
+| Captions                                                      | a clip with `"block": "@visualfries/captions"`                                                                                                                                                                         |
+| Picture after the last word                                   | `"hold"` on the last cut                                                                                                                                                                                               |
+| A teaser from the long video                                  | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`)                                                                                                                                       |
 
 Details: [Programs](#programs), shots under [Footage and mattes](#footage-and-mattes), [Motion
 primitives](#motion-primitives), [Behind and in front from one clip](#behind-and-in-front-from-one-clip),
@@ -263,7 +263,14 @@ running on its own; set the poses from `t` or `clip.map`, then render).
 
 	useFrame(({ t }) => {
 		const { renderer, scene, camera, cube } = world;
-		cube.rotation.y = clip.map([[0, 0], ['turn', 0], ['turn+0.8', Math.PI]], 'power2.inOut');
+		cube.rotation.y = clip.map(
+			[
+				[0, 0],
+				['turn', 0],
+				['turn+0.8', Math.PI]
+			],
+			'power2.inOut'
+		);
 		camera.position.set(0, 2, 12 - t * 0.3);
 		camera.lookAt(0, 0, 0);
 		// What the camera looks at lands at (cx, cy) of the frame, the perspective unchanged.
@@ -308,9 +315,20 @@ every beat of it with cues by phrase, instead of seconds computed beforehand and
 `props`:
 
 ```json
-{ "id": "world", "block": "blocks/World.svelte", "from": 0, "until": "end", "layer": "behind",
-  "cues": { "engine": "engine", "wheels": "no wheels", "skill": "skill",
-            "skill2": { "say": "skill", "occurrence": 2 }, "garage": "smart garage" } }
+{
+	"id": "world",
+	"block": "blocks/World.svelte",
+	"from": 0,
+	"until": "end",
+	"layer": "behind",
+	"cues": {
+		"engine": "engine",
+		"wheels": "no wheels",
+		"skill": "skill",
+		"skill2": { "say": "skill", "occurrence": 2 },
+		"garage": "smart garage"
+	}
+}
 ```
 
 In the block, `clip.at('skill2')` (or `clip.cue.skill2.start`) is the moment in clip seconds,
@@ -545,8 +563,9 @@ frames and rendered program segments.
 
 `start` is the program second at which the footage's first frame plays; `offset` shifts a layer
 in seconds. A clip's `audio` muxes that footage's sound into the rendered clip. Frames are
-extracted once into `.visualfries/footage/` (JPEG plates, PNG cut-outs) and loaded before each
-frame is captured, so footage is frame-accurate in any seek order.
+extracted once into `.visualfries/footage/` (JPEG plates, and grey PNG masks when the footage
+has a matte; a PNG cut-out is made from plate and mask the first time a frame shows the speaker
+cut out) and loaded before each frame is captured, so footage is frame-accurate in any seek order.
 
 **Words behind the speaker, as an overlay.** To lay a clip _behind_ the speaker over the
 original video in an editor, give an `alpha` clip `"layer": "behind"`. While encoding, its alpha
@@ -1644,10 +1663,10 @@ px from the slot's edges: how far each edge of the slot lies outside the format'
 9:16 `strip` the panel is 1056 px tall from y 864 and the bottom inset is 672, so only its top
 384 px are safe: `--slot-safe-bottom` is `672px`.
 
-| CSS                                             | `clip.slotArea`             |                                     |
-| ----------------------------------------------- | --------------------------- | ----------------------------------- |
-| `--slot-safe-top`, `-right`, `-bottom`, `-left` | `safe.top`, `right` …       | px from the slot's edges            |
-|                                                 | `x`, `y`, `width`, `height` | the slot itself, in stage pixels    |
+| CSS                                             | `clip.slotArea`             |                                  |
+| ----------------------------------------------- | --------------------------- | -------------------------------- |
+| `--slot-safe-top`, `-right`, `-bottom`, `-left` | `safe.top`, `right` …       | px from the slot's edges         |
+|                                                 | `x`, `y`, `width`, `height` | the slot itself, in stage pixels |
 
 They are set on every seek from the slot where the shot puts it, so they follow it through a
 morph: while a strip's panel slides up, the safe part runs from the panel's top edge to the
@@ -1780,8 +1799,8 @@ clips behind the speaker or in a slot. A flash next to such a clip goes unwarned
 - footage that shows for less than 0.8 s between two full-screen clips, or between a
   full-screen clip and a cut, warns. When a full-screen clip is partly see-through there (it
   fades itself), the warning names it: `Clip "ring" (blocks/Ring.svelte) is full-screen but
-  35 % opaque at 39.76 s (program frame 994), next to "tool": the footage under it shows through
-  for up to 4 frames …`. Otherwise it gives the frames and the two clips (or the clip and the
+35 % opaque at 39.76 s (program frame 994), next to "tool": the footage under it shows through
+for up to 4 frames …`. Otherwise it gives the frames and the two clips (or the clip and the
   cut);
 - a full-screen clip edge 1 frame to 0.4 s off a cut warns, saying whether the footage shows
   there or the card covers the cut, and suggests `"snap": "cut"`. Only where the clip hides

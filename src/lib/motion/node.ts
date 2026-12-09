@@ -39,6 +39,7 @@ import {
 } from './resolve.js';
 import { resolveMoment } from './moment.js';
 import { footageFrameRange } from './footage.js';
+import { ensureSubjectFrame, subjectRequest } from './footage-subject.js';
 import { buildCleanRange, cleanFolder, type CleanSpec } from './clean-node.js';
 import { readBlockAnimatable, readBlockEvents } from './animatable.js';
 import { measureSpeechEdges } from './edit-audio.js';
@@ -1542,8 +1543,14 @@ async function serveAllowed(
 	let real: string;
 	try {
 		abs = fileURLToPath(`file://${pathname.slice('/@fs'.length)}`);
+		const file = abs;
 		// Resolve symlinks first, so a link inside the project cannot reach outside it.
-		real = await fs.realpath(abs);
+		real = await fs.realpath(file).catch(async (error) => {
+			// A cut-out not composed yet: resolve its range folder (checked against the roots below).
+			const cutOut = subjectRequest(file);
+			if (!cutOut) throw error;
+			return path.join(await fs.realpath(cutOut.folder), 'subject', path.basename(file));
+		});
 	} catch {
 		return route.fulfill({ status: 404 });
 	}
@@ -1555,8 +1562,19 @@ async function serveAllowed(
 		errors.push(`Blocked a request outside the project: ${abs}`);
 		return route.fulfill({ status: 403 });
 	}
+	let file = real;
+	const cutOut = subjectRequest(real);
+	if (cutOut && !existsSync(real)) {
+		// A cut-out not composed yet: compose its block from the range's plates and masks.
+		try {
+			file = (await ensureSubjectFrame(cutOut.folder, cutOut.frame, ffmpeg)) ?? real;
+		} catch (error) {
+			errors.push(`Could not make the cut-out ${abs}: ${(error as Error).message}`);
+			return route.fulfill({ status: 404 });
+		}
+	}
 	try {
-		const body = await fs.readFile(real);
+		const body = await fs.readFile(file);
 		return route.fulfill({
 			status: 200,
 			body,
@@ -1717,7 +1735,9 @@ function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
 
 /**
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
- * Inserts mode has always used it for its one range, so existing caches stay valid.
+ * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
+ * a layout older builds cannot serve, so they never share a folder with it. Ranges without a
+ * matte are laid out as before and keep their key.
  */
 export function footageCacheKey(input: {
 	src: string;
@@ -1728,7 +1748,9 @@ export function footageCacheKey(input: {
 }): string {
 	const { src, matte, sizes, fps, range } = input;
 	return createHash('sha1')
-		.update(JSON.stringify({ src, matte, sizes, fps, range, boxes: 1 }))
+		.update(
+			JSON.stringify({ src, matte, sizes, fps, range, boxes: 1, ...(matte ? { masks: 1 } : {}) })
+		)
 		.digest('hex')
 		.slice(0, 12);
 }
@@ -2085,34 +2107,35 @@ async function extractFootageRange(
 				path.join(tmp, 'plate', '%06d.jpg')
 			]);
 			if (matte) {
-				await fs.mkdir(path.join(tmp, 'subject'), { recursive: true });
+				// Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
+				// alpha) are composed when a page asks for them (see footage-subject.ts).
+				await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
 				await ffmpeg([
 					'-y',
-					...seek,
-					'-i',
-					src,
 					'-i',
 					matte,
-					'-filter_complex',
+					'-map',
+					'0:v:0',
+					'-vf',
 					// The matte is padded before it is cut to the range, so a matte a frame or two
 					// short holds its last frame even when only the end of the footage is extracted.
-					`[0:v]${pick}[c];[1:v]fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS[m];[c][m]alphamerge,format=rgba`,
+					`fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`,
 					'-frames:v',
 					String(count),
 					'-start_number',
 					String(range.first),
 					'-compression_level',
 					'1',
-					path.join(tmp, 'subject', '%06d.png')
+					path.join(tmp, 'mask', '%06d.png')
 				]);
 			}
 			const written = (await fs.readdir(path.join(tmp, 'plate'))).length;
 			let boxes: (SubjectBox | null)[] | undefined;
 			if (matte) {
-				const cutOuts = (await fs.readdir(path.join(tmp, 'subject'))).length;
-				if (cutOuts !== written)
+				const cutOuts = (await fs.readdir(path.join(tmp, 'mask'))).length;
+				if (cutOuts < written)
 					throw new Error(
-						`Footage "${name}": ${cutOuts} subject frames for ${written} picture frames; the matte does not cover the clips.`
+						`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`
 					);
 				boxes = await matteBoxes(matte, info, fps, range, written);
 			}
@@ -2201,6 +2224,9 @@ export async function matteBoxes(
 	const raw = await ffmpegOutput([
 		'-i',
 		matte,
+		// The same track as the masks.
+		'-map',
+		'0:v:0',
 		'-vf',
 		`fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1}`,
 		'-frames:v',

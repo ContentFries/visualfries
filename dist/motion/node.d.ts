@@ -316,7 +316,9 @@ export declare function probeVideo(file: string): Promise<VideoInfo>;
 export declare const FOOTAGE_MARGIN_SECONDS = 2;
 /**
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
- * Inserts mode has always used it for its one range, so existing caches stay valid.
+ * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
+ * a layout older builds cannot serve, so they never share a folder with it. Ranges without a
+ * matte are laid out as before and keep their key.
  */
 export declare function footageCacheKey(input: {
     src: string;

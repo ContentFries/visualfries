@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.3](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.2...visualfries-v0.15.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* **render:** cut the sound to the same frames as the picture ([#155](https://github.com/ContentFries/visualfries/issues/155)) ([e4aac70](https://github.com/ContentFries/visualfries/commit/e4aac70cbdeeacce94a710dafdb28f7cee137632))
+
 ## [0.15.2](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.1...visualfries-v0.15.2) (2026-12-09)
 
 

@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.2](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.1...visualfries-v0.15.2) (2026-12-09)
+
+
+### Bug Fixes
+
+* **render:** convert and tag finished H.264 as BT.709 ([#157](https://github.com/ContentFries/visualfries/issues/157)) ([b423fec](https://github.com/ContentFries/visualfries/commit/b423fece80cb8fb4fec999a6c86b93dc7602b6cf))
+
+
+### Performance Improvements
+
+* **footage:** make subject frames on request from a grey mask pass ([#158](https://github.com/ContentFries/visualfries/issues/158)) ([bc252cb](https://github.com/ContentFries/visualfries/commit/bc252cbc5f6e41e2f96232939b6f5538b15a9ca0))
+* **render:** opt-in JPEG frame capture for program chunks (--capture jpeg) ([#159](https://github.com/ContentFries/visualfries/issues/159)) ([cc576a9](https://github.com/ContentFries/visualfries/commit/cc576a949fc1cf2ab8d0773d458133459286f6e5))
+
 ## [0.15.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.0...visualfries-v0.15.1) (2026-12-06)
 
 

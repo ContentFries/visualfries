@@ -309,8 +309,41 @@ export function createMotionStage(options: StageOptions) {
 		}
 	}
 
-	/** Seek, repaint, draw. With `capture`, returns a PNG data URL (html-in-canvas mode only). */
-	async function frame(n: number, capture = false): Promise<FrameResult> {
+	let opaque: HTMLCanvasElement | null = null;
+	/**
+	 * The canvas as JPEG, with the same pixels the PNG capture gives the encoder. A JPEG has no
+	 * alpha and the canvas would flatten translucent pixels onto black, while the encoder keeps
+	 * the colour of a PNG pixel and drops its alpha. So the colours are read back unpremultiplied,
+	 * made opaque, and encoded from a second canvas.
+	 */
+	function jpegOf(source: HTMLCanvasElement, from: CanvasRenderingContext2D, quality: number) {
+		const pixels = from.getImageData(0, 0, source.width, source.height);
+		const data = pixels.data;
+		for (let i = 3; i < data.length; i += 4) data[i] = 255;
+		opaque ??= document.createElement('canvas');
+		if (opaque.width !== source.width) opaque.width = source.width;
+		if (opaque.height !== source.height) opaque.height = source.height;
+		opaque.getContext('2d')!.putImageData(pixels, 0, 0);
+		return opaque.toDataURL('image/jpeg', quality);
+	}
+
+	/** The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. */
+	function imageOf(
+		source: HTMLCanvasElement,
+		from: CanvasRenderingContext2D,
+		capture: true | { jpeg: number }
+	) {
+		return capture === true ? source.toDataURL('image/png') : jpegOf(source, from, capture.jpeg);
+	}
+
+	/**
+	 * Seek, repaint, draw. With `capture`, returns a data URL of the frame (html-in-canvas mode
+	 * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1).
+	 */
+	async function frame(
+		n: number,
+		capture: boolean | { jpeg: number } = false
+	): Promise<FrameResult> {
 		const t0 = performance.now();
 		// Force a fresh raster of the whole subtree: Chromium otherwise reuses cached raster for
 		// transform-animated layers and the pixels depend on seek history.
@@ -335,7 +368,7 @@ export function createMotionStage(options: StageOptions) {
 			ctx.drawElementImage!(stage!, 0, 0);
 			await holdoutPass(ctx);
 			await frontPass(ctx);
-			if (capture) image = canvas.toDataURL('image/png');
+			if (capture) image = imageOf(canvas, ctx, capture);
 		}
 		return { frame: n, t, image, paintMs, mode };
 	}

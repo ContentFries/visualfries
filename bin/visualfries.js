@@ -77,7 +77,8 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     holdout, manifest.json with the cut list under each insert; check
                     --export inserts lists what inserts leave to the program render.
                     Video: [--format <WxH>] [--excerpt <id>] [--no-cache] [--stems]
-                    [--chunk-seconds <s>]; --excerpt renders one of the project's "excerpts" as
+                    [--chunk-seconds <s>] [--capture png|jpeg]; --capture jpeg hands frames
+                    to the encoder as JPEG (faster, near-lossless; png by default); --excerpt renders one of the project's "excerpts" as
                     <name>.<id>.mp4; the program is drawn and encoded in chunks of 15 s
                     (--chunk-seconds or "chunkSeconds" in the project), cached in
                     .visualfries/segments/; only changed chunks are drawn again and the video is
@@ -213,6 +214,27 @@ function readFlag(args, name, fallback = undefined) {
 	const index = args.indexOf(name);
 	if (index === -1) return fallback;
 	return args[index + 1] ?? fallback;
+}
+
+/** Flags of the program video that inserts and clip renders do not take. */
+function refuseVideoFlags(args, programMode) {
+	if (hasFlag(args, '--capture'))
+		throw new Error(
+			'--capture picks how the program video hands frames to the encoder; inserts and clips are always captured as PNG (they may keep alpha).'
+		);
+	if (programMode && readFlag(args, '--format') !== undefined)
+		throw new Error(
+			'--format renders the program video in another frame size; inserts take the project size.'
+		);
+}
+
+/** `--capture png|jpeg`; a bare `--capture` is refused rather than read as the default. */
+function captureFlag(args) {
+	if (!hasFlag(args, '--capture')) return undefined;
+	const value = readFlag(args, '--capture');
+	if (value === undefined || value.startsWith('--'))
+		throw new Error('--capture needs a value: png or jpeg.');
+	return value;
 }
 
 function hasFlag(args, name) {
@@ -2188,6 +2210,7 @@ async function motionRenderCommand(args) {
 			jobs: numberFlag(args, '--jobs'),
 			chunkSeconds: numberFlag(args, '--chunk-seconds'),
 			invalidate: readFlag(args, '--invalidate'),
+			capture: captureFlag(args),
 			fresh: hasFlag(args, '--no-cache'),
 			stems: hasFlag(args, '--stems'),
 			onProgress: (msg) => console.error(msg)
@@ -2203,10 +2226,7 @@ async function motionRenderCommand(args) {
 		keepFrames: hasFlag(args, '--keep-frames'),
 		onProgress: (msg) => console.error(msg)
 	};
-	if (programMode && readFlag(args, '--format') !== undefined)
-		throw new Error(
-			'--format renders the program video in another frame size; inserts take the project size.'
-		);
+	refuseVideoFlags(args, programMode);
 	if (!programMode && readFlag(args, '--handles') !== undefined)
 		throw new Error(
 			'--handles adds frames around the inserts of a program (a project with "cuts" or "shots"); here a clip\'s handles are its own "from" and "tail".'

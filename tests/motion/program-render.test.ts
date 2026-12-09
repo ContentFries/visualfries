@@ -650,6 +650,40 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 			expect(existsSync(out(`a.${stem}.wav`))).toBe(false);
 	}, 150_000);
 
+	it('captures as JPEG on request: near the PNG frames, cached apart from them', async () => {
+		const project = await loadMotionProject(file);
+		const png = await renderProgramVideo(project, { output: out('png.mp4') });
+		const jpeg = await renderProgramVideo(project, { output: out('jpeg.mp4'), capture: 'jpeg' });
+		// The capture format is part of the engine hash: nothing drawn as PNG is reused.
+		expect(jpeg.chunks.every((c) => !c.cached)).toBe(true);
+		expect(jpeg.frames).toBe(png.frames);
+		const a = rgb(png.file);
+		const b = rgb(jpeg.file);
+		expect(b.length).toBe(a.length);
+		for (let i = 0; i < png.frames; i++) {
+			expect(bitsOf(frameOf(b, i)), `frame ${i}`).toEqual(bitsOf(frameOf(a, i)));
+			expect(meanDiff(frameOf(a, i), frameOf(b, i)), `frame ${i}`).toBeLessThan(2);
+		}
+		// The same kind of video as from PNG: limited-range BT.709, not full-range JPEG YUV.
+		const tags = (f: string) => {
+			const { pix_fmt, color_range, color_space } = probe(
+				f,
+				'stream=pix_fmt,color_range,color_space'
+			).streams[0];
+			return { pix_fmt, color_range, color_space };
+		};
+		expect(tags(jpeg.file)).toEqual(tags(png.file));
+		expect(tags(jpeg.file).pix_fmt).toBe('yuv420p');
+		const again = await renderProgramVideo(project, { output: out('jpeg.mp4'), capture: 'jpeg' });
+		expect(again.chunks.every((c) => c.cached)).toBe(true);
+		// Each format keeps its own record: the JPEG render left the PNG chunks in the cache.
+		const back = await renderProgramVideo(project, { output: out('png.mp4') });
+		expect(back.chunks.every((c) => c.cached)).toBe(true);
+		await expect(
+			renderProgramVideo(project, { output: out('webp.mp4'), capture: 'webp' as never })
+		).rejects.toThrow(/--capture must be png or jpeg/);
+	}, 150_000);
+
 	it('counts the program segments in `visualfries cache` and --clear drops them', async () => {
 		const cache = (...args: string[]) =>
 			JSON.parse(

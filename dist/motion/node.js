@@ -2126,7 +2126,13 @@ export function ffmpeg(args, input) {
             p.stdin.end();
     });
 }
-/** Video settings of every finished H.264 file: clips, and programs after their one final encode. */
+/**
+ * Video settings of every finished H.264 file: clips, and programs after their one final encode.
+ * BT.709, converted and tagged: players read untagged HD video as BT.709, while ffmpeg converts
+ * the RGB frames to YUV with BT.601 unless the output names a colour space, so an untagged file
+ * showed slightly shifted colours (greens and skin tones most). ffmpeg 7.1 and newer convert to
+ * the colour space the output is tagged with.
+ */
 export const H264_FINAL = [
     '-c:v',
     'libx264',
@@ -2136,6 +2142,14 @@ export const H264_FINAL = [
     'medium',
     '-pix_fmt',
     'yuv420p',
+    '-colorspace',
+    'bt709',
+    '-color_primaries',
+    'bt709',
+    '-color_trc',
+    'bt709',
+    '-color_range',
+    'tv',
     '-movflags',
     '+faststart'
 ];

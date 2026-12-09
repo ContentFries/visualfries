@@ -2150,6 +2150,9 @@ export const H264_FINAL = [
     'bt709',
     '-color_range',
     'tv',
+    // Also in the H.264 stream itself: some ffmpeg builds drop primaries and transfer from an RGB input.
+    '-x264-params',
+    'colorprim=bt709:transfer=bt709:colormatrix=bt709',
     '-movflags',
     '+faststart'
 ];

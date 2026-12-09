@@ -12,15 +12,6 @@ const BT709_Y = 143;
 let dir: string;
 let file: string;
 
-/** Whether the ffmpeg on PATH is 7.1 or newer (a git build without a version counts as new). */
-function ffmpegAtLeast71(): boolean {
-	const out = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' }).stdout ?? '';
-	const m = /ffmpeg version n?(\d+)\.(\d+)/.exec(out);
-	if (!m) return true;
-	const [major, minor] = [Number(m[1]), Number(m[2])];
-	return major > 7 || (major === 7 && minor >= 1);
-}
-
 beforeAll(async () => {
 	dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-h264-colour-'));
 	const png = path.join(dir, 'green.png');
@@ -35,7 +26,7 @@ afterAll(() => fs.rm(dir, { recursive: true, force: true }));
 describe('H264_FINAL colours', () => {
 	it('tags the video BT.709, limited range', () => {
 		const out = spawnSync(
-			'ffprobe',
+			process.env.FFPROBE_PATH || 'ffprobe',
 			[
 				'-v',
 				'error',
@@ -57,28 +48,33 @@ describe('H264_FINAL colours', () => {
 		});
 	});
 
-	// Older ffmpeg tags the output but still converts with BT.601.
-	it.skipIf(!ffmpegAtLeast71())(
-		'converts the RGB frames with the BT.709 matrix it is tagged with',
-		() => {
-			const y = spawnSync(
-				'ffmpeg',
-				[
-					'-v',
-					'error',
-					'-i',
-					file,
-					'-vf',
-					'crop=8:8:28:28',
-					'-f',
-					'rawvideo',
-					'-pix_fmt',
-					'yuv420p',
-					'-'
-				],
-				{ maxBuffer: 1 << 20 }
-			).stdout;
-			expect(Math.abs(y[0] - BT709_Y)).toBeLessThanOrEqual(1);
-		}
-	);
+	it('puts the colours in the MP4 container too (colr box)', async () => {
+		const bytes = await fs.readFile(file);
+		const at = bytes.indexOf('colrnclx');
+		expect(at).toBeGreaterThan(0);
+		// primaries, transfer, matrix: 1 = BT.709 each.
+		expect([...bytes.subarray(at + 8, at + 14)]).toEqual([0, 1, 0, 1, 0, 1]);
+	});
+
+	// Every ffmpeg version: the scale filter names the matrix, so none falls back to BT.601.
+	it('converts the RGB frames with the BT.709 matrix it is tagged with', () => {
+		const y = spawnSync(
+			process.env.FFMPEG_PATH || 'ffmpeg',
+			[
+				'-v',
+				'error',
+				'-i',
+				file,
+				'-vf',
+				'crop=8:8:28:28',
+				'-f',
+				'rawvideo',
+				'-pix_fmt',
+				'yuv420p',
+				'-'
+			],
+			{ maxBuffer: 1 << 20 }
+		).stdout;
+		expect(Math.abs(y[0] - BT709_Y)).toBeLessThanOrEqual(1);
+	});
 });

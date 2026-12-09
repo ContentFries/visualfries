@@ -1057,6 +1057,8 @@ export async function launch() {
         args: CHROMIUM_FLAGS
     });
 }
+/** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
+export const JPEG_QUALITY = 0.95;
 /**
  * Longest a page may take to load a clip or render one frame. A frame normally takes well under a
  * second; past this the page is stuck (a block that never returns, a renderer that stopped).
@@ -1139,19 +1141,23 @@ export async function openStagePage(browser, bundle, target, opts = {}) {
     }
     return {
         mode: info.mode,
-        async capture(frame) {
+        async capture(frame, format = 'png') {
             if (errors.length)
                 throw new Error(`${name} page errors:\n${errors.join('\n')}`);
             let r;
             try {
-                r = await settle(`frame ${frame}`, page.evaluate((n) => window.__vfMotionStage.frame(n, true), frame));
+                r = await settle(`frame ${frame}`, page.evaluate(([n, f]) => window.__vfMotionStage.frame(n, f), [frame, format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true]));
             }
             catch (error) {
                 throw new Error(named(`${name}, frame ${frame}`, error));
             }
             if (r.image)
                 return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
-            return settle(`frame ${frame}`, page.locator('#vf-stage').screenshot({ omitBackground: target.alpha, type: 'png' }));
+            return settle(`frame ${frame}`, page
+                .locator('#vf-stage')
+                .screenshot(format === 'jpeg'
+                ? { type: 'jpeg', quality: Math.round(JPEG_QUALITY * 100) }
+                : { omitBackground: target.alpha, type: 'png' }));
         },
         async check(frames) {
             // One call runs the whole list, so it gets the frame budget per ten frames.

@@ -6,7 +6,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { H264_FINAL, bundleMotionProject, chromiumExecutable, ffmpegFramePipe, launch, motionProgram, pipeFrames } from './node.js';
+import { H264_FINAL, JPEG_QUALITY, bundleMotionProject, chromiumExecutable, ffmpegFramePipe, launch, motionProgram, pipeFrames } from './node.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
@@ -25,10 +25,22 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
  * keyframe, so chunks join by stream copy. No `+faststart` here: the joined video gets it.
  */
 const CHUNK_ENCODE = H264_FINAL.filter((a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags');
+/**
+ * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV
+ * tagged BT.601, so its frames take a second matrix conversion on the way to BT.709: accurate
+ * rounding keeps them as close to the source as PNG frames.
+ */
+function chunkEncode(capture) {
+    if (capture === 'png')
+        return CHUNK_ENCODE;
+    return CHUNK_ENCODE.map((a, i, all) => all[i - 1] === '-vf' ? a.replace(/^scale=/, 'scale=flags=accurate_rnd+full_chroma_int:') : a);
+}
 /** Renders the program of a project with `cuts` or `shots` into one video. */
 export async function renderProgramVideo(loaded, opts) {
     if (opts.jobs !== undefined && !(Number.isInteger(opts.jobs) && opts.jobs > 0))
         throw new Error(`--jobs must be a positive integer, got ${opts.jobs}.`);
+    if (opts.capture !== undefined && opts.capture !== 'png' && opts.capture !== 'jpeg')
+        throw new Error(`--capture must be png or jpeg, got ${opts.capture}.`);
     const t0 = Date.now();
     if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
         throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
@@ -53,7 +65,8 @@ export async function renderProgramVideo(loaded, opts) {
     // Left by a render that was killed before it could clean up.
     await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
     await removeOrphans(path.dirname(file), /^\..+\.partial-(\d+)\.(?:mp4|m4a|wav|(?:speech|sfx|music)\.wav)$/);
-    const engine = await engineHash(opts.invalidate);
+    const capture = opts.capture ?? 'png';
+    const engine = await engineHash(opts.invalidate, capture);
     const chunks = program.chunks.map((c) => {
         const cached = path.join(cacheDir, `${c.hash}-${engine}.mp4`);
         return {
@@ -115,6 +128,7 @@ export async function renderProgramVideo(loaded, opts) {
                 mode = await renderChunks(browser, bundle, program, todo, {
                     jobs: opts.jobs ?? Math.min(6, os.cpus().length),
                     invalidate: opts.invalidate,
+                    capture,
                     schedule: opts.schedule ?? 'auto',
                     log
                 });
@@ -142,7 +156,8 @@ export async function renderProgramVideo(loaded, opts) {
                 await fs.rm(target, { force: true });
         }
         await fs.writeFile(sidecar, resolved);
-        await pruneChunks(cacheDir, recordName(loaded, opts.excerpt), program.format.name, chunks, t0);
+        // A record per capture format, so a render in one format keeps the other's chunks.
+        await pruneChunks(cacheDir, recordName(loaded, opts.excerpt), capture === 'png' ? program.format.name : `${program.format.name}.${capture}`, chunks, t0);
         log(`joined ${chunks.length} chunks (${program.frames} frames) in ${encodeSeconds.toFixed(1)} s${mix ? '' : ' (silent)'}`);
         return {
             file,
@@ -175,7 +190,7 @@ const recordName = (loaded, excerpt) => `${path.basename(loaded.file).replace(/(
  * shots, transitions, built-in blocks), the Svelte and GSAP it is bundled with, the bundler, the
  * browser binary, the stage invalidation, the encoder settings and the ffmpeg that encodes.
  */
-async function engineHash(invalidate) {
+async function engineHash(invalidate, capture = 'png') {
     const hash = createHash('sha1');
     const files = (await fs.readdir(HERE, { recursive: true }))
         .filter((f) => /\.(js|ts|svelte|css)$/.test(f) && !f.endsWith('.d.ts'))
@@ -200,7 +215,9 @@ async function engineHash(invalidate) {
         hash.update('chromium:-');
     hash.update(JSON.stringify({
         invalidate: invalidate ?? null,
-        encode: CHUNK_ENCODE,
+        encode: chunkEncode(capture),
+        // PNG keeps the hash every chunk had before captures had a format.
+        ...(capture === 'png' ? {} : { capture, quality: JPEG_QUALITY }),
         ffmpeg: await ffmpegVersion()
     }));
     return hash.digest('hex').slice(0, 12);
@@ -312,10 +329,10 @@ async function renderChunks(browser, bundle, program, todo, opts) {
             '-framerate',
             String(program.fps),
             '-c:v',
-            'png',
+            opts.capture === 'jpeg' ? 'mjpeg' : 'png',
             '-i',
             'pipe:0',
-            ...CHUNK_ENCODE,
+            ...chunkEncode(opts.capture),
             u.file
         ]);
         const open = async () => {
@@ -323,7 +340,7 @@ async function renderChunks(browser, bundle, program, todo, opts) {
             mode = page.mode;
             return {
                 // Pipe frames count from 0; the page takes program frames.
-                capture: (i) => page.capture(part.startFrame + i),
+                capture: (i) => page.capture(part.startFrame + i, opts.capture),
                 close: async () => {
                     if (abort.signal.aborted)
                         return close(page);
@@ -435,8 +452,8 @@ async function concatCopy(files, fps, output, args) {
 const MTIME_SLACK = 100;
 /**
  * Keeps the intermediates some render of a project in this folder still uses. Each project (and
- * each of its excerpts) and format records the files of its latest render
- * (`<project>[.<excerpt>].<format>.json`); an intermediate no
+ * each of its excerpts), format and capture records the files of its latest render
+ * (`<project>[.<excerpt>].<format>[.jpeg].json`); an intermediate no
  * record names (an edited segment, an older engine) is removed, unless it is newer than this
  * render's start (another render in the folder may still be writing its record). File times
  * come from a coarse kernel clock, up to a few milliseconds behind `Date.now()`: a file written

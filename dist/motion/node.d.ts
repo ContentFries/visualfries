@@ -245,7 +245,8 @@ type PageLike = {
     locator(sel: string): {
         screenshot(opts: {
             omitBackground?: boolean;
-            type?: 'png';
+            type?: 'png' | 'jpeg';
+            quality?: number;
         }): Promise<Buffer>;
     };
     on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
@@ -261,9 +262,17 @@ export type BrowserLike = {
  */
 export declare function chromiumExecutable(): Promise<string | null>;
 export declare function launch(): Promise<BrowserLike>;
+/**
+ * How a page hands over a captured frame: PNG (lossless, the default) or JPEG at
+ * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
+ * opaque frames that go straight into a lossy H.264 encode.
+ */
+export type CaptureFormat = 'png' | 'jpeg';
+/** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
+export declare const JPEG_QUALITY = 0.95;
 export type MotionPage = {
     mode: 'html-in-canvas' | 'dom';
-    capture(frame: number): Promise<Buffer>;
+    capture(frame: number, format?: CaptureFormat): Promise<Buffer>;
     check(frames: number[]): Promise<{
         errors: {
             frame: number;

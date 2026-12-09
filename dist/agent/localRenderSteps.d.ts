@@ -30,6 +30,7 @@ export declare const resolveFrameRanges: (frameIndices: number[], environment: L
     activeRange: FrameRange | null;
     mediaPreparationRange: FrameRange | null;
 };
+export declare const assertRangeFrameRate: (activeRange: FrameRange | null, fps: number, sceneFps: number) => void;
 export declare const resolveRenderTimes: (input: {
     activeRange: FrameRange | null;
     effectiveRanges: FrameRange[];

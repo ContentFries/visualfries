@@ -67,6 +67,15 @@ describe('renderSceneLocally before the browser starts', () => {
 		await expect(renderSceneLocally(baseOptions({ scene: { id: 1 } }))).rejects.toThrow();
 	});
 
+	it('refuses a frame range at another frame rate than the scene has', async () => {
+		// The page seeks frame / scene fps, so frames counted at 20 fps would play the scene
+		// twice as fast while the sound and the encoder run at 20 fps.
+		await expect(renderSceneLocally(baseOptions({ fps: 20 }))).rejects.toThrow(
+			'A frame range renders at the frame rate of the scene (10 fps), not at 20 fps.'
+		);
+		expect(await leftoverRenderDirs()).toEqual([]);
+	});
+
 	it('fails when trim zones remove every requested frame of a video render', async () => {
 		await expect(renderSceneLocally(baseOptions())).rejects.toThrow(
 			'All requested frames are removed by trimZones; no frames to encode.'

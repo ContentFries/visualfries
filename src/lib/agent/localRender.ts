@@ -7,9 +7,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 
 import { recoverSceneAnimations, SceneShape, type Scene } from '../schemas/scene/index.js';
-import { buildLocalMixedAudioTrack, resolveAudioMixRanges } from './audioMixer.js';
+import { buildLocalMixedAudioTrack } from './audioMixer.js';
 import { prepareLocalDeterministicMedia } from './deterministicMedia.js';
-import { resolveEffectiveRenderRanges } from './renderRanges.js';
+import {
+	audioRangesForRenderRanges,
+	resolveEffectiveRenderRanges,
+	type EffectiveRenderRange
+} from './renderRanges.js';
 import { resolveAgentRenderPlan, type AgentRenderPlan } from './renderPlan.js';
 import { discoverSceneFonts } from './sceneFonts.js';
 import { muxAudioWithVideo, PipeFrameEncoder } from './streamingEncoder.js';
@@ -19,6 +23,7 @@ import {
 	buildRenderDiagnostic,
 	buildRendererOptions,
 	buildResolveAliases,
+	assertRangeFrameRate,
 	createFrameWriter,
 	DEFAULT_FRAME_TIMEOUT_MS,
 	DEFAULT_INIT_TIMEOUT_MS,
@@ -95,7 +100,8 @@ export type LocalRenderResult = {
 		| { mode: 'none' | 'frame-sequence' }
 		| { mode: 'image2pipe'; elapsedMs: number; audioMuxed: boolean };
 	audio: {
-		mode: 'none' | 'override' | 'mixed' | 'primary-fallback';
+		/** `silent`: a range render where nothing sounds still gets a silent track of its length. */
+		mode: 'none' | 'override' | 'mixed' | 'silent' | 'primary-fallback';
 		selectedSources: number;
 		skippedSources: number;
 		plannedSources: number;
@@ -419,14 +425,16 @@ const findBrowserExecutable = (explicit?: string): string | undefined => {
 const resolveRenderAudioInput = async (input: {
 	scene: Scene;
 	audioOverride?: string;
-	activeRange: { fromFrame: number; toFrame: number } | null;
-	fps: number;
+	// The frames of a range render, or null for single frames.
+	effectiveRanges: EffectiveRenderRange[] | null;
+	// Frames alone are never encoded, so they need no sound.
+	framesOnly: boolean;
 	tempRoot: string;
 }): Promise<{
 	audioInput?: string;
 	audioMix: LocalRenderResult['audio'];
 }> => {
-	if (input.audioOverride === 'none') {
+	if (input.audioOverride === 'none' || input.framesOnly) {
 		return {
 			audioInput: undefined,
 			audioMix: { mode: 'none', selectedSources: 0, skippedSources: 0, plannedSources: 0 }
@@ -438,7 +446,7 @@ const resolveRenderAudioInput = async (input: {
 			audioMix: { mode: 'override', selectedSources: 1, skippedSources: 0, plannedSources: 1 }
 		};
 	}
-	if (!input.activeRange) {
+	if (!input.effectiveRanges) {
 		const fallback = findPrimaryAudioInput(input.scene);
 		return {
 			audioInput: fallback,
@@ -451,21 +459,17 @@ const resolveRenderAudioInput = async (input: {
 		};
 	}
 
-	const ranges = resolveAudioMixRanges(
-		input.scene,
-		input.activeRange.fromFrame / input.fps,
-		input.activeRange.toFrame / input.fps
-	);
 	const mixed = await buildLocalMixedAudioTrack({
 		scene: input.scene,
-		ranges,
+		ranges: audioRangesForRenderRanges(input.effectiveRanges),
 		workDir: path.join(input.tempRoot, 'audio'),
 		renderId: `visualfries-local-${Date.now()}`
 	});
+	const soundMode = mixed.selectedSources > 0 ? 'mixed' : 'silent';
 	return {
 		audioInput: mixed.audioPath ?? undefined,
 		audioMix: {
-			mode: mixed.audioPath ? 'mixed' : 'none',
+			mode: mixed.audioPath ? soundMode : 'none',
 			selectedSources: mixed.selectedSources,
 			skippedSources: mixed.skippedSources,
 			plannedSources: mixed.plannedSources.length,
@@ -722,6 +726,7 @@ export async function renderSceneLocally(options: LocalRenderOptions): Promise<L
 			options.frameIndices,
 			options.environment
 		);
+		assertRangeFrameRate(activeRange, options.fps, parsed.settings.fps);
 		const effectiveRanges = activeRange
 			? resolveEffectiveRenderRanges({
 					scene: parsed,
@@ -797,8 +802,8 @@ export async function renderSceneLocally(options: LocalRenderOptions): Promise<L
 		const { audioInput, audioMix } = await resolveRenderAudioInput({
 			scene: parsed,
 			audioOverride: options.audioOverride,
-			activeRange,
-			fps: options.fps,
+			effectiveRanges: activeRange ? effectiveRanges : null,
+			framesOnly,
 			tempRoot
 		});
 		const outputPath = path.resolve(options.output);

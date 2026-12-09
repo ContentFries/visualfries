@@ -156,7 +156,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 				scene: SCENE_INFO,
 				output: path.join(dir, 'stream.mp4'),
 				encoded: true,
-				encoding: { mode: 'image2pipe', audioMuxed: false },
+				// A scene without sound still gets a silent track, so chunks join with their sound.
+				encoding: { mode: 'image2pipe', audioMuxed: true },
+				audio: { mode: 'silent', selectedSources: 0, plannedSources: 0 },
 				frames: { count: 6, transport: 'range-binding-stream-encode' },
 				mediaDiagnosticsPath: null,
 				mediaDiagnostics: [],
@@ -165,7 +167,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			expect(result.encoding).toEqual({
 				mode: 'image2pipe',
 				elapsedMs: expect.any(Number),
-				audioMuxed: false
+				audioMuxed: true
 			});
 			expect(result.frames.items.every((item) => item.path === null)).toBe(true);
 			expect((await fs.stat(path.join(dir, 'stream.mp4'))).size).toBeGreaterThan(0);
@@ -207,6 +209,60 @@ describe.skipIf(!hasChromium || !hasFfmpeg || !hasKitConfig)(
 			});
 			expect(result.explanations).toHaveLength(1);
 			expect(result.frames.count).toBe(1);
+		});
+
+		it('mixes exactly as much sound as there is picture when trim zones cut the scene', async () => {
+			// Three pause cuts off the frame grid. Each one used to leave the picture up to two
+			// frames longer than the sound, and the encoder padded the gap with silence at the end.
+			const tone = path.join(dir, 'tone.wav');
+			const made = spawnSync('ffmpeg', [
+				'-v',
+				'error',
+				'-y',
+				'-f',
+				'lavfi',
+				'-i',
+				'sine=frequency=440:duration=4',
+				tone
+			]);
+			expect(made.status).toBe(0);
+			const trimmed = {
+				...scene,
+				id: 'e2e-trim',
+				settings: {
+					...scene.settings,
+					duration: 4,
+					audio: { src: `file://${tone}` },
+					trimZones: [
+						{ start: 0.537, end: 0.95 },
+						{ start: 1.837, end: 2.25 },
+						{ start: 3.137, end: 3.55 }
+					]
+				}
+			};
+			const { result } = await render({
+				scene: trimmed,
+				output: path.join(dir, 'trimmed.mp4'),
+				streamEncode: true,
+				keepFrames: true,
+				frameIndices: Array.from({ length: 40 }, (_, frame) => frame)
+			});
+			const probe = spawnSync('ffprobe', [
+				'-v',
+				'error',
+				'-show_entries',
+				'format=duration',
+				'-of',
+				'csv=p=0',
+				result.audio.path!
+			]);
+			const soundSec = Number(probe.stdout.toString().trim());
+			const pictureSec = result.frames.count / 10;
+
+			// Frames 6-9, 19-22 and 32-35 lie in a zone; rounding the cuts outward kept more.
+			expect(result.frames.count).toBe(28);
+			expect(result.audio.mode).toBe('mixed');
+			expect(Math.abs(soundSec - pictureSec)).toBeLessThan(0.002);
 		});
 
 		it('refuses to stream-encode a request that is not one contiguous range', async () => {

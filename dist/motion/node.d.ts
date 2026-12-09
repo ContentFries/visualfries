@@ -241,6 +241,7 @@ type RouteLike = {
 type PageLike = {
     goto(url: string): Promise<unknown>;
     route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
+    setExtraHTTPHeaders?(headers: Record<string, string>): Promise<void>;
     evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
     locator(sel: string): {
         screenshot(opts: {

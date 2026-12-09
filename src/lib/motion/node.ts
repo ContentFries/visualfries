@@ -2689,7 +2689,14 @@ export function ffmpeg(args: string[], input?: NodeJS.ReadableStream): Promise<v
 	});
 }
 
-/** Video settings of every finished H.264 file: clips, and programs after their one final encode. */
+/**
+ * Video settings of every finished H.264 file: clips, and programs after their one final encode.
+ * BT.709, converted and tagged: players read untagged HD video as BT.709, while ffmpeg converts
+ * the RGB frames to YUV with BT.601 unless told otherwise, so an untagged file showed slightly
+ * shifted colours (greens and skin tones most). The scale filter names the matrix itself, so every
+ * ffmpeg version converts with BT.709 (newer ones would follow the output tags alone, older ones
+ * would not), and setparams tags the frames, which puts the colours in the MP4 container too.
+ */
 export const H264_FINAL = [
 	'-c:v',
 	'libx264',
@@ -2697,8 +2704,22 @@ export const H264_FINAL = [
 	'14',
 	'-preset',
 	'medium',
+	'-vf',
+	'scale=out_color_matrix=bt709:out_range=tv,' +
+		'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv',
 	'-pix_fmt',
 	'yuv420p',
+	'-colorspace',
+	'bt709',
+	'-color_primaries',
+	'bt709',
+	'-color_trc',
+	'bt709',
+	'-color_range',
+	'tv',
+	// Also in the H.264 stream itself: some ffmpeg builds drop primaries and transfer from an RGB input.
+	'-x264-params',
+	'colorprim=bt709:transfer=bt709:colormatrix=bt709',
 	'-movflags',
 	'+faststart'
 ];

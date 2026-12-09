@@ -1,3 +1,4 @@
+import { renderProfile } from './render-profile.js';
 import fs from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import os from 'node:os';
@@ -11,9 +12,9 @@ import {
 	bundleMotionProject,
 	chromiumExecutable,
 	ffmpegFramePipe,
-	launch,
 	motionProgram,
 	pipeFrames,
+	launchPool,
 	type BrowserLike,
 	type BundleResult,
 	type LoadedMotionProject
@@ -211,7 +212,7 @@ export async function renderProgramVideo(
 				opts.excerpt === undefined ? undefined : program
 			);
 			for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
-			const browser = await launch();
+			const browser = await launchPool(Number(process.env.VISUALFRIES_BROWSERS || 1));
 			try {
 				mode = await renderChunks(browser, bundle, program, todo, {
 					jobs: opts.jobs ?? Math.min(6, os.cpus().length),
@@ -223,6 +224,8 @@ export async function renderProgramVideo(
 				await browser.close();
 				await fs.rm(bundle.dir, { recursive: true, force: true });
 			}
+			for (const lineOut of renderProfile.summary()) log(`profile ${lineOut}`);
+			renderProfile.reset();
 		}
 
 		const t1 = Date.now();

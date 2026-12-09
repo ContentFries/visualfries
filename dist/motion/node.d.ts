@@ -261,6 +261,11 @@ export type BrowserLike = {
  */
 export declare function chromiumExecutable(): Promise<string | null>;
 export declare function launch(): Promise<BrowserLike>;
+/**
+ * `n` browser processes behind one `BrowserLike`: pages open on them in turn, so the pages of a
+ * render do not share one renderer and GPU process. One browser for `n` of 1 or less.
+ */
+export declare function launchPool(n: number): Promise<BrowserLike>;
 export type MotionPage = {
     mode: 'html-in-canvas' | 'dom';
     capture(frame: number): Promise<Buffer>;

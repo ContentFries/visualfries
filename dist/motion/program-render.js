@@ -1,3 +1,4 @@
+import { renderProfile } from './render-profile.js';
 import fs from 'node:fs/promises';
 import { existsSync, statSync } from 'node:fs';
 import os from 'node:os';
@@ -6,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { H264_FINAL, bundleMotionProject, chromiumExecutable, ffmpegFramePipe, launch, motionProgram, pipeFrames } from './node.js';
+import { H264_FINAL, bundleMotionProject, chromiumExecutable, ffmpegFramePipe, motionProgram, pipeFrames, launchPool } from './node.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
@@ -110,7 +111,7 @@ export async function renderProgramVideo(loaded, opts) {
             const bundle = await bundleMotionProject(loaded, program.clips, opts.excerpt === undefined ? undefined : program);
             for (const message of bundle.footage.warnings ?? [])
                 log(`warning: ${message}`);
-            const browser = await launch();
+            const browser = await launchPool(Number(process.env.VISUALFRIES_BROWSERS || 1));
             try {
                 mode = await renderChunks(browser, bundle, program, todo, {
                     jobs: opts.jobs ?? Math.min(6, os.cpus().length),
@@ -123,6 +124,9 @@ export async function renderProgramVideo(loaded, opts) {
                 await browser.close();
                 await fs.rm(bundle.dir, { recursive: true, force: true });
             }
+            for (const lineOut of renderProfile.summary())
+                log(`profile ${lineOut}`);
+            renderProfile.reset();
         }
         const t1 = Date.now();
         await join(program, chunks, file, mix ? audioFile : null);

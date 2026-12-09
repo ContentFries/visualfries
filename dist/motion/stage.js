@@ -270,15 +270,21 @@ export function createMotionStage(options) {
         await nextPaint();
         const paintMs = performance.now() - t0;
         let image;
+        let drawMs;
+        let encodeMs;
         if (ctx && canvas) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             ctx.drawElementImage(stage, 0, 0);
             await holdoutPass(ctx);
             await frontPass(ctx);
-            if (capture)
+            const t1 = performance.now();
+            drawMs = t1 - t0 - paintMs;
+            if (capture) {
                 image = canvas.toDataURL('image/png');
+                encodeMs = performance.now() - t1;
+            }
         }
-        return { frame: n, t, image, paintMs, mode };
+        return { frame: n, t, image, paintMs, drawMs, encodeMs, mode };
     }
     /**
      * A holdout insert (`layer: "behind"` in the inserts export): the subject, drawn alone where

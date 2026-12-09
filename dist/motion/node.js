@@ -19,6 +19,7 @@ import { propFiles, resolveProgram } from './program.js';
 import { propFileRefs, resolveMotionProject, withFileUrls } from './resolve.js';
 import { resolveMoment } from './moment.js';
 import { footageFrameRange } from './footage.js';
+import { renderProfile } from './render-profile.js';
 import { buildCleanRange, cleanFolder } from './clean-node.js';
 import { readBlockAnimatable, readBlockEvents } from './animatable.js';
 import { measureSpeechEdges } from './edit-audio.js';
@@ -1057,6 +1058,22 @@ export async function launch() {
     });
 }
 /**
+ * `n` browser processes behind one `BrowserLike`: pages open on them in turn, so the pages of a
+ * render do not share one renderer and GPU process. One browser for `n` of 1 or less.
+ */
+export async function launchPool(n) {
+    if (!(n > 1))
+        return launch();
+    const browsers = await Promise.all(Array.from({ length: Math.floor(n) }, () => launch()));
+    let next = 0;
+    return {
+        newPage: (opts) => browsers[next++ % browsers.length].newPage(opts),
+        close: async () => {
+            await Promise.all(browsers.map((b) => b.close()));
+        }
+    };
+}
+/**
  * Longest a page may take to load a clip or render one frame. A frame normally takes well under a
  * second; past this the page is stuck (a block that never returns, a renderer that stopped).
  */
@@ -1142,15 +1159,29 @@ export async function openStagePage(browser, bundle, target, opts = {}) {
             if (errors.length)
                 throw new Error(`${name} page errors:\n${errors.join('\n')}`);
             let r;
+            const t0 = performance.now();
             try {
                 r = await settle(`frame ${frame}`, page.evaluate((n) => window.__vfMotionStage.frame(n, true), frame));
             }
             catch (error) {
                 throw new Error(named(`${name}, frame ${frame}`, error));
             }
-            if (r.image)
-                return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
-            return settle(`frame ${frame}`, page.locator('#vf-stage').screenshot({ omitBackground: target.alpha, type: 'png' }));
+            const t1 = performance.now();
+            if (renderProfile.enabled) {
+                renderProfile.add('paint', r.paintMs ?? NaN);
+                renderProfile.add('draw', r.drawMs ?? NaN);
+                renderProfile.add('encode', r.encodeMs ?? NaN);
+                const inPage = (r.paintMs ?? 0) + (r.drawMs ?? 0) + (r.encodeMs ?? 0);
+                renderProfile.add('roundtrip', t1 - t0 - inPage, r.image?.length ?? 0);
+            }
+            if (r.image) {
+                const png = Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
+                renderProfile.add('decode', performance.now() - t1, png.length);
+                return png;
+            }
+            const shot = await settle(`frame ${frame}`, page.locator('#vf-stage').screenshot({ omitBackground: target.alpha, type: 'png' }));
+            renderProfile.add('encode', performance.now() - t1, shot.length);
+            return shot;
         },
         async check(frames) {
             // One call runs the whole list, so it gets the frame budget per ten frames.
@@ -1206,12 +1237,18 @@ async function serveAllowed(route, allowed, errors) {
         return route.fulfill({ status: 403 });
     }
     try {
+        const t0 = performance.now();
         const body = await fs.readFile(real);
-        return route.fulfill({
+        const fulfilled = route.fulfill({
             status: 200,
             body,
             contentType: CONTENT_TYPES[path.extname(abs).toLowerCase()] ?? 'application/octet-stream'
         });
+        if (renderProfile.enabled) {
+            await fulfilled;
+            renderProfile.add('serve', performance.now() - t0, body.length);
+        }
+        return fulfilled;
     }
     catch {
         return route.fulfill({ status: 404 });
@@ -2270,7 +2307,9 @@ export async function pipeFrames(frames, jobs, open, sink, opts = {}) {
                 continue;
             }
             ready.delete(next);
+            const t0 = performance.now();
             await sink.write(png);
+            renderProfile.add('sink', performance.now() - t0);
             next++;
             notify();
         }

@@ -4,7 +4,13 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { footageCacheKey, loadMotionProject, prepareFootage } from '../../src/lib/motion/node.js';
+import {
+	ffmpeg,
+	footageCacheKey,
+	loadMotionProject,
+	prepareFootage
+} from '../../src/lib/motion/node.js';
+import { ensureSubjectFrame } from '../../src/lib/motion/footage-subject.js';
 import { footageFrameAt, sourceFrameUrl } from '../../src/lib/motion/footage.js';
 import { footageAt, sourceFrameAt } from '../../src/lib/motion/footage-map.js';
 
@@ -98,6 +104,10 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 			for (const file of plates) {
 				const n = Number(file.slice(0, 6));
 				expect(frameNumber(path.join(folder, 'plate', file))).toBe(n);
+				// Cut-outs are composed on demand, from the plate and the grey mask of the frame.
+				expect(await ensureSubjectFrame(folder, n, ffmpeg)).toBe(
+					path.join(folder, 'subject', file.replace('.jpg', '.png'))
+				);
 				expect(frameNumber(path.join(folder, 'subject', file.replace('.jpg', '.png')))).toBe(n);
 			}
 		}
@@ -111,7 +121,7 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 		expect(shown(30)).toBe(240);
 		expect(shown(59)).toBe(269);
 		expect(sourceFrameAt(clip.footageMap!, 'num', 45)?.frame).toBe(255);
-	});
+	}, 30_000);
 
 	it('runs into handles and holds the edge frame where the source runs out', async () => {
 		await write('handles.vf.json', {
@@ -180,8 +190,9 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 });
 
 describe('legacy footage cache key', () => {
-	it('is unchanged for inserts mode', () => {
-		// Values computed by the key before ranges existed; a change invalidates every cache.
+	it('changes once for ranges with a matte (masks, cut-outs on request) and not without', () => {
+		// Values computed by the key; a change invalidates every cache. With a matte it was
+		// eb1add80b514 before ranges held masks: older builds must not serve those folders.
 		const sizes: ([number, number] | null)[] = [
 			[1000, 1700000000000.5],
 			[200, 1700000000001]
@@ -194,7 +205,7 @@ describe('legacy footage cache key', () => {
 				fps: 30,
 				range: { first: 12, last: 345 }
 			})
-		).toBe('eb1add80b514');
+		).toBe('adc9d2f7d5b7');
 		expect(
 			footageCacheKey({
 				src: '/p/talk.mp4',

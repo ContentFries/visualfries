@@ -58,7 +58,7 @@ A clip's **`audio`** names a footage whose sound is muxed into the rendered clip
 
 `clip.footage.talk` has the footage's `width` and `height` for layout. Frames are loaded before each frame is captured, so stills, checks and renders are frame-accurate in any order.
 
-The first command that needs frames extracts the range the clips use (plus two seconds on each side) into `.visualfries/footage/` next to the project, as JPEG plates and PNG cut-outs, and reuses them until the video, matte, frame rate or range changes. Add `.visualfries/` to `.gitignore`.
+The first command that needs frames extracts the range the clips use (plus two seconds on each side) into `.visualfries/footage/` next to the project, as JPEG plates and, with a matte, grey PNG masks (a PNG cut-out is made from plate and mask the first time a frame shows the speaker cut out), and reuses them until the video, matte, frame rate or range changes. Add `.visualfries/` to `.gitignore`.
 
 ## Follow the subject
 

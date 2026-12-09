@@ -65,6 +65,7 @@ import { holdoutFootage } from './inserts.js';
 import { END_CARD_BLOCK, type ExcerptFootage } from './excerpt.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import type { StageSegment } from './segments.js';
+import { answerFile, contentType, createAssetServer, PAGE_HEADER } from './asset-server.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
@@ -1296,6 +1297,7 @@ type RouteLike = {
 type PageLike = {
 	goto(url: string): Promise<unknown>;
 	route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
+	setExtraHTTPHeaders?(headers: Record<string, string>): Promise<void>;
 	evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 	locator(sel: string): {
 		screenshot(opts: { omitBackground?: boolean; type?: 'png' }): Promise<Buffer>;
@@ -1331,10 +1333,41 @@ export async function launch(): Promise<BrowserLike> {
 		);
 	}
 	const executablePath = findChromium();
-	return chromium.launch({
-		executablePath,
-		args: CHROMIUM_FLAGS
-	}) as unknown as Promise<BrowserLike>;
+	const route = process.env.VISUALFRIES_ASSET_ROUTE === '1';
+	// The page origin stays ${ORIGIN}; Chromium sends its requests to the asset server.
+	const args = route
+		? CHROMIUM_FLAGS
+		: [
+				...CHROMIUM_FLAGS,
+				`--host-resolver-rules=MAP ${new URL(ORIGIN).hostname} 127.0.0.1:${await assets.port()}`
+			];
+	const browser = (await chromium.launch({ executablePath, args })) as BrowserLike;
+	if (!route) servedBrowsers.add(browser);
+	return browser;
+}
+
+/** Serves the files of every render page `launch` opens (see asset-server.ts). */
+const assets = createAssetServer();
+/** Browsers whose pages reach `assets`. */
+const servedBrowsers = new WeakSet<object>();
+
+/**
+ * Lets `page` load the files of `bundle`: from `assets` when its browser reaches it, else through
+ * request interception. Returns the release to call when the page closes.
+ */
+async function serveBundle(
+	browser: BrowserLike,
+	page: PageLike,
+	bundle: Pick<BundleResult, 'roots' | 'files'>,
+	errors: string[]
+): Promise<() => void> {
+	if (servedBrowsers.has(browser) && page.setExtraHTTPHeaders) {
+		const { id, release } = assets.allow(bundle, errors);
+		await page.setExtraHTTPHeaders({ [PAGE_HEADER]: id });
+		return release;
+	}
+	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
+	return () => {};
 }
 
 export type MotionPage = {
@@ -1456,11 +1489,16 @@ export async function openStagePage(
 			onCrash = null;
 		}
 	}
-	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
-	await settle(
-		'loading',
-		page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
-	);
+	const release = await serveBundle(browser, page, bundle, errors);
+	try {
+		await settle(
+			'loading',
+			page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
+		);
+	} catch (error) {
+		release();
+		throw error;
+	}
 	let info: { mode: 'html-in-canvas' | 'dom' };
 	try {
 		info = await settle(
@@ -1471,6 +1509,7 @@ export async function openStagePage(
 			})
 		);
 	} catch (error) {
+		release();
 		throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
 	}
 	return {
@@ -1505,63 +1544,29 @@ export async function openStagePage(
 			for (const e of errors) found.errors.push({ frame: -1, message: e });
 			return found;
 		},
-		close: () => page.close()
+		close: () => {
+			release();
+			return page.close();
+		}
 	};
 }
 
-const CONTENT_TYPES: Record<string, string> = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json',
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.webp': 'image/webp',
-	'.gif': 'image/gif',
-	'.svg': 'image/svg+xml',
-	'.ttf': 'font/ttf',
-	'.otf': 'font/otf',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.mp4': 'video/mp4',
-	'.webm': 'video/webm',
-	'.mp3': 'audio/mpeg',
-	'.wav': 'audio/wav'
-};
-
-/** Serves `${ORIGIN}/@fs/<absolute path>` from disk: only allowed folders and files. */
+/**
+ * Serves `${ORIGIN}/@fs/<absolute path>` from disk through request interception: only allowed
+ * folders and files. Used for browsers `launch` did not start (they cannot reach `assets`), and
+ * with VISUALFRIES_ASSET_ROUTE=1.
+ */
 async function serveAllowed(
 	route: RouteLike,
 	allowed: Pick<BundleResult, 'roots' | 'files'>,
 	errors: string[]
 ) {
-	const { pathname } = new URL(route.request().url());
-	if (!pathname.startsWith('/@fs/')) return route.fulfill({ status: 404 });
-	let abs: string;
-	let real: string;
+	const answer = await answerFile(new URL(route.request().url()).pathname, [allowed]);
+	if (answer.status === 403) errors.push(`Blocked a request outside the project: ${answer.abs}`);
+	if (answer.status !== 200) return route.fulfill({ status: answer.status });
 	try {
-		abs = fileURLToPath(`file://${pathname.slice('/@fs'.length)}`);
-		// Resolve symlinks first, so a link inside the project cannot reach outside it.
-		real = await fs.realpath(abs);
-	} catch {
-		return route.fulfill({ status: 404 });
-	}
-	const realOf = (p: string) => fs.realpath(p).catch(() => p);
-	const realRoots = await Promise.all(allowed.roots.map(realOf));
-	const realFiles = await Promise.all(allowed.files.map(realOf));
-	const inRoot = realRoots.some((root) => real === root || real.startsWith(root + path.sep));
-	if (!inRoot && !realFiles.includes(real)) {
-		errors.push(`Blocked a request outside the project: ${abs}`);
-		return route.fulfill({ status: 403 });
-	}
-	try {
-		const body = await fs.readFile(real);
-		return route.fulfill({
-			status: 200,
-			body,
-			contentType: CONTENT_TYPES[path.extname(abs).toLowerCase()] ?? 'application/octet-stream'
-		});
+		const body = await fs.readFile(answer.file);
+		return route.fulfill({ status: 200, body, contentType: contentType(answer.abs) });
 	} catch {
 		return route.fulfill({ status: 404 });
 	}

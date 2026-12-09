@@ -143,6 +143,12 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 	let sourceUrl15: string;
 	let sourceUrl50: string;
 	let sourceUrl5994: string;
+	// A 20 fps Matroska source (1 ms timestamps), a source with pictures at 0 s and 1 s and then
+	// every 0.1 s, a 120 fps source, and a 30 fps source of 14 s.
+	let sourceUrlMkv20: string;
+	let sourceUrlGap: string;
+	let sourceUrl120: string;
+	let sourceUrl30Long: string;
 
 	type Clip = ReturnType<typeof clip>;
 	const clip = (
@@ -255,6 +261,15 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			['-video_track_timescale', '60000'],
 			"nullsrc=size=64x48:rate=60000/1001:duration=34,geq=lum='mod(N*37+X+Y,256)':cb=128:cr=128"
 		);
+		sourceUrlMkv20 = makeSource('source20.mkv', 20, 5);
+		sourceUrlGap = makeSource('source-gap.mp4', 10, 3, [
+			'-vf',
+			'select=eq(n\\,0)+gte(n\\,10)',
+			'-fps_mode',
+			'vfr'
+		]);
+		sourceUrl120 = makeSource('source120.mp4', 120, 1);
+		sourceUrl30Long = makeSource('source30long.mp4', 30, 14);
 	}, 60_000);
 
 	afterAll(async () => {
@@ -505,18 +520,29 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		// Word-based cuts put `source.startAt` anywhere: 0.0123 s is frame 0.37, 1.517 s is
 		// frame 45.51. A chunk must draw every frame with the picture a render of the whole
 		// scene draws there.
-		type DrawnClip = { sourceStartAt: number; timelineStartAt?: number; url?: string };
+		type DrawnClip = {
+			sourceStartAt: number;
+			sourceEndAt?: number;
+			timelineStartAt?: number;
+			timelineEndAt?: number;
+			url?: string;
+		};
 		const drawn = async (
 			name: string,
 			clipInput: DrawnClip,
 			fromFrame: number,
 			toFrame: number
 		): Promise<Buffer[]> => {
-			const { sourceStartAt, timelineStartAt = 0 } = clipInput;
-			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt, timelineEndAt: 4 };
-			const settings = { fps: FPS, duration: 4 };
-			const component = clip('video', timelineStartAt, 4, sourceStartAt);
-			if (clipInput.url) component.source.url = clipInput.url;
+			const { sourceStartAt, timelineStartAt = 0, timelineEndAt = 4 } = clipInput;
+			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt, timelineEndAt };
+			const settings = { fps: FPS, duration: Math.max(4, timelineEndAt) };
+			const component = clip('video', timelineStartAt, timelineEndAt, sourceStartAt, {
+				source: {
+					url: clipInput.url ?? sourceUrl,
+					startAt: sourceStartAt,
+					...(clipInput.sourceEndAt === undefined ? {} : { endAt: clipInput.sourceEndAt })
+				}
+			});
 			const { picture } = await prepare(name, {
 				settings,
 				layers: [{ id: 'media', components: [component] }],
@@ -650,6 +676,64 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 
 			expect(same).toEqual([true, true, true]);
 		}, 60_000);
+
+		it('draws the pictures of the whole render from a source with millisecond timestamps', async () => {
+			// Matroska counts in 1 ms: a seek to 0.3333 s lands on 0.334 s. Chunks read the source
+			// on its own timestamps, so where a seek lands does not move a picture.
+			const clipInput = { sourceStartAt: 0.012, url: sourceUrlMkv20 };
+			expect(
+				await differingFrames('mkv20', clipInput, { from: 0, to: 90, cuts: [10, 23, 47] })
+			).toEqual([]);
+		}, 120_000);
+
+		it('holds a picture across a gap in the source longer than a quarter second', async () => {
+			// Pictures at 0 s and 1 s: a whole render holds the first one up to scene frame 29.
+			const clipInput = { sourceStartAt: 0, url: sourceUrlGap };
+			expect(
+				await differingFrames('gap', clipInput, { from: 0, to: 60, cuts: [15, 20, 29, 31] })
+			).toEqual([]);
+		}, 120_000);
+
+		it('holds the last picture for a chunk that starts long after it', async () => {
+			// The 50 fps source's last picture lies at 1.12 s; the chunk starts at 1.5 s, where a
+			// whole render still holds it.
+			const clipInput = { sourceStartAt: 0, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-long-after', clipInput, { from: 0, to: 60, cuts: [45] })
+			).toEqual([]);
+		}, 60_000);
+
+		it('starts a run after the source end on the frame grid', async () => {
+			// 120 fps source cut at 0.007-0.090 s, timeline 0.020-0.103 s: a chunk from scene
+			// frame 3 starts after the source end, and holds the picture a whole render pads with.
+			const clipInput = {
+				sourceStartAt: 0.007,
+				sourceEndAt: 0.09,
+				timelineStartAt: 0.02,
+				timelineEndAt: 0.103,
+				url: sourceUrl120
+			};
+			expect(await differingFrames('fps120-end', clipInput, { from: 1, to: 4, cuts: [3] })).toEqual(
+				[]
+			);
+		}, 60_000);
+
+		it('holds the last picture before the source end, never an earlier one', async () => {
+			// A word cut: source 8.836-13.276 s, timeline 2.733-7.173 s. Scene frame 215 asks for
+			// index 399, at or after the source end: it holds picture 398 like frame 214.
+			const clipInput = {
+				sourceStartAt: 8.836,
+				sourceEndAt: 13.276,
+				timelineStartAt: 2.733,
+				timelineEndAt: 7.173,
+				url: sourceUrl30Long
+			};
+			const whole = await drawn('word-cut-end', clipInput, 210, 216);
+			expect(whole[5].equals(whole[4])).toBe(true);
+			expect(
+				await differingFrames('word-cut', clipInput, { from: 82, to: 216, cuts: [214, 215] })
+			).toEqual([]);
+		}, 120_000);
 
 		it('extracts sparse frames the window does not hold in runs of their own', async () => {
 			// Source start 0.02 s (frame 0.6): the window [0, 2) keys frames 1 and 2, the page
@@ -839,7 +923,7 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 					extractionTimeoutMs: 500
 				})
 			).rejects.toThrow(
-				'[visualfries deterministic media][stuck:fast] ffmpeg timed out: no result for 500 ms.'
+				'[visualfries deterministic media][stuck] ffmpeg timed out: no result for 500 ms.'
 			);
 		} finally {
 			server.closeAllConnections();

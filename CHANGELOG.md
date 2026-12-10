@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file. See [Conven
 
 ### Features
 
+* **footage:** footage `src` and `matte` may be https URLs; a render reads only the byte ranges it draws, with a shipped probe (`visualfries probe --write`) ([#165](https://github.com/ContentFries/visualfries/issues/165)) ([65c48b1](https://github.com/ContentFries/visualfries/commit/65c48b1))
 * **render:** --chunks draws only some chunks into the segment cache ([#164](https://github.com/ContentFries/visualfries/issues/164)) ([1760591](https://github.com/ContentFries/visualfries/commit/1760591c0d0954a8a67b2c177dbaecc69f58cfc1))
 
 

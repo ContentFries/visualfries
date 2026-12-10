@@ -74,7 +74,7 @@ describe('frameWindow', () => {
 });
 
 describe('probeVideo seekable', () => {
-	it('seeks an MP4 from zero, not MPEG-TS, a delayed video or a variable rate', async () => {
+	it('seeks an MP4 from zero, not MPEG-TS, a delayed video, a late start or a variable rate', async () => {
 		const video = ['-f', 'lavfi', '-i', 'testsrc=s=64x36:r=25:d=2'];
 		const mp4 = ffmpeg('a.mp4', video);
 		const ts = ffmpeg('a.ts', video);
@@ -82,6 +82,11 @@ describe('probeVideo seekable', () => {
 		const delayed = ffmpeg('d.mp4', [
 			...['-f', 'lavfi', '-i', 'anullsrc=d=2', '-itsoffset', '0.08', '-i', mp4],
 			...['-map', '0:a', '-map', '1:v', '-c:v', 'copy', '-c:a', 'aac', '-shortest']
+		]);
+		// Half a millisecond late: kept timestamps round to another frame in the fps filter.
+		const late = ffmpeg('l.mp4', [
+			...['-i', mp4, '-c', 'copy', '-movie_timescale', '1000000'],
+			...['-video_track_timescale', '1000000', '-output_ts_offset', '0.0005']
 		]);
 		// A tick per frame with a frame left out every 31: not constant, though off by one tick.
 		const gaps = ffmpeg('g.mp4', [
@@ -91,6 +96,7 @@ describe('probeVideo seekable', () => {
 		expect((await probeVideo(mp4)).seekable).toBe(true);
 		expect((await probeVideo(ts)).seekable).toBe(false);
 		expect((await probeVideo(delayed)).seekable).toBe(false);
+		expect((await probeVideo(late)).seekable).toBe(false);
 		const vfr = await probeVideo(gaps);
 		expect([vfr.constant, vfr.seekable]).toEqual([false, false]);
 	}, 60_000);

@@ -1617,8 +1617,9 @@ export type VideoInfo = {
 	constant: boolean;
 	/**
 	 * An input seek reaches any frame: a constant rate in an indexed MP4 or MOV whose video starts
-	 * at zero with the file, so its kept timestamps (`-copyts`) are the ones a decode from the start
-	 * sees. MPEG-TS seeks by bytes and misses by many frames.
+	 * at exactly zero with the file, so its kept timestamps (`-copyts`) are the ones a decode from
+	 * the start sees. Even half a millisecond can move a frame across the `fps` filter's rounding.
+	 * MPEG-TS seeks by bytes and misses by many frames.
 	 */
 	seekable: boolean;
 };
@@ -1704,7 +1705,7 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		'-select_streams',
 		'v:0',
 		'-show_entries',
-		'stream=width,height,r_frame_rate,time_base,start_time:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
+		'stream=width,height,r_frame_rate,time_base,start_pts:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
 	]);
 	const stream = info.streams?.[0];
 	if (!stream) throw new Error(`No video stream in ${file}`);
@@ -1738,8 +1739,8 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		seekable:
 			constant &&
 			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
-			Math.abs(Number(stream.start_time)) < 1e-3 &&
-			Math.abs(Number(info.format?.start_time)) < 1e-3
+			Number(stream.start_pts) === 0 &&
+			Number(info.format?.start_time) === 0
 	};
 }
 
@@ -2137,6 +2138,9 @@ async function extractFootageRange(
 				...window.input,
 				'-i',
 				src,
+				// The track probeVideo described.
+				'-map',
+				'0:v:0',
 				'-vf',
 				pick,
 				'-frames:v',

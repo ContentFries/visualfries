@@ -373,8 +373,9 @@ describe.skipIf(!hasFfmpeg)('clean plates in the footage cache', () => {
 			const cuts = (await fs.readFile(log, 'utf8'))
 				.split('\n')
 				.filter((line) => line.includes('setpts=PTS-STARTPTS'));
-			// The plates, the masks, the subject boxes and the matte under the clean plates.
-			expect(cuts).toHaveLength(4);
+			// The plates, the masks and the subject boxes. The clean plates read the masks, as
+			// images, and cut nothing out of a video.
+			expect(cuts).toHaveLength(3);
 			for (const line of cuts) expect(line).toContain(' -fps_mode passthrough ');
 		} finally {
 			if (before === undefined) delete process.env.FFMPEG_PATH;

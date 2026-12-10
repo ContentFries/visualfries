@@ -57,7 +57,10 @@ export async function cachedProbe(
 		.digest('hex')
 		.slice(0, 16);
 	const file = path.join(dir, '.visualfries', 'probe', `${key}.json`);
-	const cached = await fs.readFile(file, 'utf8').then(JSON.parse, () => null);
+	const cached = await fs
+		.readFile(file, 'utf8')
+		.then(JSON.parse)
+		.catch(() => null); // no file, or one cut short: probe again
 	if (cached) return cached;
 	const found = await probe(source);
 	// A cache that cannot be written (read-only, shared) costs the next run a probe.

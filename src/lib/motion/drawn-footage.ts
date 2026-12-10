@@ -1,6 +1,6 @@
 import { footageAt, mergeRanges, type FootageMap, type FrameRange } from './footage-map.js';
 import type { ResolvedProgram } from './program.js';
-import { stagedShots } from './segments.js';
+import { clipShowRange, stagedShots } from './segments.js';
 import { awayMovesDuring } from './shots/index.js';
 import { SUBJECT_SMOOTH } from './shots/layout.js';
 
@@ -15,8 +15,11 @@ const endOf = (s: Span) => s.startFrame + s.frames;
  * Besides the frames the spans show, a frame reads:
  * - the transition windows it is in, with the frame before each (a clip holds its last or first
  *   frame through a window);
- * - every shot of `measured` that decides its layout, whole: a shot framed by the head frames the
+ * - every shot of `whole` that decides its layout, whole: a shot framed by the head frames the
  *   one head size it measures over all of its frames (`shotHead`; see `wholeShotReads`);
+ * - every clip of `whole` it shows, whole: a block that reads the subject may read it at any
+ *   frame of its clip (a piece frozen at the clip's start, `clip.subject(name, 0)`; see
+ *   `subjectClips`);
  * - the subject around each of those source frames: the smoothing window, taken four times over.
  *   How high the head gets smooths twice (`headTopOf`), and a frame just past an extracted range
  *   holds the range's edge, which must be the edge the whole program's range has;
@@ -27,10 +30,11 @@ const endOf = (s: Span) => s.startFrame + s.frames;
  * whole program does not have must be missing here as well, or the two would measure apart.
  */
 export function drawnFootage(
-	program: Pick<ResolvedProgram, 'fps' | 'shots' | 'transitions'>,
+	program: Pick<ResolvedProgram, 'fps' | 'shots' | 'clips' | 'transitions'>,
 	map: FootageMap,
 	spans: Span[],
-	measured: Set<string>,
+	/** Ids of the shots and clips read over their whole length. */
+	whole: Set<string>,
 	margins: Record<string, number> = {}
 ): Record<string, FrameRange[]> {
 	const reach = 4 * Math.round(SUBJECT_SMOOTH * program.fps);
@@ -48,9 +52,13 @@ export function drawnFootage(
 		show(from, to);
 		const here = { startFrame: from, frames: to - from };
 		for (const shot of stagedShots(program.shots, program.transitions, here)) {
-			if (measured.has(shot.id)) show(shot.startFrame, endOf(shot));
+			if (whole.has(shot.id)) show(shot.startFrame, endOf(shot));
 			for (const { look } of awayMovesDuring(shot.away, here))
 				if (look) (found[look.source] ??= []).push({ first: look.first, last: look.last });
+		}
+		for (const clip of program.clips) {
+			const on = clipShowRange(clip, program.transitions);
+			if (whole.has(clip.id) && on.from < to && on.until > from) show(on.from, on.until);
 		}
 	}
 	for (const f of frames)

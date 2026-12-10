@@ -63,7 +63,22 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 				{ id: 'close', shot: 'punch', from: 7, until: 10, params: { headroom: 0.08 } },
 				{ id: 'wide2', shot: 'full', from: 10, until: 'end' }
 			],
-			clips: [{ id: 'label', block: 'Label.svelte', from: 6.5, until: 8.5, props: { text: 'ONE' } }]
+			clips: [
+				{ id: 'label', block: 'Label.svelte', from: 6.5, until: 8.5, props: { text: 'ONE' } },
+				// A piece of the speaker frozen at the clip's start, which the last chunk (16–18 s)
+				// shows, more than the smoothing's two seconds from where it was taken.
+				{
+					id: 'piece',
+					block: '@visualfries/subject',
+					from: 12.5,
+					until: 17.9,
+					props: { region: { above: 0.4 }, hole: false },
+					keys: [
+						{ at: 12.5, x: 0 },
+						{ at: 17.9, x: 120 }
+					]
+				}
+			]
 		});
 	};
 
@@ -162,7 +177,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		process.env.FFPROBE_PATH = path.join(root, 'no-ffprobe');
 		try {
 			// Two chunks of nine: the push between the cuts, the close shot and the label.
-			const drawn = await renderProgramChunks(await machine('worker'), { chunks: '3-4' });
+			const worker = await machine('worker');
+			const drawn = await renderProgramChunks(worker, { chunks: '3-4' });
 			expect(drawn.chunks.map((c) => [c.index, c.cached])).toEqual([
 				[3, false],
 				[4, false]
@@ -173,15 +189,19 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			expect(whole).toBe(false);
 			expect(sent).toBeLessThan(total * 0.25);
 
+			// The last chunk shows the piece frozen 3.5 s before it: that frame is read too.
+			const late = await renderProgramChunks(worker, { chunks: '8' });
+			expect(late.chunks.map((c) => [c.index, c.cached])).toEqual([[8, false]]);
+
 			// The machine that joins has its own links: it finds the chunks under the same names,
 			// draws the rest, and the video shows the frames a render of the files shows.
 			const join = await machine('join');
 			await fs.mkdir(segments('join'), { recursive: true });
-			for (const c of drawn.chunks)
+			for (const c of [...drawn.chunks, ...late.chunks])
 				await fs.copyFile(c.file, path.join(segments('join'), path.basename(c.file)));
 			const joined = await renderProgramVideo(join, { output: path.join(root, 'join', 'out') });
 			expect(joined.chunks.map((c) => c.cached)).toEqual(
-				joined.chunks.map((_, i) => i === 3 || i === 4)
+				joined.chunks.map((_, i) => i === 3 || i === 4 || i === 8)
 			);
 			expect(rgb(joined.file).equals(rgb(files.file))).toBe(true);
 		} finally {

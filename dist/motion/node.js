@@ -1597,7 +1597,12 @@ async function extractFootage(loaded, clips, drawn, only) {
         wanted = mergeRanges(unite(wanted, whole.wanted), gap);
     // An excerpt's ranges are already its own.
     if (only && !excerpt) {
-        const read = drawnFootage(program, map, only, wholeShotReads(program), footageMargins(loaded, sources));
+        const { subjectClips } = await import('./matte-project.js');
+        const whole = new Set([
+            ...wholeShotReads(program),
+            ...(await subjectClips(loaded.dir, program))
+        ]);
+        const read = drawnFootage(program, map, only, whole, footageMargins(loaded, sources));
         for (const s of sources.filter((s) => isUrl(s.src) || (s.matte && isUrl(s.matte))))
             wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
     }

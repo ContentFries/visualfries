@@ -75,6 +75,16 @@ describe('the probe cache', () => {
 		expect(probed).toHaveLength(2);
 	});
 
+	it('probes again when its cached file cannot be read as JSON', async () => {
+		const { probed, probe } = counting();
+		const url = 'https://cdn.example.com/cut.mp4';
+		await cachedProbe(dir, url, probe);
+		const kept = path.join(dir, '.visualfries', 'probe');
+		for (const f of await fs.readdir(kept)) await fs.writeFile(path.join(kept, f), '{"frames":');
+		expect(await cachedProbe(dir, url, probe)).toEqual(PROBE);
+		expect(probed).toHaveLength(2);
+	});
+
 	it('reads the probes a project ships beside it', async () => {
 		const project = path.join(dir, 'talk.vf.json');
 		expect(probeFileOf(project)).toBe(path.join(dir, 'talk.probe.json'));
@@ -104,13 +114,16 @@ describe('the footage a chunk reads', () => {
 				{ id: 'close', shot: 'punch', from: 15, until: 20, params: { headroom: 0.08 } },
 				{ id: 'wide2', shot: 'full', from: 20, until: 'end' }
 			],
-			clips: []
+			// Program 660–779 (source 1860–1979): a piece of the speaker frozen at the clip's start.
+			clips: [
+				{ id: 'piece', block: '@visualfries/subject', from: 22, until: 26, props: { hole: false } }
+			]
 		}),
 		{ words: null, sources: { talk: { ...source, matte: true } } }
 	);
 	const map = footageMap(program);
-	const read = (startFrame: number, frames: number, measured = wholeShotReads(program)) =>
-		drawnFootage(program, map, [{ startFrame, frames }], measured).talk;
+	const read = (startFrame: number, frames: number, whole = wholeShotReads(program)) =>
+		drawnFootage(program, map, [{ startFrame, frames }], whole).talk;
 
 	it('resolves the fixture', () => {
 		expect(program.diagnostics.filter((d) => d.level === 'error')).toEqual([]);
@@ -138,6 +151,14 @@ describe('the footage a chunk reads', () => {
 		// Program 420–479 shows source 1620–1679; the close shot is program 450–599.
 		expect(read(420, 60)).toEqual([{ first: 1560, last: 1859 }]);
 		expect(read(420, 60, new Set())).toEqual([{ first: 1560, last: 1739 }]);
+	});
+
+	it('takes a clip that reads the subject whole, from its first frame', () => {
+		// Program 720–779 shows source 1920–1979; the clip froze the speaker at source 1860.
+		expect(read(720, 60, new Set())).toEqual([{ first: 1860, last: 2039 }]);
+		expect(read(720, 60, new Set(['piece']))).toEqual([{ first: 1800, last: 2039 }]);
+		// A chunk the clip is not on screen in reads nothing of it.
+		expect(read(780, 60, new Set(['piece']))).toEqual([{ first: 1920, last: 2099 }]);
 	});
 
 	it('reaches a footage margin wider than the smoothing', () => {

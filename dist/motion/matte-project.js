@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { mergeRanges } from './footage-map.js';
-import { matteReads, planMatteRanges, rangeSeconds, rangesFileOf, rangesFileProblem, toFootageFrames, uncovered } from './matte-use.js';
+import { matteReads, planMatteRanges, propsReadSubject, rangeSeconds, rangesFileOf, rangesFileProblem, toFootageFrames, uncovered } from './matte-use.js';
 import { blockFile, FOOTAGE_MARGIN_SECONDS, probeVideo } from './node.js';
 import { resolveProgram } from './program.js';
 import { createRangeMatte, fileFingerprint, realPath } from './matte.js';
@@ -83,6 +83,26 @@ export async function blockReadsSubject(dir, block) {
     };
     return visit(blockFile(dir, block));
 }
+/** The blocks of a program's clips that draw or measure the subject (see `blockReadsSubject`). */
+async function subjectBlocks(dir, program) {
+    const reading = new Set();
+    for (const block of new Set(program.clips.map((c) => c.block)))
+        if (await blockReadsSubject(dir, block))
+            reading.add(block);
+    return reading;
+}
+/**
+ * The clips of a program that read the subject (their block does, or their props name it), by
+ * id. Such a clip may read the footage at any of its frames, not only the one it draws: a piece
+ * frozen at the clip's start (`<Subject freeze>`), the head where the clip began
+ * (`clip.subject(name, 0)`).
+ */
+export async function subjectClips(dir, program) {
+    const reading = await subjectBlocks(dir, program);
+    return program.clips
+        .filter((c) => reading.has(c.block) || propsReadSubject(c.props))
+        .map((c) => c.id);
+}
 /**
  * Program frames an inserts export with `handles` draws holdouts over: each clip behind the
  * speaker, widened by its handles (as `planInserts` widens it).
@@ -97,11 +117,7 @@ function holdoutWindows(program, handles) {
     });
 }
 async function programReads(loaded, program, extra) {
-    const blocks = [...new Set(program.clips.map((c) => c.block))];
-    const reading = new Set();
-    for (const block of blocks)
-        if (await blockReadsSubject(loaded.dir, block))
-            reading.add(block);
+    const reading = await subjectBlocks(loaded.dir, program);
     const fps = loaded.project.fps;
     const margins = Object.fromEntries(Object.entries(loaded.project.footage ?? {}).map(([name, spec]) => [
         name,

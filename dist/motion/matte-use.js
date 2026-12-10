@@ -97,7 +97,7 @@ function framingReads(program, map) {
  * Whether a clip's props name the subject or the clean plate (`"layer": "subject"` handed to a
  * block that passes it on to `<Footage>`). Any mention counts, as in a block's files.
  */
-const propsReadSubject = (props) => /subject|clean/i.test(JSON.stringify(props) ?? '');
+export const propsReadSubject = (props) => /subject|clean/i.test(JSON.stringify(props) ?? '');
 /**
  * Whether a shot reads the matte over its whole length: its framing followed a made-up subject,
  * it needs the matte, or it keeps room above the head (`headroom`), which backs the shot off for

@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { blockImports, bundleOptions, ffmpeg, matteBoxes, missingPackages, motionProgram, openFootageSource, originUrl, ownModule, pageAssets, programRanges } from './node.js';
+import { blockImports, bundleOptions, ffmpeg, matteBoxes, missingPackages, motionProgram, NO_SEEK, openFootageSource, originUrl, ownModule, pageAssets, programRanges } from './node.js';
 import { assertProgramRenders } from './program-node.js';
 import { encodeProgramMix } from './audio.js';
 import { footageMap } from './footage-map.js';
@@ -87,7 +87,7 @@ async function wholeBoxes(proxy, source, fps) {
     if (existsSync(file))
         return JSON.parse(await fs.readFile(file, 'utf8'));
     const range = { first: 0, last: Math.max(0, source.total - 1) };
-    const boxes = await matteBoxes(source.matte, source.info, fps, range, source.total);
+    const boxes = await matteBoxes(source.matte, source.info, fps, range, source.total, NO_SEEK);
     await fs.writeFile(file, JSON.stringify(boxes));
     return boxes;
 }

@@ -319,15 +319,29 @@ export type VideoInfo = {
     duration: number;
     /** False when the frame intervals are not all equal (variable frame rate, dropped frames). */
     constant: boolean;
+    /**
+     * An input seek reaches any frame: a constant rate in an indexed MP4 or MOV whose file starts
+     * at zero, so its kept timestamps (`-copyts`) are the ones a decode from the start sees.
+     * MPEG-TS seeks by bytes and misses by many frames. A source under one frame a second is not
+     * seeked: the frame showing at a range's start can lie before the seek's lead.
+     */
+    seekable: boolean;
+    /** Seconds from the file's start to the first frame (the sound often starts first). */
+    start: number;
 };
+/** What `frameWindow` needs to know of a video. */
+export type SeekableVideo = Pick<VideoInfo, 'seekable' | 'start'>;
+/** A video read from its first frame. */
+export declare const NO_SEEK: SeekableVideo;
 export declare function probeVideo(file: string): Promise<VideoInfo>;
 /** Default seconds extracted around the clips, for `offset` and delayed copies. */
 export declare const FOOTAGE_MARGIN_SECONDS = 2;
 /**
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
- * a layout older builds cannot serve, so they never share a folder with it. Ranges without a
- * matte are laid out as before and keep their key.
+ * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
+ * extracted by earlier seeks could hold a neighbouring frame (`-ss first/fps` at 29.97 over
+ * 30000/1001), so none of them is reused.
  */
 export declare function footageCacheKey(input: {
     src: string;
@@ -342,8 +356,10 @@ export type FootageSource = {
     matte: string | null;
     info: VideoInfo;
     sizes: ([number, number] | null)[];
-    /** Same constant frame rate as the project: footage frames are program frames. */
+    /** Same constant frame rate as the project: footage frames are program frames (for `total`). */
     direct: boolean;
+    /** How the matte is seeked (see `frameWindow`). */
+    matteVideo: SeekableVideo;
     total: number;
     /** How the clean plates are made; null: none. */
     clean: CleanSpec | null;
@@ -373,6 +389,29 @@ export declare function programRanges(loaded: LoadedMotionProject, map: FootageM
  */
 export declare function cleanPlateWarnings(loaded: LoadedMotionProject): Promise<string[]>;
 /**
+ * Output options that write every frame the filters pass, once. Images and raw video are written
+ * at a constant rate, and after `setpts` ffmpeg 7 no longer knows the rate and takes 25 fps: a
+ * 30 fps range lost every sixth frame and a 24 fps one repeated every 24th. ffmpeg 8 keeps the
+ * rate through `setpts`.
+ */
+export declare const EVERY_FRAME: string[];
+/**
+ * How ffmpeg reads program frames `first`–`last` of a video at `fps`: input options and a filter
+ * that keeps the range, for after `fps=`. A seekable video (`VideoInfo.seekable`) is entered with
+ * an input seek shortly before the range. Its timestamps are kept (`-copyts`), so the fps filter
+ * puts every frame in the same program frame as a decode from the start does, and the range is
+ * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
+ * that starts after its file (sound first) has its first program frame where the fps filter
+ * rounds that start to, and the window moves with it.
+ */
+export declare function frameWindow(range: {
+    first: number;
+    last: number;
+}, fps: number, video: SeekableVideo): {
+    input: string[];
+    pick: string;
+};
+/**
  * Bounding box of the subject in every extracted frame, measured on a downscaled matte
  * (white above half = subject). Frames without a subject get null.
  */
@@ -382,7 +421,7 @@ export declare function matteBoxes(matte: string, info: {
 }, fps: number, range: {
     first: number;
     last: number;
-}, count: number): Promise<(SubjectBox | null)[]>;
+}, count: number, video: SeekableVideo): Promise<(SubjectBox | null)[]>;
 /** Subject box of one greyscale matte frame, in 0–1 coordinates. Exported for tests. */
 export declare function measureSubject(gray: Uint8Array, w: number, h: number): SubjectBox | null;
 export type StillRequest = {

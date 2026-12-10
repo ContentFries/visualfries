@@ -2150,6 +2150,7 @@ async function extractFootageRange(
 				src,
 				'-vf',
 				pick,
+				...EVERY_FRAME,
 				'-frames:v',
 				String(count),
 				'-start_number',
@@ -2174,6 +2175,7 @@ async function extractFootageRange(
 					// The matte is padded before it is cut to the range, so a matte a frame or two
 					// short holds its last frame even when only the end of the footage is extracted.
 					`fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+					...EVERY_FRAME,
 					'-frames:v',
 					String(count),
 					'-start_number',
@@ -2277,6 +2279,14 @@ const BOX_SAMPLE_WIDTH = 160;
 const SEEK_LEAD_SECONDS = 2;
 
 /**
+ * Output options that write every frame the filters pass, once. Images and raw video are written
+ * at a constant rate, and after `setpts` ffmpeg 7 no longer knows the rate and takes 25 fps: a
+ * 30 fps range lost every sixth frame and a 24 fps one repeated every 24th. ffmpeg 8 keeps the
+ * rate through `setpts`.
+ */
+export const EVERY_FRAME = ['-fps_mode', 'passthrough'];
+
+/**
  * How ffmpeg reads program frames `first`–`last` of a video at `fps`: input options and a filter
  * that keeps the range, for after `fps=`. A seekable video (`VideoInfo.seekable`) is entered with
  * an input seek shortly before the range. Its timestamps are kept (`-copyts`), so the fps filter
@@ -2325,6 +2335,7 @@ export async function matteBoxes(
 		'0:v:0',
 		'-vf',
 		`fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+		...EVERY_FRAME,
 		'-frames:v',
 		String(count),
 		'-f',

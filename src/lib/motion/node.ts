@@ -1615,7 +1615,19 @@ export type VideoInfo = {
 	duration: number;
 	/** False when the frame intervals are not all equal (variable frame rate, dropped frames). */
 	constant: boolean;
+	/**
+	 * A fast input seek lands on the frame it aims at: a constant rate in an indexed MP4 or MOV
+	 * whose video starts with the file (input `-ss` counts from the file's start, not the
+	 * video's). MPEG-TS seeks by bytes and misses by many frames.
+	 */
+	seekable: boolean;
 };
+
+/** Frames of `info` are program frames at `fps` and a fast input seek reaches them exactly. */
+export const seeksAtRate = (info: VideoInfo, fps: number) =>
+	// 29.97 for 30000/1001 is 3e-5 off: a tenth of a frame after an hour, under the quarter frame
+	// `seekToFrame` keeps in hand.
+	info.seekable && Math.abs(info.fps - fps) < 5e-5;
 
 function ffprobeJson(file: string, args: string[]): Promise<any> {
 	return new Promise((resolve, reject) => {
@@ -1698,7 +1710,7 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		'-select_streams',
 		'v:0',
 		'-show_entries',
-		'stream=width,height,r_frame_rate,time_base:stream_side_data=rotation:stream_tags=rotate'
+		'stream=width,height,r_frame_rate,time_base,start_time:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
 	]);
 	const stream = info.streams?.[0];
 	if (!stream) throw new Error(`No video stream in ${file}`);
@@ -1727,7 +1739,11 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		fps,
 		frames: pts.length,
 		duration: (pts[pts.length - 1] - pts[0]) * timeBase + 1 / fps,
-		constant
+		constant,
+		seekable:
+			constant &&
+			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
+			Math.abs(Number(stream.start_time) - Number(info.format?.start_time)) < 1e-3
 	};
 }
 
@@ -1827,17 +1843,16 @@ export async function openFootageSource(
 	let matteDirect = false;
 	if (matte) {
 		const m = await probeVideo(matte);
-		matteDirect = m.constant && Math.abs(m.fps - fps) < 0.01;
+		matteDirect = seeksAtRate(m, fps);
 		// Two frames of difference are allowed; the epsilon absorbs float rounding.
 		if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
 			throw new Error(
 				`Footage "${name}": the matte is ${m.duration.toFixed(2)} s long, the video ${info.duration.toFixed(2)} s. Make the matte from this video (visualfries matte).`
 			);
 	}
-	// Same constant frame rate as the project: footage frames are program frames and a fast
-	// input seek is exact. Otherwise decode from the start so the rate conversion keeps one
-	// phase whatever range is extracted.
-	const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
+	// Footage frames are program frames and a fast input seek is exact. Otherwise decode from
+	// the start so the rate conversion keeps one phase whatever range is extracted.
+	const direct = seeksAtRate(info, fps);
 	const total = direct ? info.frames : Math.round(info.duration * fps);
 	const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
 	const sizes = stats.map((st) => (st ? ([st.size, st.mtimeMs] as [number, number]) : null));
@@ -2110,7 +2125,7 @@ async function extractFootageRange(
 		await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
 		try {
 			const count = range.last - range.first + 1;
-			const seek = direct ? ['-ss', (range.first / fps).toFixed(6)] : [];
+			const seek = direct ? seekToFrame(range.first, fps) : [];
 			const pick = direct
 				? `fps=${fps}`
 				: `fps=${fps},trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`;
@@ -2192,7 +2207,14 @@ async function extractFootageRange(
 	// Boxes measured by an earlier `measureSubject` (before heads had a size): measure them again
 	// in place, keeping the frames (the cache key, and so every cached frame, stays valid).
 	if (matte && done.boxes && done.measure !== BOX_MEASURE) {
-		done.boxes = await matteBoxes(matte, info, fps, range, done.last - done.first + 1, source.matteDirect);
+		done.boxes = await matteBoxes(
+			matte,
+			info,
+			fps,
+			range,
+			done.last - done.first + 1,
+			source.matteDirect
+		);
 		done.measure = BOX_MEASURE;
 		const tmp = path.join(dir, `done.json.tmp-${process.pid}-${randomUUID()}`);
 		// A cache that cannot be written (read-only, shared) keeps the new boxes for this run.
@@ -2233,6 +2255,16 @@ const BOX_MEASURE = 2;
 /** Width of the downscaled matte the subject boxes are measured on. */
 const BOX_SAMPLE_WIDTH = 160;
 
+/**
+ * An input seek that makes `frame` the first frame ffmpeg decodes. It lands a quarter frame
+ * early: a project fps that only approximates the source rate (29.97 for 30000/1001) puts the
+ * exact time just after the frame once the recording is long, and the seek then drops it. Half a
+ * frame early is too much: with a sound track the fps filter then repeats the first frame.
+ */
+export function seekToFrame(frame: number, fps: number): string[] {
+	return frame > 0 ? ['-ss', ((frame - 0.25) / fps).toFixed(6)] : [];
+}
+
 /** Seconds of matte read before a range when seeking: the margin keeps a matte a frame or two shorter than its video readable at the very end, where `tpad` then holds its last frame. */
 const MATTE_SEEK_LEAD_SECONDS = 2;
 
@@ -2242,10 +2274,14 @@ const MATTE_SEEK_LEAD_SECONDS = 2;
  * start so the rate conversion keeps one phase. Without the seek every range of a long recording
  * decoded the matte from frame 0.
  */
-export function matteWindow(range: { first: number; last: number }, fps: number, seekable: boolean) {
+export function matteWindow(
+	range: { first: number; last: number },
+	fps: number,
+	seekable: boolean
+) {
 	const from = seekable ? Math.max(0, range.first - Math.round(MATTE_SEEK_LEAD_SECONDS * fps)) : 0;
 	return {
-		seek: from > 0 ? ['-ss', (from / fps).toFixed(6)] : [],
+		seek: seekToFrame(from, fps),
 		trim: `trim=start_frame=${range.first - from}:end_frame=${range.last + 1 - from}`
 	};
 }

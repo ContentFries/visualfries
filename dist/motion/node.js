@@ -26,11 +26,15 @@ import { measureSpeechEdges } from './edit-audio.js';
 import { BeatsFileShape, barRows, formatBarGrid } from './beat-grid.js';
 import { musicEnds, musicTrack, placeMusic } from './music.js';
 import { fileSha256 } from './beats.js';
-import { footageMap, footageRanges, mergeRanges } from './footage-map.js';
+import { footageMap, footageRanges, intersectRanges, mergeRanges } from './footage-map.js';
 import { headOfRuns, topOfRuns } from './framing.js';
 import { holdoutFootage } from './inserts.js';
 import { END_CARD_BLOCK } from './excerpt.js';
 import { removeOrphans, trackPartial } from './partials.js';
+import { isUrl, sourceId } from './source.js';
+import { cachedProbe, probeFileOf, readShippedProbes, sourcePath } from './probe-cache.js';
+import { drawnFootage } from './drawn-footage.js';
+import { wholeShotReads } from './matte-use.js';
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
 const require = createRequire(import.meta.url);
@@ -302,9 +306,8 @@ async function probeSound(file) {
  * Size, frame count and sound of a footage file, with frames counted at the project rate. With
  * `audio` (the footage's separate sound file) the sound and its length come from that file.
  */
-async function probeSource(file, fps, audio) {
-    const info = await probeVideo(file);
-    const sound = await probeSound(audio ?? file).catch(() => null);
+async function probeSource(info, fps, audio) {
+    const sound = audio ? await probeSound(audio).catch(() => null) : info.sound;
     // Counted like prepareFootage counts them, so cut lengths and extracted frames agree.
     const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
     return {
@@ -336,10 +339,10 @@ function musicTimingHash(music) {
         ? createHash('sha256').update(JSON.stringify(timing)).digest('hex').slice(0, 12)
         : null;
 }
-/** Probes one footage file of a program project; the footage's own `audio` setting wins. */
-async function probeFootage(footage, file, dir, fps) {
+/** What a program project knows of one footage; the footage's own `audio` setting wins. */
+async function probeFootage(footage, probe, dir, fps) {
     const audio = typeof footage.audio === 'string' ? path.resolve(dir, footage.audio) : null;
-    const info = await probeSource(file, fps, audio ?? undefined);
+    const info = await probeSource(probe, fps, audio ?? undefined);
     if (footage.audio === false) {
         info.audio = false;
         delete info.audioDuration;
@@ -352,6 +355,7 @@ async function probeFootage(footage, file, dir, fps) {
 async function loadFootageInputs(project, dir, abs, words) {
     const transcripts = {};
     const sources = {};
+    const probes = await readShippedProbes(abs);
     const hashes = {
         project: shortHash(await fs.readFile(abs)),
         transcript: words ? wordsHash(words) : null,
@@ -366,17 +370,22 @@ async function loadFootageInputs(project, dir, abs, words) {
         }
         const files = [footage.src, footage.matte]
             .filter((f) => !!f)
-            .map((f) => path.resolve(dir, f));
-        const stats = await Promise.all(files.map((f) => fs.stat(f).catch(() => null)));
-        const listed = stats.map((st, i) => [path.relative(dir, files[i]), st?.size, st?.mtimeMs]);
+            .map((f) => sourcePath(dir, f));
+        const probe = (i) => footageProbe(dir, probes[name]?.[i ? 'matte' : 'src'], files[i]);
+        const stamps = await Promise.all(files.map((f, i) => contentStamp(f, () => probe(i))));
+        const listed = stamps.map((stamp, i) => [
+            isUrl(files[i]) ? sourceId(files[i]) : path.relative(dir, files[i]),
+            stamp?.[0],
+            stamp?.[1]
+        ]);
         // A clean plate draws pixels too: its settings and image join the hash (only when set,
         // so footage without one keeps its hash).
         const clean = footage.clean === undefined ? null : await cleanHashInput(footage.clean, dir);
         hashes.sources[name] = shortHash(JSON.stringify(clean ? [...listed, clean] : listed));
-        if (isProgramProject(project) && stats[0])
-            sources[name] = await probeFootage(footage, files[0], dir, project.fps);
+        if (isProgramProject(project) && stamps[0])
+            sources[name] = await probeFootage(footage, await probe(0), dir, project.fps);
     }
-    return { transcripts, sources, hashes };
+    return { transcripts, sources, hashes, probes };
 }
 /** Why an excerpt end card's block cannot be used; null when it can. */
 function endBlockProblem(dir, block) {
@@ -436,14 +445,25 @@ export async function loadMotionProject(file, opts = {}) {
     const musicHash = musicTimingHash(music);
     const brand = await loadBrand(project, dir);
     const style = loadStyle(project, dir);
-    const { transcripts, sources, hashes } = await loadFootageInputs(project, dir, abs, words);
+    const { transcripts, sources, hashes, probes } = await loadFootageInputs(project, dir, abs, words);
     const look = { brand: brand.resolved, style: style.resolved };
     const inputs = { words, transcripts, sources, tracks, look };
     const checked = propFilesOf(project, dir);
     if (checked)
         inputs.files = checked;
     await addBlockInputs(project, dir, inputs);
-    const common = { file: abs, dir, project, music, musicHash, brand, style, inputs, hashes };
+    const common = {
+        file: abs,
+        dir,
+        project,
+        music,
+        musicHash,
+        brand,
+        style,
+        inputs,
+        hashes,
+        probes
+    };
     let cutList = resolveCutList(project, inputs);
     // The speech at each audio edit point decides whether a word is cut through there.
     const edges = opts.editPoints ? await measureSpeechEdges(project, inputs, cutList, dir) : [];
@@ -888,9 +908,10 @@ export function missingPackages(error, dir, nodePaths) {
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
  * program the pages draw when it is not the project's own (an excerpt): its footage map then
- * decides which footage frames are extracted.
+ * decides which footage frames are extracted. `only`: the program frames the pages will draw
+ * (see `extractFootage`).
  */
-export async function bundleMotionProject(loaded, clips, program) {
+export async function bundleMotionProject(loaded, clips, program, only) {
     // A project without cuts or shots can draw any footage frame: a partial matte must cover all
     // of them (programs check their own reads before they bundle).
     await (await import('./matte-project.js')).assertClipsMatteCovers(loaded);
@@ -920,7 +941,7 @@ export async function bundleMotionProject(loaded, clips, program) {
     });
     const roots = [outDir];
     const { fonts, files, props, css } = await pageAssets(loaded, clips);
-    const footage = await extractFootage(loaded, clips, program);
+    const footage = await extractFootage(loaded, clips, program, only);
     roots.push(...footage.roots);
     const cssBundle = path.join(outDir, 'bundle.css');
     const cssLink = existsSync(cssBundle) ? '<link rel="stylesheet" href="bundle.css">' : '';
@@ -1356,6 +1377,48 @@ export async function probeVideo(file) {
         start: start > 0 ? start : 0
     };
 }
+/** A video's probe with its sound: what the probe cache keeps of a source. */
+const probeFile = async (file) => ({
+    ...(await probeVideo(file)),
+    sound: await probeSound(file).catch(() => null)
+});
+/**
+ * The probe of a footage's video or matte: the one shipped with the project for a URL (the URL
+ * is then never probed), else the project's probe cache, made on first use.
+ */
+const footageProbe = (dir, shipped, source) => shipped && isUrl(source) ? Promise.resolve(shipped) : cachedProbe(dir, source, probeFile);
+/**
+ * Probes every footage video and matte of a project file and, with `write`, saves them beside it
+ * as the probes it ships (`probeFileOf`). Run where the videos are files; the same project with
+ * URLs in their place then renders without probing one.
+ */
+export async function probeProject(project, write = false) {
+    const abs = path.resolve(project);
+    const dir = path.dirname(abs);
+    const { footage = {} } = JSON.parse(await fs.readFile(abs, 'utf8'));
+    const probes = {};
+    for (const [name, { src, matte }] of Object.entries(footage)) {
+        probes[name] = { src: await cachedProbe(dir, sourcePath(dir, src), probeFile) };
+        if (matte)
+            probes[name].matte = await cachedProbe(dir, sourcePath(dir, matte), probeFile);
+    }
+    const file = probeFileOf(abs);
+    if (write)
+        await fs.writeFile(file, JSON.stringify(probes, null, '\t') + '\n');
+    return { file, written: write, probes };
+}
+/**
+ * What stands for a source's content in hashes and cache keys: a file's size and time; a URL has
+ * neither, so the frames and the length its probe gives. Null for a file that is not there.
+ */
+async function contentStamp(source, probe) {
+    if (isUrl(source)) {
+        const { frames, duration } = await probe();
+        return [frames, duration];
+    }
+    const st = await fs.stat(source).catch(() => null);
+    return st ? [st.size, st.mtimeMs] : null;
+}
 /** What of a footage's `clean` setting decides its pixels: the settings and the image file. */
 async function cleanHashInput(clean, dir) {
     const spec = clean === true ? {} : clean;
@@ -1383,7 +1446,9 @@ function edgeFrame(clips, startFrame, total) {
  * 30000/1001), so none of them is reused.
  */
 export function footageCacheKey(input) {
-    const { src, matte, sizes, fps, range } = input;
+    const { sizes, fps, range } = input;
+    const src = sourceId(input.src);
+    const matte = input.matte && sourceId(input.matte);
     return createHash('sha1')
         .update(JSON.stringify({
         src,
@@ -1412,17 +1477,20 @@ function cleanSpecOf(name, spec, hasMatte, dir) {
         ...(options.grow !== undefined ? { grow: options.grow } : {})
     };
 }
-/** Checks and probes one footage of the project: files, matte length, frame count, cache sizes. */
-export async function openFootageSource(name, spec, dir, fps) {
-    const src = path.resolve(dir, spec.src);
-    const matte = spec.matte ? path.resolve(dir, spec.matte) : null;
+/**
+ * Checks and probes one footage of the project: files, matte length, frame count, cache sizes.
+ * `shipped`: the probes the project ships for it (see `probeFileOf`).
+ */
+export async function openFootageSource(name, spec, dir, fps, shipped) {
+    const src = sourcePath(dir, spec.src);
+    const matte = spec.matte ? sourcePath(dir, spec.matte) : null;
     for (const file of [src, matte])
-        if (file && !existsSync(file))
+        if (file && !isUrl(file) && !existsSync(file))
             throw new Error(`Footage "${name}": file not found: ${file}`);
-    const info = await probeVideo(src);
-    let matteVideo = NO_SEEK;
+    const info = await footageProbe(dir, shipped?.src, src);
+    let matteVideo = null;
     if (matte) {
-        const m = await probeVideo(matte);
+        const m = await footageProbe(dir, shipped?.matte, matte);
         matteVideo = m;
         // Two frames of difference are allowed; the epsilon absorbs float rounding.
         if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
@@ -1431,10 +1499,12 @@ export async function openFootageSource(name, spec, dir, fps) {
     // Same constant frame rate as the project: footage frames are program frames.
     const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
     const total = direct ? info.frames : Math.round(info.duration * fps);
-    const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
-    const sizes = stats.map((st) => (st ? [st.size, st.mtimeMs] : null));
+    const sizes = [
+        await contentStamp(src, async () => info),
+        matte ? await contentStamp(matte, async () => matteVideo) : null
+    ];
     const clean = cleanSpecOf(name, spec, !!matte, dir);
-    return { name, src, matte, info, sizes, direct, matteVideo, total, clean };
+    return { name, src, matte, info, sizes, direct, matteVideo: matteVideo ?? NO_SEEK, total, clean };
 }
 /**
  * Extracts the footage frames the given clips need (with a margin) into
@@ -1454,24 +1524,26 @@ export async function prepareFootage(loaded, clips) {
  * extra frames).
  */
 export function programRanges(loaded, map, clips, sources) {
-    const footage = loaded.project.footage ?? {};
     const fps = loaded.project.fps;
-    const margins = Object.fromEntries(sources.map((s) => {
-        const margin = footage[s.name]?.margin;
-        return [
-            s.name,
-            margin === 'all' ? s.total : Math.round((margin ?? FOOTAGE_MARGIN_SECONDS) * fps)
-        ];
-    }));
-    return footageRanges(map, clips, margins, Math.round(fps));
+    return footageRanges(map, clips, footageMargins(loaded, sources), Math.round(fps));
 }
-/** `prepareFootage`, also returning the extracted frames and the footage map. */
-async function extractFootage(loaded, clips, drawn) {
+/** Each footage's margin in frames (see `footageMargin`), by name. */
+const footageMargins = (loaded, sources) => Object.fromEntries(sources.map((s) => [
+    s.name,
+    footageMargin(loaded.project.footage?.[s.name]?.margin, s.total, loaded.project.fps)
+]));
+/**
+ * `prepareFootage`, also returning the extracted frames and the footage map. `only`: the program
+ * frames that will be drawn; footage read from a URL is then extracted only where they read it
+ * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. Files
+ * keep the whole program's ranges, whose cache folders every later render finds again.
+ */
+async function extractFootage(loaded, clips, drawn, only) {
     const footage = loaded.project.footage ?? {};
     const fps = loaded.project.fps;
     const sources = [];
     for (const [name, spec] of Object.entries(footage))
-        sources.push(await openFootageSource(name, spec, loaded.dir, fps));
+        sources.push(await openFootageSource(name, spec, loaded.dir, fps, loaded.probes[name]));
     const roots = [];
     const frames = {};
     const warnings = [];
@@ -1523,6 +1595,12 @@ async function extractFootage(loaded, clips, drawn) {
     const whole = excerpt?.footage ? excerptFootage(excerpt.footage) : null;
     if (whole)
         wanted = mergeRanges(unite(wanted, whole.wanted), gap);
+    // An excerpt's ranges are already its own.
+    if (only && !excerpt) {
+        const read = drawnFootage(program, map, only, wholeShotReads(program), footageMargins(loaded, sources));
+        for (const s of sources.filter((s) => isUrl(s.src) || (s.matte && isUrl(s.matte))))
+            wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
+    }
     for (const source of sources) {
         const ranges = [];
         for (const range of wanted[source.name] ?? [])
@@ -1946,8 +2024,8 @@ export async function holdoutAspectWarnings(loaded, clips) {
         const holdout = holdoutFootage(loaded.project, clip.id);
         if (!holdout || 'error' in holdout)
             continue;
-        const matte = path.resolve(loaded.dir, loaded.project.footage[holdout.footage].matte);
-        if (!existsSync(matte))
+        const matte = sourcePath(loaded.dir, loaded.project.footage[holdout.footage].matte);
+        if (!isUrl(matte) && !existsSync(matte))
             continue;
         const { width, height } = await probeVideo(matte);
         const [w, h] = clip.size;
@@ -2322,7 +2400,7 @@ export function encodeInputs(loaded, clip) {
     const pad = Math.max(0, -first);
     const cut = !!footage && pad < clip.frames;
     if (cut) {
-        const matte = path.resolve(loaded.dir, footage.matte);
+        const matte = sourcePath(loaded.dir, footage.matte);
         const [w, h] = clip.size;
         args.push('-ss', (Math.max(0, first) / clip.fps).toFixed(6), '-i', matte);
         args.push('-filter_complex', [
@@ -2343,7 +2421,7 @@ export function encodeInputs(loaded, clip) {
         const footage = loaded.project.footage?.[clip.audio];
         if (!footage)
             throw new Error(`Clip "${clip.id}": unknown audio footage "${clip.audio}".`);
-        const src = path.resolve(loaded.dir, footage.src);
+        const src = sourcePath(loaded.dir, footage.src);
         // The picture places the footage on a whole frame; the sound follows the same frame.
         const from = clip.start - Math.round((footage.start ?? 0) * clip.fps) / clip.fps;
         const delayMs = Math.max(0, Math.round(-from * 1000));

@@ -125,8 +125,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 		const part = await renderProgramChunks(await project('plan'), { dryRun: true, chunks: '2' });
 		expect(part.chunkCount).toBe(4);
 		expect(names(part.chunks)).toEqual([names(plan.chunks)[2]]);
-		// No cache folder, no resolved program.
-		expect(await fs.readdir(machine('plan'))).not.toContain('.visualfries');
+		// No chunk, no resolved program: only what loading the project keeps (the footage's probe).
+		expect(await fs.readdir(path.join(machine('plan'), '.visualfries'))).toEqual(['probe']);
 	}, 60_000);
 
 	it('refuses the flags of the joined video', () => {

@@ -153,6 +153,21 @@ const shotReads = (s: ProgramShot, framed: Set<string>) =>
 	framed.has(s.id) || !!shotModule(s.shot)?.needsMatte || typeof s.params.headroom === 'number';
 
 /**
+ * The shots of a program that read the matte over their whole length (see `shotReads`), by id:
+ * drawing one frame of such a shot takes the subject of all of its frames.
+ */
+export function wholeShotReads(program: Program): Set<string> {
+	const totals = Object.fromEntries(
+		Object.entries(program.sources)
+			.filter(([, s]) => s.matte && s.frames)
+			.map(([name, s]) => [name, s.frames!])
+	);
+	if (!Object.keys(totals).length) return new Set();
+	const { shots } = framingReads(program, footageMap(program, totals));
+	return new Set(program.shots.filter((s) => shotReads(s, shots)).map((s) => s.id));
+}
+
+/**
  * Source frames on each side of a read that the subject's measures reach: the smoothing window,
  * twice over when a shot keeps the head in (how high the head gets is a smoothed low percentile
  * of tops already taken over a window, see `headTopOf` in framing.ts).

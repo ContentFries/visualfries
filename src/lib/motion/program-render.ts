@@ -220,7 +220,9 @@ async function drawChunks(
 	const bundle = await bundleMotionProject(
 		loaded,
 		program.clips,
-		opts.excerpt === undefined ? undefined : program
+		opts.excerpt === undefined ? undefined : program,
+		// Footage behind a URL is extracted only where these chunks read it.
+		todo
 	);
 	for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
 	const browser = await launch();

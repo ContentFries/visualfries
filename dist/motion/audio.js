@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { sourcePath } from './probe-cache.js';
 import { RATE, SILENT, applyGain, integratedLoudness, maxShortLoudness, normalizeLoudness, truePeak } from './loudness.js';
 export const STEMS = ['speech', 'sfx', 'music'];
 const linear = (decibels) => Math.pow(10, decibels / 20);
@@ -31,7 +31,7 @@ async function mixStems(program, opts) {
         program.audio.music
     ].map((pieces) => pieces.map(fromFileStart));
     const decodeStem = (pieces) => decodeAll(pieces.map((p) => ({
-        file: path.resolve(opts.dir, p.file),
+        file: sourcePath(opts.dir, p.file),
         srcIn: p.srcIn,
         frames: pieceSpan(p, frames).frames
     })));

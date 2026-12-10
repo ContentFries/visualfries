@@ -116,4 +116,6 @@ export declare function footageRanges(map: FootageMap, clips: Span[], margins?: 
 export declare function shownRanges(map: FootageMap, from: number, to: number, gap?: number): Record<string, FrameRange[]>;
 /** Ranges per source, sorted, with those closer than `gap` frames (or overlapping) merged. */
 export declare function mergeRanges(found: Record<string, FrameRange[]>, gap?: number): Record<string, FrameRange[]>;
+/** The frames both lists hold, per list sorted and merged: the parts of `a` that `b` covers. */
+export declare function intersectRanges(a: FrameRange[], b: FrameRange[]): FrameRange[];
 export {};

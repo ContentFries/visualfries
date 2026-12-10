@@ -28,6 +28,11 @@ export type MatteReadOptions = {
 };
 type Program = Pick<ResolvedProgram, 'fps' | 'frames' | 'format' | 'background' | 'sources' | 'cuts' | 'shots' | 'clips' | 'transitions' | 'excerpt'>;
 /**
+ * The shots of a program that read the matte over their whole length (see `shotReads`), by id:
+ * drawing one frame of such a shot takes the subject of all of its frames.
+ */
+export declare function wholeShotReads(program: Program): Set<string>;
+/**
  * Source frames each matte is read at, by footage name (only footage with a matte), as sorted
  * inclusive ranges in source frames at the project rate. Frames around each read that the
  * subject's smoothing reaches are included.

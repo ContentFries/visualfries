@@ -141,6 +141,14 @@ npx visualfries cache project.vf.json [--clear]
 
 Prints the size of the project's `.visualfries/` cache: extracted footage frames and rendered program segments. `--clear` removes both; the next render extracts and draws what it needs again.
 
+## probe
+
+```bash
+npx visualfries probe project.vf.json [--write]
+```
+
+Prints the frame count, rate, size and length of every footage video and matte (each is read once and kept in `.visualfries/probe/`). `--write` saves them as `<project>.probe.json` beside the project: send it with a project whose footage is a URL, and the render reads only the byte ranges it draws. See [Footage from a URL](/docs/footage#footage-from-a-url).
+
 ## matte
 
 ```bash

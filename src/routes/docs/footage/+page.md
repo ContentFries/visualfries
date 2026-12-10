@@ -26,8 +26,8 @@ The [speaker-depth demo](https://github.com/ContentFries/visualfries/tree/main/s
 
 | Field    | Meaning                                                                                    |
 | -------- | ------------------------------------------------------------------------------------------ |
-| `src`    | The video, relative to the project file.                                                   |
-| `matte`  | Optional greyscale video of the same footage; white = subject.                             |
+| `src`    | The video, relative to the project file, or an `https://` URL.                             |
+| `matte`  | Optional greyscale video of the same footage; white = subject. A file or a URL.            |
 | `start`  | Program seconds at which the footage's first frame plays. Default `0`.                     |
 | `margin` | Seconds extracted before and after the clips. Default `2`; raise it for a larger `offset`. |
 
@@ -59,6 +59,20 @@ A clip's **`audio`** names a footage whose sound is muxed into the rendered clip
 `clip.footage.talk` has the footage's `width` and `height` for layout. Frames are loaded before each frame is captured, so stills, checks and renders are frame-accurate in any order.
 
 The first command that needs frames extracts the range the clips use (plus two seconds on each side) into `.visualfries/footage/` next to the project, as JPEG plates and, with a matte, grey PNG masks (a PNG cut-out is made from plate and mask the first time a frame shows the speaker cut out), and reuses them until the video, matte, frame rate or range changes. Add `.visualfries/` to `.gitignore`.
+
+## Footage from a URL
+
+A render machine does not need the whole recording. With `src` (and `matte`) as a URL, ffmpeg reads byte ranges, and a program render extracts only the frames its uncached chunks read: one minute of a 20-minute, 900 MB talk downloads about 60 MB.
+
+Finding a video's frame count reads every packet of it, which over HTTP is the whole file. So make the probe where the video is a file and send it with the project:
+
+```bash
+npx visualfries probe talk.vf.json --write   # writes talk.probe.json
+```
+
+A project whose footage is a URL takes the probe from `<project>.probe.json` (by footage name) and never probes the URL. Without it the URL is probed once and kept in `.visualfries/probe/`.
+
+The query of a URL (a signature) is in no hash or cache key, so a link signed again finds the same chunks and frames; changed footage needs a new path. Give the footage `"audio": "talk.wav"` (a file) or `"audio": false` so the sound mix does not read the URL. Seeking needs an MP4 or MOV with a constant frame rate; other files are decoded from their start.
 
 ## Follow the subject
 

@@ -1,3 +1,4 @@
+import { sourceId } from './source.js';
 import { cutEdges, shotsOffCut, snapSpan } from './flash-frames.js';
 import { SHOTS, TRANSITIONS, isProgramProject } from './timeline.js';
 import { AnchorError, NO_BEATS, orderPoint, resolveAnchor } from './anchors.js';
@@ -1807,7 +1808,7 @@ function resolveSegments(program, project, excerpt, chunkSeconds) {
             background: program.background,
             sources: sourceNames.map((n) => [
                 n,
-                picture(program.sources[n]),
+                sourcePicture(program.sources[n]),
                 program.hashes.sources[n] ?? null
             ]),
             assets: assets.map((a) => [a, program.hashes.assets[a] ?? null]),
@@ -1857,6 +1858,15 @@ function resolveSegments(program, project, excerpt, chunkSeconds) {
  * transition's sound): the final mix lays the sound fresh on every render, so a segment's
  * pictures do not depend on it.
  */
+/**
+ * `picture` of a source, its URLs without their query: every machine that draws a chunk gets its
+ * own signed link to the same video, and the chunk must hash the same on all of them.
+ */
+const sourcePicture = (source) => ({
+    ...picture(source),
+    src: sourceId(source.src),
+    matte: source.matte && sourceId(source.matte)
+});
 function picture(item) {
     const { audio: _audio, sound: _sound, ...rest } = item;
     return rest;

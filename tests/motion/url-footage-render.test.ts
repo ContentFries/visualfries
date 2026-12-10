@@ -1,0 +1,192 @@
+// @vitest-environment node
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { createReadStream } from 'node:fs';
+import fs from 'node:fs/promises';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { findChromium, loadMotionProject, probeProject } from '../../src/lib/motion/node.js';
+import { renderProgramChunks, renderProgramVideo } from '../../src/lib/motion/program-render.js';
+
+const hasChromium = !!findChromium();
+const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
+
+const LABEL = `<script>
+	import { useClip } from 'visualfries/motion';
+	const clip = useClip();
+</script>
+
+<div style="position: absolute; left: 20px; top: 110px; font: 900 40px sans-serif; color: #ffee00">
+	{clip.props.text}
+</div>
+`;
+
+/** Three minutes at about 3 Mbit/s: long and heavy enough that what a chunk reads is a small part. */
+const SECONDS = 180;
+
+function run(args: string[]): Buffer {
+	const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { maxBuffer: 1 << 30 });
+	if (r.status !== 0) throw new Error(String(r.stderr));
+	return r.stdout;
+}
+
+/** Every frame of a video as packed RGB. */
+const rgb = (file: string) => run(['-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1']);
+
+describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
+	let root: string;
+	let server: http.Server;
+	let base: string;
+	/** Bytes the server sent since the last reset, and whether a request came without a range. */
+	let sent = 0;
+	let whole = false;
+	const local = () => path.join(root, 'local');
+
+	/** The project; `sign` puts the footage behind URLs with that signature. */
+	const project = (sign?: string) => {
+		const at = (name: string) => (sign ? `${base}/${name}?signature=${sign}` : name);
+		return JSON.stringify({
+			size: [320, 180],
+			fps: 30,
+			chunkSeconds: 2,
+			background: '#000000',
+			footage: { talk: { src: at('talk.mp4'), matte: at('talk.matte.mp4'), audio: false } },
+			// 18 s of three minutes: six from the fourth second, then twelve from the second minute.
+			cuts: [
+				{ id: 'a', source: 'talk', in: 4, out: 10 },
+				{ id: 'b', source: 'talk', in: 120, out: 132, transition: { type: 'push', duration: 0.4 } }
+			],
+			shots: [
+				{ id: 'wide', shot: 'full', from: 0, until: 7 },
+				{ id: 'close', shot: 'punch', from: 7, until: 10, params: { headroom: 0.08 } },
+				{ id: 'wide2', shot: 'full', from: 10, until: 'end' }
+			],
+			clips: [{ id: 'label', block: 'Label.svelte', from: 6.5, until: 8.5, props: { text: 'ONE' } }]
+		});
+	};
+
+	beforeAll(async () => {
+		root = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-url-'));
+		await fs.mkdir(local());
+		for (const name of ['worker', 'join']) await fs.mkdir(path.join(root, name));
+		run([
+			'-f',
+			'lavfi',
+			'-i',
+			`testsrc2=s=320x180:r=30:d=${SECONDS}`,
+			// Noise makes it weigh what a recording does, so byte counts mean something.
+			'-vf',
+			'noise=alls=25:allf=t',
+			'-b:v',
+			'3M',
+			'-preset',
+			'ultrafast',
+			'-g',
+			'30',
+			'-pix_fmt',
+			'yuv420p',
+			path.join(local(), 'talk.mp4')
+		]);
+		// The matte: a head that drifts sideways.
+		run([
+			'-f',
+			'lavfi',
+			'-i',
+			`color=black:s=320x180:r=30:d=${SECONDS}`,
+			'-vf',
+			"drawbox=x='110+20*sin(t)':y=40:w=80:h=140:color=white:t=fill",
+			'-g',
+			'30',
+			'-pix_fmt',
+			'yuv420p',
+			path.join(local(), 'talk.matte.mp4')
+		]);
+		await fs.writeFile(path.join(local(), 'Label.svelte'), LABEL);
+		await fs.writeFile(path.join(local(), 'program.vf.json'), project());
+
+		// A file server that answers byte ranges, as a bucket does, and counts what it sends.
+		server = http.createServer(async (req, res) => {
+			const file = path.join(local(), new URL(req.url!, 'http://x').pathname);
+			const { size } = await fs.stat(file);
+			const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
+			if (!range) whole = true;
+			const start = range ? Number(range[1]) : 0;
+			const end = range?.[2] ? Number(range[2]) : size - 1;
+			res.writeHead(range ? 206 : 200, {
+				'Accept-Ranges': 'bytes',
+				'Content-Type': 'video/mp4',
+				'Content-Length': end - start + 1,
+				...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {})
+			});
+			if (req.method === 'HEAD') return res.end();
+			// ffmpeg asks for "from here on" and hangs up when it has enough.
+			const stream = createReadStream(file, { start, end, highWaterMark: 16 * 1024 });
+			let n = 0;
+			stream.on('data', (chunk) => ((sent += chunk.length), (n += chunk.length))).pipe(res);
+			res.on('close', () => {
+				stream.destroy();
+				if (process.env.VF_LOG) console.log('REQ', req.url, req.headers.range, n);
+			});
+		});
+		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+		base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+	}, 120_000);
+	afterAll(async () => {
+		server.closeAllConnections();
+		server.close();
+		await fs.rm(root, { recursive: true, force: true });
+	});
+
+	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
+		const files = await renderProgramVideo(
+			await loadMotionProject(path.join(local(), 'program.vf.json')),
+			{ output: path.join(local(), 'out') }
+		);
+		// The probes are made where the video is a file and sent with the project.
+		const probes = await probeProject(path.join(local(), 'program.vf.json'), true);
+		expect(probes.probes.talk.src).toMatchObject({ frames: SECONDS * 30, seekable: true });
+
+		/** The project on a machine that has the footage only behind links signed for it. */
+		const machine = async (name: string) => {
+			await fs.writeFile(path.join(root, name, 'Label.svelte'), LABEL);
+			await fs.copyFile(probes.file, path.join(root, name, 'program.probe.json'));
+			await fs.writeFile(path.join(root, name, 'program.vf.json'), project(name));
+			return loadMotionProject(path.join(root, name, 'program.vf.json'));
+		};
+		const segments = (name: string) => path.join(root, name, '.visualfries', 'segments');
+
+		// With the probes such a machine probes nothing: it has no ffprobe.
+		const ffprobe = process.env.FFPROBE_PATH;
+		process.env.FFPROBE_PATH = path.join(root, 'no-ffprobe');
+		try {
+			// Two chunks of nine: the push between the cuts, the close shot and the label.
+			const drawn = await renderProgramChunks(await machine('worker'), { chunks: '3-4' });
+			expect(drawn.chunks.map((c) => [c.index, c.cached])).toEqual([
+				[3, false],
+				[4, false]
+			]);
+			const size = async (name: string) => (await fs.stat(path.join(local(), name))).size;
+			const total = (await size('talk.mp4')) + (await size('talk.matte.mp4'));
+			console.log(`two chunks of 9 read ${sent} of ${total} bytes`);
+			expect(whole).toBe(false);
+			expect(sent).toBeLessThan(total * 0.25);
+
+			// The machine that joins has its own links: it finds the chunks under the same names,
+			// draws the rest, and the video shows the frames a render of the files shows.
+			const join = await machine('join');
+			await fs.mkdir(segments('join'), { recursive: true });
+			for (const c of drawn.chunks)
+				await fs.copyFile(c.file, path.join(segments('join'), path.basename(c.file)));
+			const joined = await renderProgramVideo(join, { output: path.join(root, 'join', 'out') });
+			expect(joined.chunks.map((c) => c.cached)).toEqual(
+				joined.chunks.map((_, i) => i === 3 || i === 4)
+			);
+			expect(rgb(joined.file).equals(rgb(files.file))).toBe(true);
+		} finally {
+			if (ffprobe === undefined) delete process.env.FFPROBE_PATH;
+			else process.env.FFPROBE_PATH = ffprobe;
+		}
+	}, 300_000);
+});

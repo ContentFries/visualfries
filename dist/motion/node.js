@@ -1243,6 +1243,8 @@ async function serveAllowed(route, allowed, errors) {
         return route.fulfill({ status: 404 });
     }
 }
+/** A video read from its first frame. */
+export const NO_SEEK = { seekable: false, start: 0 };
 function ffprobeJson(file, args) {
     return new Promise((resolve, reject) => {
         const p = spawn(process.env.FFPROBE_PATH || 'ffprobe', [
@@ -1313,7 +1315,7 @@ export async function probeVideo(file) {
         '-select_streams',
         'v:0',
         '-show_entries',
-        'stream=width,height,r_frame_rate,time_base:stream_side_data=rotation:stream_tags=rotate'
+        'stream=width,height,r_frame_rate,time_base,start_time:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
     ]);
     const stream = info.streams?.[0];
     if (!stream)
@@ -1336,6 +1338,7 @@ export async function probeVideo(file) {
             break;
         }
     }
+    const start = Number(stream.start_time);
     return {
         // Decoders apply the rotation, so a portrait phone video decodes with swapped sides.
         ...(quarterTurn(stream)
@@ -1344,7 +1347,13 @@ export async function probeVideo(file) {
         fps,
         frames: pts.length,
         duration: (pts[pts.length - 1] - pts[0]) * timeBase + 1 / fps,
-        constant
+        constant,
+        seekable: constant &&
+            fps >= 1 &&
+            /\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
+            Number(info.format?.start_time) === 0 &&
+            start >= 0,
+        start: start > 0 ? start : 0
     };
 }
 /** What of a footage's `clean` setting decides its pixels: the settings and the image file. */
@@ -1369,13 +1378,23 @@ function edgeFrame(clips, startFrame, total) {
 /**
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
- * a layout older builds cannot serve, so they never share a folder with it. Ranges without a
- * matte are laid out as before and keep their key.
+ * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
+ * extracted by earlier seeks could hold a neighbouring frame (`-ss first/fps` at 29.97 over
+ * 30000/1001), so none of them is reused.
  */
 export function footageCacheKey(input) {
     const { src, matte, sizes, fps, range } = input;
     return createHash('sha1')
-        .update(JSON.stringify({ src, matte, sizes, fps, range, boxes: 1, ...(matte ? { masks: 1 } : {}) }))
+        .update(JSON.stringify({
+        src,
+        matte,
+        sizes,
+        fps,
+        range,
+        boxes: 1,
+        seek: 3,
+        ...(matte ? { masks: 1 } : {})
+    }))
         .digest('hex')
         .slice(0, 12);
 }
@@ -1401,21 +1420,21 @@ export async function openFootageSource(name, spec, dir, fps) {
         if (file && !existsSync(file))
             throw new Error(`Footage "${name}": file not found: ${file}`);
     const info = await probeVideo(src);
+    let matteVideo = NO_SEEK;
     if (matte) {
         const m = await probeVideo(matte);
+        matteVideo = m;
         // Two frames of difference are allowed; the epsilon absorbs float rounding.
         if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
             throw new Error(`Footage "${name}": the matte is ${m.duration.toFixed(2)} s long, the video ${info.duration.toFixed(2)} s. Make the matte from this video (visualfries matte).`);
     }
-    // Same constant frame rate as the project: footage frames are program frames and a fast
-    // input seek is exact. Otherwise decode from the start so the rate conversion keeps one
-    // phase whatever range is extracted.
+    // Same constant frame rate as the project: footage frames are program frames.
     const direct = info.constant && Math.abs(info.fps - fps) < 0.01;
     const total = direct ? info.frames : Math.round(info.duration * fps);
     const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
     const sizes = stats.map((st) => (st ? [st.size, st.mtimeMs] : null));
     const clean = cleanSpecOf(name, spec, !!matte, dir);
-    return { name, src, matte, info, sizes, direct, total, clean };
+    return { name, src, matte, info, sizes, direct, matteVideo, total, clean };
 }
 /**
  * Extracts the footage frames the given clips need (with a margin) into
@@ -1631,7 +1650,7 @@ function frameList(frames, fps) {
 }
 /** Extracts one range of a footage (plate, subject and boxes), or reuses the cached one. */
 async function extractFootageRange(projectDir, source, fps, range) {
-    const { name, src, matte, info, direct, total } = source;
+    const { name, src, matte, info, matteVideo, total } = source;
     const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
     const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
     if (!existsSync(path.join(dir, 'done.json'))) {
@@ -1641,17 +1660,16 @@ async function extractFootageRange(projectDir, source, fps, range) {
         await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
         try {
             const count = range.last - range.first + 1;
-            const seek = direct ? ['-ss', (range.first / fps).toFixed(6)] : [];
-            const pick = direct
-                ? `fps=${fps}`
-                : `fps=${fps},trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`;
+            const window = frameWindow(range, fps, info);
+            const pick = `fps=${fps},${window.pick},setpts=PTS-STARTPTS`;
             await ffmpeg([
                 '-y',
-                ...seek,
+                ...window.input,
                 '-i',
                 src,
                 '-vf',
                 pick,
+                ...EVERY_FRAME,
                 '-frames:v',
                 String(count),
                 '-start_number',
@@ -1664,8 +1682,10 @@ async function extractFootageRange(projectDir, source, fps, range) {
                 // Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
                 // alpha) are composed when a page asks for them (see footage-subject.ts).
                 await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
+                const window = frameWindow(range, fps, matteVideo);
                 await ffmpeg([
                     '-y',
+                    ...window.input,
                     '-i',
                     matte,
                     '-map',
@@ -1673,7 +1693,8 @@ async function extractFootageRange(projectDir, source, fps, range) {
                     '-vf',
                     // The matte is padded before it is cut to the range, so a matte a frame or two
                     // short holds its last frame even when only the end of the footage is extracted.
-                    `fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`,
+                    `fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+                    ...EVERY_FRAME,
                     '-frames:v',
                     String(count),
                     '-start_number',
@@ -1689,7 +1710,7 @@ async function extractFootageRange(projectDir, source, fps, range) {
                 const cutOuts = (await fs.readdir(path.join(tmp, 'mask'))).length;
                 if (cutOuts < written)
                     throw new Error(`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`);
-                boxes = await matteBoxes(matte, info, fps, range, written);
+                boxes = await matteBoxes(matte, info, fps, range, written, matteVideo);
             }
             await fs.writeFile(path.join(tmp, 'done.json'), JSON.stringify({
                 name,
@@ -1718,7 +1739,7 @@ async function extractFootageRange(projectDir, source, fps, range) {
     // Boxes measured by an earlier `measureSubject` (before heads had a size): measure them again
     // in place, keeping the frames (the cache key, and so every cached frame, stays valid).
     if (matte && done.boxes && done.measure !== BOX_MEASURE) {
-        done.boxes = await matteBoxes(matte, info, fps, range, done.last - done.first + 1);
+        done.boxes = await matteBoxes(matte, info, fps, range, done.last - done.first + 1, matteVideo);
         done.measure = BOX_MEASURE;
         const tmp = path.join(dir, `done.json.tmp-${process.pid}-${randomUUID()}`);
         // A cache that cannot be written (read-only, shared) keeps the new boxes for this run.
@@ -1750,20 +1771,56 @@ const BOX_MEASURE = 2;
 /** Width of the downscaled matte the subject boxes are measured on. */
 const BOX_SAMPLE_WIDTH = 160;
 /**
+ * Seconds read before a range when seeking: they hold the frames an open GOP loses just before
+ * the keyframe a seek lands on, and keep a matte a frame or two shorter than its video readable at
+ * the very end, where `tpad` then holds its last frame.
+ */
+const SEEK_LEAD_SECONDS = 2;
+/**
+ * Output options that write every frame the filters pass, once. Images and raw video are written
+ * at a constant rate, and after `setpts` ffmpeg 7 no longer knows the rate and takes 25 fps: a
+ * 30 fps range lost every sixth frame and a 24 fps one repeated every 24th. ffmpeg 8 keeps the
+ * rate through `setpts`.
+ */
+export const EVERY_FRAME = ['-fps_mode', 'passthrough'];
+/**
+ * How ffmpeg reads program frames `first`–`last` of a video at `fps`: input options and a filter
+ * that keeps the range, for after `fps=`. A seekable video (`VideoInfo.seekable`) is entered with
+ * an input seek shortly before the range. Its timestamps are kept (`-copyts`), so the fps filter
+ * puts every frame in the same program frame as a decode from the start does, and the range is
+ * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
+ * that starts after its file (sound first) has its first program frame where the fps filter
+ * rounds that start to, and the window moves with it.
+ */
+export function frameWindow(range, fps, video) {
+    const from = video.seekable ? Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps)) : 0;
+    if (!from)
+        return { input: [], pick: `trim=start_frame=${range.first}:end_frame=${range.last + 1}` };
+    const offset = Math.round(video.start * fps);
+    const edge = (frame) => ((frame + offset - 0.5) / fps).toFixed(6);
+    return {
+        input: ['-copyts', '-ss', (from / fps).toFixed(6)],
+        pick: `select='between(t,${edge(range.first)},${edge(range.last + 1)})'`
+    };
+}
+/**
  * Bounding box of the subject in every extracted frame, measured on a downscaled matte
  * (white above half = subject). Frames without a subject get null.
  */
-export async function matteBoxes(matte, info, fps, range, count) {
+export async function matteBoxes(matte, info, fps, range, count, video) {
     const w = BOX_SAMPLE_WIDTH;
     const h = Math.max(2, Math.round((info.height / info.width) * w));
+    const window = frameWindow(range, fps, video);
     const raw = await ffmpegOutput([
+        ...window.input,
         '-i',
         matte,
         // The same track as the masks.
         '-map',
         '0:v:0',
         '-vf',
-        `fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1}`,
+        `fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+        ...EVERY_FRAME,
         '-frames:v',
         String(count),
         '-f',

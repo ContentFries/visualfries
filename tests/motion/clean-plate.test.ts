@@ -344,6 +344,45 @@ describe.skipIf(!hasFfmpeg)('clean plates in the footage cache', () => {
 		180_000
 	);
 
+	it('asks ffmpeg for every frame once wherever a range is cut out of a video', async () => {
+		// ffmpeg 7 forgets the rate after setpts and writes images and raw video at 25 fps: this
+		// 30 fps range came out as 26 of 30 frames. Newer ffmpeg keeps the rate, so the options
+		// are checked here and the frame counts above fail on ffmpeg 7.
+		const fresh = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-clean-args-'));
+		const before = process.env.FFMPEG_PATH;
+		try {
+			writeFootage(fresh, 1);
+			const file = path.join(fresh, 'p.vf.json');
+			await fs.writeFile(
+				file,
+				JSON.stringify({
+					size: [SW, SH],
+					fps: 30,
+					footage: { talk: { src: 'talk.mp4', matte: 'talk.matte.mp4', clean: true } },
+					cuts: [{ source: 'talk', in: 0, out: 1 }],
+					clips: []
+				})
+			);
+			const log = path.join(fresh, 'ffmpeg.log');
+			const logging = path.join(fresh, 'ffmpeg-logging');
+			await fs.writeFile(logging, `#!/bin/sh\necho "$*" >> '${log}'\nexec ffmpeg "$@"\n`, {
+				mode: 0o755
+			});
+			process.env.FFMPEG_PATH = logging;
+			await prepareFootage(await loadMotionProject(file), []);
+			const cuts = (await fs.readFile(log, 'utf8'))
+				.split('\n')
+				.filter((line) => line.includes('setpts=PTS-STARTPTS'));
+			// The plates, the masks, the subject boxes and the matte under the clean plates.
+			expect(cuts).toHaveLength(4);
+			for (const line of cuts) expect(line).toContain(' -fps_mode passthrough ');
+		} finally {
+			if (before === undefined) delete process.env.FFMPEG_PATH;
+			else process.env.FFMPEG_PATH = before;
+			await fs.rm(fresh, { recursive: true, force: true });
+		}
+	}, 60_000);
+
 	it('refuses a clean plate without a matte', async () => {
 		const file = path.join(dir, 'nomatte.vf.json');
 		await fs.writeFile(

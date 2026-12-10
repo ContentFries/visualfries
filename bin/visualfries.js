@@ -86,7 +86,7 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     the chunks joined without encoding again; <name>.program.json is saved beside the video. The sound is speech, sfx
                     and music mixed and normalised (-14 LUFS, -1 dBTP; "mix" in the project);
                     --stems also writes <name>.speech|sfx|music.wav
-                    --chunks <a-b> (0-based chunk indices, or one index; no --output) draws
+                    --chunks <a-b> (0-based chunk indices, or one index; no --output or --stems) draws
                     only those chunks into .visualfries/segments/, with no sound and no join,
                     and prints their files and the program's chunkCount: several machines
                     draw one program at once, and a render with every file in its cache only
@@ -234,8 +234,19 @@ function refuseVideoFlags(args, programMode) {
 		);
 }
 
-/** `--chunks` or `--dry-run`: the render draws chunks into the cache and makes no video. */
-const hasChunkFlags = (args) => hasFlag(args, '--chunks') || hasFlag(args, '--dry-run');
+/**
+ * True with `--chunks` or `--dry-run`: the render draws chunks into the cache and makes no
+ * video, so the flags of the joined video are refused.
+ */
+function chunksOnlyFlags(args) {
+	if (!hasFlag(args, '--chunks') && !hasFlag(args, '--dry-run')) return false;
+	for (const flag of ['--output', '--stems'])
+		if (hasFlag(args, flag))
+			throw new Error(
+				`${flag} belongs to the render that joins the video; --chunks and --dry-run only fill .visualfries/segments/. Run render again with ${flag} and without them once every chunk file is there.`
+			);
+	return true;
+}
 
 /** `--chunks <a-b>`; a bare `--chunks` is refused rather than read as every chunk. */
 function chunksFlag(args) {
@@ -2225,7 +2236,7 @@ async function motionRenderCommand(args) {
 	const file = args[0];
 	const output = readFlag(args, '--output');
 	// Chunks go to the project's cache: no output to name.
-	const chunksOnly = hasChunkFlags(args);
+	const chunksOnly = chunksOnlyFlags(args);
 	if (!output && !chunksOnly)
 		throw new Error(
 			'Usage: visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]\n' +

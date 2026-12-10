@@ -122,11 +122,30 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 			[3, 'chunk4', 90, 30, false]
 		]);
 		for (const c of plan.chunks) expect(path.dirname(c.file)).toBe(cache('plan'));
-		expect(await cached('plan')).toEqual([]);
 		const part = await renderProgramChunks(await project('plan'), { dryRun: true, chunks: '2' });
 		expect(part.chunkCount).toBe(4);
 		expect(names(part.chunks)).toEqual([names(plan.chunks)[2]]);
+		// No cache folder, no resolved program.
+		expect(await fs.readdir(machine('plan'))).not.toContain('.visualfries');
 	}, 60_000);
+
+	it('refuses the flags of the joined video', () => {
+		const cli = (...args: string[]) =>
+			spawnSync('node', [
+				path.resolve('bin/visualfries.js'),
+				'render',
+				path.join(machine('plan'), 'program.vf.json'),
+				...args
+			]);
+		for (const args of [
+			['--chunks', '0', '--output', 'out'],
+			['--dry-run', '--stems']
+		]) {
+			const run = cli(...args);
+			expect(run.status).not.toBe(0);
+			expect(String(run.stderr)).toMatch(/belongs to the render that joins the video/);
+		}
+	});
 
 	it('refuses chunks the program does not have', async () => {
 		await expect(renderProgramChunks(await project('plan'), { chunks: '2-4' })).rejects.toThrow(

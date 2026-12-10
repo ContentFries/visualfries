@@ -95,7 +95,7 @@ With `cuts` or `shots`, `render` makes the whole program one video (`--export vi
 
 #### Drawing chunks on several machines
 
-`--chunks 4-7` (0-based chunk indices, both drawn; `--chunks 5` is one chunk) draws and encodes only those chunks into `.visualfries/segments/`. It mixes no sound, joins nothing and takes no `--output`. `--dry-run` draws nothing and names the chunks; without `--chunks` it names every chunk of the program. Both print JSON:
+`--chunks 4-7` (0-based chunk indices, both drawn; `--chunks 5` is one chunk) draws and encodes only those chunks into `.visualfries/segments/`. It mixes no sound and joins nothing, so `--output` and `--stems` are refused. `--dry-run` draws nothing, leaves the cache as it is (no `segments/` folder, no chunk file) and names the chunks; without `--chunks` it names every chunk of the program. Both print JSON:
 
 ```json
 {
@@ -120,12 +120,14 @@ With `cuts` or `shots`, `render` makes the whole program one video (`--export vi
 }
 ```
 
-`chunkCount` is the number of chunks of the whole program, so `render reel.vf.json --dry-run` plans a fan-out: give each machine a range, copy every `file` into the `.visualfries/segments/` of one machine, and a plain `render --output` there finds every chunk cached, mixes the sound once and joins. Pass the same `--format`, `--excerpt`, `--chunk-seconds` and `--capture` to every run.
+`index` is the number `--chunks` takes; `id` is the chunk's name in the progress lines and in `<name>.program.json`, which count from one (`chunk5` is index 4). `chunkCount` is the number of chunks of the whole program, so `render reel.vf.json --dry-run` plans a fan-out: give each machine a range, copy every `file` into the `.visualfries/segments/` of one machine, and a plain `render --output` there finds every chunk cached, mixes the sound once and joins. Pass the same `--format`, `--excerpt`, `--chunk-seconds` and `--capture` to every run.
 
 A chunk's file name is its key: the hash of what the chunk shows, and of the engine that draws it. It holds no host name, clock or random id, but two machines only agree on it when they have:
 
 - the same project files at the same relative paths (the project folder itself may be anywhere), and footage files (video, matte, clean plate image) with the same size **and modification time**. A download gets a new time and a copy may round it, so set it on every machine, the joining one too, in whole seconds: `touch -t 202601010000 footage/*`;
 - the same VisualFries install, Chromium and ffmpeg at the same absolute paths, Chromium with the same modification time: in practice the same container image.
+
+A joining machine with another engine, such as a Mac that joins chunks drawn in Linux containers, never agrees on the second half of the name. The first half is the chunk's `hash`, which only the project files decide: save each chunk file under the `file` that the joining machine's own `--dry-run` gives for the same `index`. Do that only when every chunk comes from the workers: the engine half exists so that frames drawn by two different Chromium builds do not end up in one video.
 
 To check before drawing, run `--dry-run` on every machine and compare the file names. A chunk whose name differs is not an error: the joining render draws it again.
 

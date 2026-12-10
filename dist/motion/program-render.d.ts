@@ -75,7 +75,7 @@ export type ProgramRenderOptions = {
 export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'> & {
     /** The chunks to draw, 0-based: `4-7` or `5`; every chunk when omitted. */
     chunks?: string;
-    /** Name the chunks and their files, draw nothing. */
+    /** Name the chunks and their files; draw nothing, and write no cache folder or program file. */
     dryRun?: boolean;
 };
 export type RenderedProgramChunks = {
@@ -87,7 +87,11 @@ export type RenderedProgramChunks = {
     /** The cache directory the chunk files are in (`.visualfries/segments/`). */
     segments: string;
     mode: string;
-    /** The chunks asked for, in order; `cached` is false for the ones this run drew. */
+    /**
+     * The chunks asked for, in order. `index` is what `--chunks` takes (0-based); `id` is the
+     * chunk's name in the progress lines and in `<name>.program.json` (`chunk1` is index 0).
+     * `cached` is false for the ones this run drew.
+     */
     chunks: (Omit<RenderedChunk, 'parts'> & {
         index: number;
     })[];

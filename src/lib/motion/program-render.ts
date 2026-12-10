@@ -139,7 +139,7 @@ export type ProgramRenderOptions = {
 export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'> & {
 	/** The chunks to draw, 0-based: `4-7` or `5`; every chunk when omitted. */
 	chunks?: string;
-	/** Name the chunks and their files, draw nothing. */
+	/** Name the chunks and their files; draw nothing, and write no cache folder or program file. */
 	dryRun?: boolean;
 };
 
@@ -152,7 +152,11 @@ export type RenderedProgramChunks = {
 	/** The cache directory the chunk files are in (`.visualfries/segments/`). */
 	segments: string;
 	mode: string;
-	/** The chunks asked for, in order; `cached` is false for the ones this run drew. */
+	/**
+	 * The chunks asked for, in order. `index` is what `--chunks` takes (0-based); `id` is the
+	 * chunk's name in the progress lines and in `<name>.program.json` (`chunk1` is index 0).
+	 * `cached` is false for the ones this run drew.
+	 */
 	chunks: (Omit<RenderedChunk, 'parts'> & { index: number })[];
 	seconds: number;
 };
@@ -169,7 +173,8 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 		format: opts.format,
 		excerpt: opts.excerpt,
 		chunkSeconds: opts.chunkSeconds,
-		write: true
+		// A dry run only names the chunks: it leaves the project folder as it is.
+		write: !opts.dryRun
 	});
 	assertProgramRenders(program);
 	await assertMatteCovers(loaded, program, { format: opts.format });
@@ -179,9 +184,11 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 			`Format ${program.format.name} must have even dimensions for H.264; use an even width and height.`
 		);
 	const cacheDir = path.join(loaded.dir, '.visualfries', 'segments');
-	await fs.mkdir(cacheDir, { recursive: true });
-	// Left by a render that was killed before it could clean up.
-	await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
+	if (!opts.dryRun) {
+		await fs.mkdir(cacheDir, { recursive: true });
+		// Left by a render that was killed before it could clean up.
+		await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
+	}
 	const capture = opts.capture ?? 'png';
 	const engine = await engineHash(opts.invalidate, capture);
 	const chunks: RenderedChunk[] = program.chunks.map((c) => {

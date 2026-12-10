@@ -52,7 +52,8 @@ async function programChunkCache(loaded, opts) {
         format: opts.format,
         excerpt: opts.excerpt,
         chunkSeconds: opts.chunkSeconds,
-        write: true
+        // A dry run only names the chunks: it leaves the project folder as it is.
+        write: !opts.dryRun
     });
     assertProgramRenders(program);
     await assertMatteCovers(loaded, program, { format: opts.format });
@@ -60,9 +61,11 @@ async function programChunkCache(loaded, opts) {
     if (w % 2 || h % 2)
         throw new Error(`Format ${program.format.name} must have even dimensions for H.264; use an even width and height.`);
     const cacheDir = path.join(loaded.dir, '.visualfries', 'segments');
-    await fs.mkdir(cacheDir, { recursive: true });
-    // Left by a render that was killed before it could clean up.
-    await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
+    if (!opts.dryRun) {
+        await fs.mkdir(cacheDir, { recursive: true });
+        // Left by a render that was killed before it could clean up.
+        await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
+    }
     const capture = opts.capture ?? 'png';
     const engine = await engineHash(opts.invalidate, capture);
     const chunks = program.chunks.map((c) => {

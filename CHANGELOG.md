@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.15.4](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.3...visualfries-v0.15.4) (2026-12-10)
+
+
+### Bug Fixes
+
+* **motion:** seek footage and matte to the range instead of decoding from frame 0 ([#162](https://github.com/ContentFries/visualfries/issues/162)) ([5355002](https://github.com/ContentFries/visualfries/commit/535500209cd53e7f987915c94eb3b7c4b8987418))
+
 ## [0.15.3](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.2...visualfries-v0.15.3) (2026-12-09)
 
 

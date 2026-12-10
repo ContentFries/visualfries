@@ -9,6 +9,7 @@ import {
 	matteBoxes,
 	missingPackages,
 	motionProgram,
+	NO_SEEK,
 	openFootageSource,
 	originUrl,
 	ownModule,
@@ -154,7 +155,7 @@ async function wholeBoxes(proxy: string, source: FootageSource, fps: number) {
 	const file = proxy.replace(/\.mp4$/, '.boxes.json');
 	if (existsSync(file)) return JSON.parse(await fs.readFile(file, 'utf8')) as (SubjectBox | null)[];
 	const range = { first: 0, last: Math.max(0, source.total - 1) };
-	const boxes = await matteBoxes(source.matte, source.info, fps, range, source.total);
+	const boxes = await matteBoxes(source.matte, source.info, fps, range, source.total, NO_SEEK);
 	await fs.writeFile(file, JSON.stringify(boxes));
 	return boxes;
 }

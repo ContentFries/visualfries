@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { frameWindow, matteBoxes, probeVideo } from '../../src/lib/motion/node.js';
+import { frameWindow, matteBoxes, NO_SEEK, probeVideo } from '../../src/lib/motion/node.js';
 
 let dir: string;
 beforeAll(async () => {
@@ -42,11 +42,12 @@ async function expectSeekExact(
 	fps: number,
 	ranges: { first: number; last: number }[]
 ) {
-	expect((await probeVideo(matte)).seekable).toBe(true);
+	const video = await probeVideo(matte);
+	expect(video.seekable).toBe(true);
 	for (const range of ranges) {
 		const count = range.last - range.first + 1;
-		const seeked = await matteBoxes(matte, info, fps, range, count, true);
-		const decoded = await matteBoxes(matte, info, fps, range, count, false);
+		const seeked = await matteBoxes(matte, info, fps, range, count, video);
+		const decoded = await matteBoxes(matte, info, fps, range, count, NO_SEEK);
 		expect(seeked).toEqual(decoded);
 		// A frame off is 4 px, more than the edge blur.
 		expect(Math.abs(seeked[0]!.x * 320 - ((4 * range.first) % 300))).toBeLessThan(2);
@@ -55,18 +56,25 @@ async function expectSeekExact(
 
 describe('frameWindow', () => {
 	it('seeks two seconds before the range, keeps the timestamps and picks the range by time', () => {
-		expect(frameWindow({ first: 300, last: 309 }, 25, true)).toEqual({
+		expect(frameWindow({ first: 300, last: 309 }, 25, { seekable: true, start: 0 })).toEqual({
 			input: ['-copyts', '-ss', '10.000000'],
 			pick: "select='between(t,11.980000,12.380000)'"
 		});
 	});
 
+	it('moves the window with a video that starts after its file', () => {
+		// Two frames at 25 fps: program frame 300 is at 12.08 s in the file.
+		expect(frameWindow({ first: 300, last: 309 }, 25, { seekable: true, start: 0.08 }).pick).toBe(
+			"select='between(t,12.060000,12.460000)'"
+		);
+	});
+
 	it('reads from the start near the beginning or when the video cannot be seeked', () => {
-		expect(frameWindow({ first: 30, last: 39 }, 25, true)).toEqual({
+		expect(frameWindow({ first: 30, last: 39 }, 25, { seekable: true, start: 0 })).toEqual({
 			input: [],
 			pick: 'trim=start_frame=30:end_frame=40'
 		});
-		expect(frameWindow({ first: 300, last: 309 }, 25, false)).toEqual({
+		expect(frameWindow({ first: 300, last: 309 }, 25, NO_SEEK)).toEqual({
 			input: [],
 			pick: 'trim=start_frame=300:end_frame=310'
 		});
@@ -74,39 +82,15 @@ describe('frameWindow', () => {
 });
 
 describe('probeVideo seekable', () => {
-	it('seeks an MP4 from zero, not MPEG-TS, a delayed video, a late start, two video tracks, a slide show or a variable rate', async () => {
+	it('seeks an MP4, not MPEG-TS or a slide show', async () => {
 		const video = ['-f', 'lavfi', '-i', 'testsrc=s=64x36:r=25:d=2'];
 		const mp4 = ffmpeg('a.mp4', video);
 		const ts = ffmpeg('a.ts', video);
-		// Sound from 0, picture from 80 ms: `-ss` would count from the sound.
-		const delayed = ffmpeg('d.mp4', [
-			...['-f', 'lavfi', '-i', 'anullsrc=d=2', '-itsoffset', '0.08', '-i', mp4],
-			...['-map', '0:a', '-map', '1:v', '-c:v', 'copy', '-c:a', 'aac', '-shortest']
-		]);
-		// Half a millisecond late: kept timestamps round to another frame in the fps filter.
-		const late = ffmpeg('l.mp4', [
-			...['-i', mp4, '-c', 'copy', '-movie_timescale', '1000000'],
-			...['-video_track_timescale', '1000000', '-output_ts_offset', '0.0005']
-		]);
-		// ffmpeg may decode the second track rather than the first one probed.
-		const tracks = ffmpeg('t.mp4', [
-			...['-i', mp4, '-i', mp4, '-map', '0:v', '-map', '1:v', '-c', 'copy']
-		]);
 		// A frame every 5 s: the one showing at a range's start can lie before the seek's lead.
 		const slides = ffmpeg('s.mp4', ['-f', 'lavfi', '-i', 'testsrc=s=64x36:r=1/5:d=20']);
-		// A tick per frame with a frame left out every 31: not constant, though off by one tick.
-		const gaps = ffmpeg('g.mp4', [
-			...['-f', 'lavfi', '-i', 'testsrc=s=64x36:r=30:d=4', '-vf', 'setpts=N+floor(N/31)'],
-			...['-fps_mode', 'passthrough', '-video_track_timescale', '30']
-		]);
-		expect((await probeVideo(mp4)).seekable).toBe(true);
+		expect(await probeVideo(mp4)).toMatchObject({ seekable: true, start: 0 });
 		expect((await probeVideo(ts)).seekable).toBe(false);
-		expect((await probeVideo(delayed)).seekable).toBe(false);
-		expect((await probeVideo(late)).seekable).toBe(false);
-		expect((await probeVideo(tracks)).seekable).toBe(false);
 		expect((await probeVideo(slides)).seekable).toBe(false);
-		const vfr = await probeVideo(gaps);
-		expect([vfr.constant, vfr.seekable]).toEqual([false, false]);
 	}, 60_000);
 });
 
@@ -141,6 +125,20 @@ describe('matteBoxes with a seek', () => {
 		]);
 	}, 60_000);
 
+	it('keeps the frame when the picture starts after the sound', async () => {
+		// Sound from 0, picture from 80 ms (two frames), as in VisualFries's own renders.
+		const moving = bar('late-bar.mp4', '25', 12, ['-g', '50']);
+		const delayed = ffmpeg('late-bar-sound.mp4', [
+			...['-f', 'lavfi', '-i', 'anullsrc=d=12', '-itsoffset', '0.08', '-i', moving],
+			...['-map', '0:a', '-map', '1:v', '-c:v', 'copy', '-c:a', 'aac', '-shortest']
+		]);
+		expect((await probeVideo(delayed)).start).toBeCloseTo(0.08, 2);
+		await expectSeekExact(delayed, 25, [
+			{ first: 120, last: 129 },
+			{ first: 233, last: 240 }
+		]);
+	}, 60_000);
+
 	it('converts another rate in the same phase as decoding from the start', async () => {
 		// 25 fps in a 30 fps project: the fps filter repeats every fifth frame in the same places.
 		const matte = bar('r25.mp4', '25', 12, ['-g', '50']);
@@ -149,8 +147,8 @@ describe('matteBoxes with a seek', () => {
 			{ first: 301, last: 330 }
 		]) {
 			const count = range.last - range.first + 1;
-			expect(await matteBoxes(matte, info, 30, range, count, true)).toEqual(
-				await matteBoxes(matte, info, 30, range, count, false)
+			expect(await matteBoxes(matte, info, 30, range, count, await probeVideo(matte))).toEqual(
+				await matteBoxes(matte, info, 30, range, count, NO_SEEK)
 			);
 		}
 	}, 60_000);

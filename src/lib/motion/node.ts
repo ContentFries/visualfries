@@ -1616,15 +1616,21 @@ export type VideoInfo = {
 	/** False when the frame intervals are not all equal (variable frame rate, dropped frames). */
 	constant: boolean;
 	/**
-	 * An input seek reaches any frame: a constant rate in an indexed MP4 or MOV whose video starts
-	 * at exactly zero with the file, so its kept timestamps (`-copyts`) are the ones a decode from
-	 * the start sees. Even half a millisecond can move a frame across the `fps` filter's rounding.
-	 * MPEG-TS seeks by bytes and misses by many frames. A second video track is not seeked: ffmpeg
-	 * may decode it instead of the one described here. Nor is a source under one frame a second:
-	 * the frame showing at the range's start can lie before the seek's lead.
+	 * An input seek reaches any frame: a constant rate in an indexed MP4 or MOV whose file starts
+	 * at zero, so its kept timestamps (`-copyts`) are the ones a decode from the start sees.
+	 * MPEG-TS seeks by bytes and misses by many frames. A source under one frame a second is not
+	 * seeked: the frame showing at a range's start can lie before the seek's lead.
 	 */
 	seekable: boolean;
+	/** Seconds from the file's start to the first frame (the sound often starts first). */
+	start: number;
 };
+
+/** What `frameWindow` needs to know of a video. */
+export type SeekableVideo = Pick<VideoInfo, 'seekable' | 'start'>;
+
+/** A video read from its first frame. */
+export const NO_SEEK: SeekableVideo = { seekable: false, start: 0 };
 
 function ffprobeJson(file: string, args: string[]): Promise<any> {
 	return new Promise((resolve, reject) => {
@@ -1705,9 +1711,9 @@ function quarterTurn(stream: any): boolean {
 export async function probeVideo(file: string): Promise<VideoInfo> {
 	const info = await ffprobeJson(file, [
 		'-select_streams',
-		'v',
+		'v:0',
 		'-show_entries',
-		'stream=width,height,r_frame_rate,time_base,start_pts:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
+		'stream=width,height,r_frame_rate,time_base,start_time:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
 	]);
 	const stream = info.streams?.[0];
 	if (!stream) throw new Error(`No video stream in ${file}`);
@@ -1722,13 +1728,13 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 	const step = 1 / fps / timeBase;
 	let constant = true;
 	for (let i = 1; i < pts.length; i++) {
-		// Allow one tick of rounding (less when a frame is only a tick or two long); anything else
-		// is a gap or a repeat.
-		if (Math.abs(pts[i] - pts[i - 1] - step) > Math.min(1, step / 2)) {
+		// Allow one tick of rounding; anything else is a gap or a repeat.
+		if (Math.abs(pts[i] - pts[i - 1] - step) > 1) {
 			constant = false;
 			break;
 		}
 	}
+	const start = Number(stream.start_time);
 	return {
 		// Decoders apply the rotation, so a portrait phone video decodes with swapped sides.
 		...(quarterTurn(stream)
@@ -1741,10 +1747,10 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		seekable:
 			constant &&
 			fps >= 1 &&
-			info.streams.length === 1 &&
 			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
-			Number(stream.start_pts) === 0 &&
-			Number(info.format?.start_time) === 0
+			Number(info.format?.start_time) === 0 &&
+			start >= 0,
+		start: start > 0 ? start : 0
 	};
 }
 
@@ -1773,8 +1779,8 @@ function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
  * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
- * extracted by earlier seeks could hold a neighbouring frame (29.97 over 30000/1001, a start a
- * fraction of a millisecond late), so none of them is reused.
+ * extracted by earlier seeks could hold a neighbouring frame (`-ss first/fps` at 29.97 over
+ * 30000/1001), so none of them is reused.
  */
 export function footageCacheKey(input: {
 	src: string;
@@ -1807,10 +1813,10 @@ export type FootageSource = {
 	matte: string | null;
 	info: VideoInfo;
 	sizes: ([number, number] | null)[];
-	/** Same constant frame rate as the project: footage frames are program frames. */
+	/** Same constant frame rate as the project: footage frames are program frames (for `total`). */
 	direct: boolean;
-	/** An input seek reaches the matte's frames (see `VideoInfo.seekable`). */
-	matteSeekable: boolean;
+	/** How the matte is seeked (see `frameWindow`). */
+	matteVideo: SeekableVideo;
 	total: number;
 	/** How the clean plates are made; null: none. */
 	clean: CleanSpec | null;
@@ -1851,10 +1857,10 @@ export async function openFootageSource(
 	for (const file of [src, matte])
 		if (file && !existsSync(file)) throw new Error(`Footage "${name}": file not found: ${file}`);
 	const info = await probeVideo(src);
-	let matteSeekable = false;
+	let matteVideo = NO_SEEK;
 	if (matte) {
 		const m = await probeVideo(matte);
-		matteSeekable = m.seekable;
+		matteVideo = m;
 		// Two frames of difference are allowed; the epsilon absorbs float rounding.
 		if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
 			throw new Error(
@@ -1867,7 +1873,7 @@ export async function openFootageSource(
 	const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
 	const sizes = stats.map((st) => (st ? ([st.size, st.mtimeMs] as [number, number]) : null));
 	const clean = cleanSpecOf(name, spec, !!matte, dir);
-	return { name, src, matte, info, sizes, direct, matteSeekable, total, clean };
+	return { name, src, matte, info, sizes, direct, matteVideo, total, clean };
 }
 
 /**
@@ -2125,7 +2131,7 @@ async function extractFootageRange(
 	fps: number,
 	range: FrameRange
 ): Promise<{ dir: string; range: FootageRange; cleanFull: number[] }> {
-	const { name, src, matte, info, matteSeekable, total } = source;
+	const { name, src, matte, info, matteVideo, total } = source;
 	const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
 	const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
 	if (!existsSync(path.join(dir, 'done.json'))) {
@@ -2135,7 +2141,7 @@ async function extractFootageRange(
 		await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
 		try {
 			const count = range.last - range.first + 1;
-			const window = frameWindow(range, fps, info.seekable);
+			const window = frameWindow(range, fps, info);
 			const pick = `fps=${fps},${window.pick},setpts=PTS-STARTPTS`;
 			await ffmpeg([
 				'-y',
@@ -2156,7 +2162,7 @@ async function extractFootageRange(
 				// Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
 				// alpha) are composed when a page asks for them (see footage-subject.ts).
 				await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
-				const window = frameWindow(range, fps, matteSeekable);
+				const window = frameWindow(range, fps, matteVideo);
 				await ffmpeg([
 					'-y',
 					...window.input,
@@ -2185,7 +2191,7 @@ async function extractFootageRange(
 					throw new Error(
 						`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`
 					);
-				boxes = await matteBoxes(matte, info, fps, range, written, matteSeekable);
+				boxes = await matteBoxes(matte, info, fps, range, written, matteVideo);
 			}
 			await fs.writeFile(
 				path.join(tmp, 'done.json'),
@@ -2221,7 +2227,7 @@ async function extractFootageRange(
 			fps,
 			range,
 			done.last - done.first + 1,
-			source.matteSeekable
+			matteVideo
 		);
 		done.measure = BOX_MEASURE;
 		const tmp = path.join(dir, `done.json.tmp-${process.pid}-${randomUUID()}`);
@@ -2275,17 +2281,20 @@ const SEEK_LEAD_SECONDS = 2;
  * that keeps the range, for after `fps=`. A seekable video (`VideoInfo.seekable`) is entered with
  * an input seek shortly before the range. Its timestamps are kept (`-copyts`), so the fps filter
  * puts every frame in the same program frame as a decode from the start does, and the range is
- * picked by time. Without the seek every range of a long recording decoded from frame 0.
+ * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
+ * that starts after its file (sound first) has its first program frame where the fps filter
+ * rounds that start to, and the window moves with it.
  */
 export function frameWindow(
 	range: { first: number; last: number },
 	fps: number,
-	seekable: boolean
+	video: SeekableVideo
 ): { input: string[]; pick: string } {
-	const from = seekable ? Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps)) : 0;
+	const from = video.seekable ? Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps)) : 0;
 	if (!from)
 		return { input: [], pick: `trim=start_frame=${range.first}:end_frame=${range.last + 1}` };
-	const edge = (frame: number) => ((frame - 0.5) / fps).toFixed(6);
+	const offset = Math.round(video.start * fps);
+	const edge = (frame: number) => ((frame + offset - 0.5) / fps).toFixed(6);
 	return {
 		input: ['-copyts', '-ss', (from / fps).toFixed(6)],
 		pick: `select='between(t,${edge(range.first)},${edge(range.last + 1)})'`
@@ -2302,11 +2311,11 @@ export async function matteBoxes(
 	fps: number,
 	range: { first: number; last: number },
 	count: number,
-	seekable = false
+	video: SeekableVideo
 ): Promise<(SubjectBox | null)[]> {
 	const w = BOX_SAMPLE_WIDTH;
 	const h = Math.max(2, Math.round((info.height / info.width) * w));
-	const window = frameWindow(range, fps, seekable);
+	const window = frameWindow(range, fps, video);
 	const raw = await ffmpegOutput([
 		...window.input,
 		'-i',

@@ -1620,7 +1620,8 @@ export type VideoInfo = {
 	 * at exactly zero with the file, so its kept timestamps (`-copyts`) are the ones a decode from
 	 * the start sees. Even half a millisecond can move a frame across the `fps` filter's rounding.
 	 * MPEG-TS seeks by bytes and misses by many frames. A second video track is not seeked: ffmpeg
-	 * may decode it instead of the one described here.
+	 * may decode it instead of the one described here. Nor is a source under one frame a second:
+	 * the frame showing at the range's start can lie before the seek's lead.
 	 */
 	seekable: boolean;
 };
@@ -1739,6 +1740,7 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		constant,
 		seekable:
 			constant &&
+			fps >= 1 &&
 			info.streams.length === 1 &&
 			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
 			Number(stream.start_pts) === 0 &&

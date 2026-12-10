@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.16.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.4...visualfries-v0.16.0) (2026-12-10)
+
+
+### Features
+
+* **render:** --chunks draws only some chunks into the segment cache ([#164](https://github.com/ContentFries/visualfries/issues/164)) ([1760591](https://github.com/ContentFries/visualfries/commit/1760591c0d0954a8a67b2c177dbaecc69f58cfc1))
+
+
+### Bug Fixes
+
+* **footage:** write every extracted frame on ffmpeg 7 (-fps_mode passthrough) ([#167](https://github.com/ContentFries/visualfries/issues/167)) ([9eabf72](https://github.com/ContentFries/visualfries/commit/9eabf72547b2c2b1e8a1def8ad4ce20f0e96e026))
+
 ## [0.15.4](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.3...visualfries-v0.15.4) (2026-12-10)
 
 

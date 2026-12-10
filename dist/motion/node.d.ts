@@ -12,6 +12,7 @@ import { type MusicTrack, type PlacedMusic } from './music.js';
 import { type FootageMap, type FrameRange } from './footage-map.js';
 import type { FootageFrames, SubjectBox } from './resolve.js';
 import type { StageSegment } from './segments.js';
+import { type ShippedProbes } from './probe-cache.js';
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export declare const PARTIAL_CLIP: RegExp;
 /** The URL a page reads the file at `abs` from (`openStagePage` serves it). */
@@ -50,6 +51,8 @@ export type LoadedMotionProject = {
         transcripts: Record<string, string>;
         sources: Record<string, string>;
     };
+    /** The probes shipped beside the project, for its URL footage (see `probeFileOf`). */
+    probes: ShippedProbes;
     cutList: CutList;
 };
 export type LoadedMusic = {
@@ -200,9 +203,13 @@ export declare function missingPackages(error: unknown, dir: string, nodePaths: 
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
  * program the pages draw when it is not the project's own (an excerpt): its footage map then
- * decides which footage frames are extracted.
+ * decides which footage frames are extracted. `only`: the program frames the pages will draw
+ * (see `extractFootage`).
  */
-export declare function bundleMotionProject(loaded: LoadedMotionProject, clips: ResolvedClip[], program?: ResolvedProgram): Promise<BundleResult>;
+export declare function bundleMotionProject(loaded: LoadedMotionProject, clips: ResolvedClip[], program?: ResolvedProgram, only?: {
+    startFrame: number;
+    frames: number;
+}[]): Promise<BundleResult>;
 /**
  * The blocks `clips` use, each checked to exist: an entry's `import` lines and the `blocks` and
  * `animatable` objects (JavaScript source) that name them.
@@ -334,6 +341,16 @@ export type SeekableVideo = Pick<VideoInfo, 'seekable' | 'start'>;
 /** A video read from its first frame. */
 export declare const NO_SEEK: SeekableVideo;
 export declare function probeVideo(file: string): Promise<VideoInfo>;
+/**
+ * Probes every footage video and matte of a project file and, with `write`, saves them beside it
+ * as the probes it ships (`probeFileOf`). Run where the videos are files; the same project with
+ * URLs in their place then renders without probing one.
+ */
+export declare function probeProject(project: string, write?: boolean): Promise<{
+    file: string;
+    written: boolean;
+    probes: ShippedProbes;
+}>;
 /** Default seconds extracted around the clips, for `offset` and delayed copies. */
 export declare const FOOTAGE_MARGIN_SECONDS = 2;
 /**
@@ -364,8 +381,11 @@ export type FootageSource = {
     /** How the clean plates are made; null: none. */
     clean: CleanSpec | null;
 };
-/** Checks and probes one footage of the project: files, matte length, frame count, cache sizes. */
-export declare function openFootageSource(name: string, spec: NonNullable<MotionProject['footage']>[string], dir: string, fps: number): Promise<FootageSource>;
+/**
+ * Checks and probes one footage of the project: files, matte length, frame count, cache sizes.
+ * `shipped`: the probes the project ships for it (see `probeFileOf`).
+ */
+export declare function openFootageSource(name: string, spec: NonNullable<MotionProject['footage']>[string], dir: string, fps: number, shipped?: ShippedProbes[string]): Promise<FootageSource>;
 /**
  * Extracts the footage frames the given clips need (with a margin) into
  * `<project>/.visualfries/footage/`, attaches them to the clips and returns the folders to serve.

@@ -299,3 +299,15 @@ export function mergeRanges(
 	}
 	return out;
 }
+
+/** The frames both lists hold, per list sorted and merged: the parts of `a` that `b` covers. */
+export function intersectRanges(a: FrameRange[], b: FrameRange[]): FrameRange[] {
+	const out: FrameRange[] = [];
+	for (const x of a)
+		for (const y of b) {
+			const first = Math.max(x.first, y.first);
+			const last = Math.min(x.last, y.last);
+			if (last >= first) out.push({ first, last });
+		}
+	return out;
+}

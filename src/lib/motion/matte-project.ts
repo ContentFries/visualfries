@@ -5,6 +5,7 @@ import { mergeRanges, type FrameRange } from './footage-map.js';
 import {
 	matteReads,
 	planMatteRanges,
+	propsReadSubject,
 	rangeSeconds,
 	rangesFileOf,
 	rangesFileProblem,
@@ -90,7 +91,30 @@ export async function blockReadsSubject(dir: string, block: string): Promise<boo
 	return visit(blockFile(dir, block));
 }
 
-/** Matte reads of `program` by footage, in source frames at the project rate. */
+/** The blocks of a program's clips that draw or measure the subject (see `blockReadsSubject`). */
+async function subjectBlocks(dir: string, program: Pick<ResolvedProgram, 'clips'>) {
+	const reading = new Set<string>();
+	for (const block of new Set(program.clips.map((c) => c.block)))
+		if (await blockReadsSubject(dir, block)) reading.add(block);
+	return reading;
+}
+
+/**
+ * The clips of a program that read the subject (their block does, or their props name it), by
+ * id. Such a clip may read the footage at any of its frames, not only the one it draws: a piece
+ * frozen at the clip's start (`<Subject freeze>`), the head where the clip began
+ * (`clip.subject(name, 0)`).
+ */
+export async function subjectClips(
+	dir: string,
+	program: Pick<ResolvedProgram, 'clips'>
+): Promise<string[]> {
+	const reading = await subjectBlocks(dir, program);
+	return program.clips
+		.filter((c) => reading.has(c.block) || propsReadSubject(c.props))
+		.map((c) => c.id);
+}
+
 /** What else a render draws that reads the matte: an inserts export's handles. */
 type ReadsExtra = {
 	/** Frames of handle around each insert (`render --export inserts --handles`). */
@@ -116,9 +140,7 @@ async function programReads(
 	program: ResolvedProgram,
 	extra: ReadsExtra
 ): Promise<Record<string, FrameRange[]>> {
-	const blocks = [...new Set(program.clips.map((c) => c.block))];
-	const reading = new Set<string>();
-	for (const block of blocks) if (await blockReadsSubject(loaded.dir, block)) reading.add(block);
+	const reading = await subjectBlocks(loaded.dir, program);
 	const fps = loaded.project.fps;
 	const margins = Object.fromEntries(
 		Object.entries(loaded.project.footage ?? {}).map(([name, spec]) => [

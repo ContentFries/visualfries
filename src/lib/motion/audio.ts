@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
-import path from 'node:path';
 import { spawn } from 'node:child_process';
 import type { AudioPiece, ResolvedProgram } from './program.js';
+import { sourcePath } from './probe-cache.js';
 import {
 	RATE,
 	SILENT,
@@ -130,7 +130,7 @@ async function mixStems(program: ResolvedProgram, opts: MixOptions): Promise<Raw
 	const decodeStem = (pieces: AudioPiece[]) =>
 		decodeAll(
 			pieces.map((p) => ({
-				file: path.resolve(opts.dir, p.file),
+				file: sourcePath(opts.dir, p.file),
 				srcIn: p.srcIn,
 				frames: pieceSpan(p, frames).frames
 			}))

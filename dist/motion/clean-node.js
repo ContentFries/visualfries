@@ -69,19 +69,13 @@ export async function buildCleanRange(dir, folder, source, spec, fps, range, opt
             '-frames:v',
             String(count)
         ], 'rgb24', procs);
+        // The matte as the cut-outs have it: the range's own masks, extracted with the plates. The
+        // matte video is not decoded again (it was, from its start, for every range).
         const matte = decoder([
+            '-start_number',
+            String(range.first),
             '-i',
-            source.matte,
-            // The same track as the masks and the subject boxes.
-            '-map',
-            '0:v:0',
-            '-vf',
-            // As the cut-outs: decoded from its start and padded before it is cut, so a matte a
-            // frame or two short holds its last frame.
-            `fps=${fps},scale=${w}:${h},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`,
-            // Every frame once: ffmpeg 7 forgets the rate after `setpts` and would write 25 fps.
-            '-fps_mode',
-            'passthrough',
+            path.join(dir, 'mask', '%06d.png'),
             '-frames:v',
             String(count)
         ], 'gray', procs);

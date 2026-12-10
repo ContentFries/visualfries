@@ -87,7 +87,9 @@ async function programChunkCache(loaded, opts) {
 async function drawChunks(loaded, program, todo, capture, opts, log) {
     if (!todo.length)
         return 'cached';
-    const bundle = await bundleMotionProject(loaded, program.clips, opts.excerpt === undefined ? undefined : program);
+    const bundle = await bundleMotionProject(loaded, program.clips, opts.excerpt === undefined ? undefined : program, 
+    // Footage behind a URL is extracted only where these chunks read it.
+    todo);
     for (const message of bundle.footage.warnings ?? [])
         log(`warning: ${message}`);
     const browser = await launch();

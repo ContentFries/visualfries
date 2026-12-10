@@ -1,9 +1,10 @@
-import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { soundEnd, soundLength } from './cutlist.js';
+import { sourcePath } from './probe-cache.js';
+import { isUrl, sourceId } from './source.js';
 /**
  * Node side of the edit-point check: how loud the speech is at each audio edit point, measured
  * on the decoded source. Transcript times are often a few hundredths off (a word's ringing end,
@@ -183,10 +184,14 @@ export async function measureSpeechEdges(project, inputs, cutList, dir) {
         !a.hold &&
         a.srcOut === b.srcIn;
     const stats = new Map();
+    // A sound read from a URL is the same while its URL is (the query aside).
     const statOf = async (abs) => {
         if (!stats.has(abs)) {
-            const st = await fs.stat(abs).catch(() => null);
-            stats.set(abs, st ? JSON.stringify([path.relative(dir, abs), st.size, st.mtimeMs]) : null);
+            const st = isUrl(abs) ? null : await fs.stat(abs).catch(() => null);
+            const id = isUrl(abs)
+                ? [sourceId(abs)]
+                : st && [path.relative(dir, abs), st.size, st.mtimeMs];
+            stats.set(abs, id ? JSON.stringify(id) : null);
         }
         return stats.get(abs);
     };
@@ -195,8 +200,8 @@ export async function measureSpeechEdges(project, inputs, cutList, dir) {
         const name = file(cut);
         if (!name || cut.mute)
             continue;
-        const abs = path.resolve(dir, name);
-        const stat = existsSync(abs) ? await statOf(abs) : null;
+        const abs = sourcePath(dir, name);
+        const stat = await statOf(abs);
         if (!stat)
             continue;
         const shift = cut.srcIn / fps - cut.startFrame / fps;

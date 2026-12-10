@@ -94,6 +94,11 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
   visualfries cache <project.vf.json> [--clear]
                     size of the project's .visualfries/ cache; --clear drops extracted footage
                     frames and rendered program segments
+  visualfries probe <project.vf.json> [--write]
+                    frames, rate and length of every footage video and matte (reads each once,
+                    kept in .visualfries/probe/); --write saves them as <project>.probe.json:
+                    send it with the project when its footage "src" is a URL, and the render
+                    reads only the byte ranges it draws
   visualfries matte <video> --output <matte.mp4> [--provider rvm|fal|command] [options]
                     subject matte (white = subject) for "footage". Default provider: rvm
                     [--threads n] (RobustVideoMatting, local on the CPU, no key; needs uv and
@@ -2092,6 +2097,14 @@ async function cacheCommand(args) {
 	}
 }
 
+/** The probes of a project's footage; `--write` saves them beside it for its URL sources. */
+async function probeFootageCommand(args) {
+	const file = args[0];
+	if (!file) throw new Error('Usage: visualfries probe <project.vf.json> [--write]');
+	const { probeProject } = await motionModule();
+	console.log(JSON.stringify(await probeProject(file, hasFlag(args, '--write')), null, 2));
+}
+
 const MATTE_USAGE =
 	'Usage: visualfries matte <project.vf.json> [--format <WxH>]... [--handles <frames>] [--force] [--json] [provider options]\n       visualfries matte <video> --output <matte.mp4> [--ranges 12.5-20,31-40] [provider options]\nProvider options: [--provider rvm|fal|command] [--threads n] [--command "tool {input} {output}"] [--command-output luma|alpha] [--command-ext .webm] [--model Matting] [--resolution 1024x1024] [--chunk-frames 480] [--jobs n]';
 
@@ -2345,6 +2358,7 @@ const COMMANDS = {
 	program: motionProgramCommand,
 	matte: matteCommand,
 	cache: cacheCommand,
+	probe: probeFootageCommand,
 	beats: beatsCommand,
 	render: renderAnyCommand,
 	catalog: catalogCommand,

@@ -561,6 +561,31 @@ into it (video tiles with big `offset`s) sets `"margin": 12` or `"margin": "all"
 `.visualfries/`; `visualfries cache <project>` shows its size and `--clear` drops the footage
 frames and rendered program segments.
 
+**Footage from a URL.** `src` and `matte` may be an `https://` (or `http://`) URL: ffmpeg reads it
+by byte ranges, so a machine that draws one chunk of a long talk downloads about that chunk (a
+minute of a 20-minute, 900 MB recording: 61 MB) instead of the file. Three things keep it so:
+
+- **Ship the probe.** Before a render reads a frame it needs the video's frame count and whether
+  its rate is constant, and finding that out reads every packet: over HTTP, the whole file. Where
+  the video is a file, run `visualfries probe talk.vf.json --write`; it saves `talk.probe.json`
+  beside the project (by footage name, `src` and `matte`). Send it with the project whose
+  footage is a URL, and the URL is never probed. Without it the URL is probed once (slow) and
+  kept in `.visualfries/probe/`, where the probes of files are kept too (by path, size and time).
+- **Only what is drawn is extracted.** From a URL, a render (`render --chunks 10-11` on a
+  worker, or a plain render with some chunks cached) extracts the frames its uncached chunks
+  read: what they show, their transition windows, two seconds around every frame for
+  the subject's smoothing, and the whole of each shot framed by the head (`headroom`, `cutout`,
+  …) and of each clip whose block reads the subject (it may freeze an earlier frame) that they
+  show. Files keep the whole program's ranges.
+- **Keep the sound a file.** `"audio": "talk.wav"` on the footage (or `false`) keeps the mix and
+  the speech-edge measure off the URL; they run where the video is joined.
+
+The query of a URL (`?X-Amz-Signature=…`) is in no hash or cache key: a link signed again names
+the same chunks and finds the same extracted frames and probe. A URL has no size or time, so its
+frame count and length stand for its content: put changed footage under a new path. Seeking needs
+an MP4 or MOV at a constant frame rate that starts at zero; anything else is decoded from its
+start, over HTTP as on disk.
+
 `start` is the program second at which the footage's first frame plays; `offset` shifts a layer
 in seconds. A clip's `audio` muxes that footage's sound into the rendered clip. Frames are
 extracted once into `.visualfries/footage/` (JPEG plates, and grey PNG masks when the footage

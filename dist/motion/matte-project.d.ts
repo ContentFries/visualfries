@@ -10,7 +10,13 @@ import { type RangeMatteOptions } from './matte.js';
  * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
  */
 export declare function blockReadsSubject(dir: string, block: string): Promise<boolean>;
-/** Matte reads of `program` by footage, in source frames at the project rate. */
+/**
+ * The clips of a program that read the subject (their block does, or their props name it), by
+ * id. Such a clip may read the footage at any of its frames, not only the one it draws: a piece
+ * frozen at the clip's start (`<Subject freeze>`), the head where the clip began
+ * (`clip.subject(name, 0)`).
+ */
+export declare function subjectClips(dir: string, program: Pick<ResolvedProgram, 'clips'>): Promise<string[]>;
 /** What else a render draws that reads the matte: an inserts export's handles. */
 type ReadsExtra = {
     /** Frames of handle around each insert (`render --export inserts --handles`). */

@@ -13,18 +13,18 @@ import {
 
 describe('matteWindow', () => {
 	it('seeks two seconds before the range and trims the rest', () => {
-		expect(matteWindow({ first: 300, last: 309 }, 25, true)).toEqual({
+		expect(matteWindow({ first: 300, last: 309 }, 25, 25)).toEqual({
 			seek: ['-ss', '9.990000'],
 			trim: 'trim=start_frame=50:end_frame=60'
 		});
 	});
 
 	it('reads from the start near the beginning or when the matte cannot be seeked', () => {
-		expect(matteWindow({ first: 30, last: 39 }, 25, true)).toEqual({
+		expect(matteWindow({ first: 30, last: 39 }, 25, 25)).toEqual({
 			seek: [],
 			trim: 'trim=start_frame=30:end_frame=40'
 		});
-		expect(matteWindow({ first: 300, last: 309 }, 25, false)).toEqual({
+		expect(matteWindow({ first: 300, last: 309 }, 25, null)).toEqual({
 			seek: [],
 			trim: 'trim=start_frame=300:end_frame=310'
 		});
@@ -35,6 +35,10 @@ describe('seekToFrame', () => {
 	it('lands a quarter frame before the frame, and not at all for frame 0', () => {
 		expect(seekToFrame(0, 25)).toEqual([]);
 		expect(seekToFrame(250, 25)).toEqual(['-ss', '9.990000']);
+		// Counted at the source's rate, frame 260060 of an NTSC recording (2 h 24 min) is not missed.
+		const at = Number(seekToFrame(260060, 30000 / 1001)[1]);
+		expect(at).toBeGreaterThan((260059 * 1001) / 30000);
+		expect(at).toBeLessThan((260060 * 1001) / 30000);
 	});
 });
 
@@ -76,6 +80,20 @@ describe('probeVideo seekable', () => {
 		expect(seeksAtRate(await probeVideo(ts), 25)).toBe(false);
 		expect(seeksAtRate(await probeVideo(delayed), 25)).toBe(false);
 		expect(seeksAtRate(await probeVideo(near), 30)).toBe(false);
+		// A tick per frame with a frame left out every 31: not constant, though off by one tick.
+		const gaps = make(dir, 'g.mp4', [
+			'-f',
+			'lavfi',
+			'-i',
+			'testsrc=s=64x36:r=30:d=4',
+			'-vf',
+			'setpts=N+floor(N/31)',
+			'-fps_mode',
+			'passthrough',
+			'-video_track_timescale',
+			'30'
+		]);
+		expect((await probeVideo(gaps)).constant).toBe(false);
 		await fs.rm(dir, { recursive: true, force: true });
 	}, 60_000);
 });
@@ -106,8 +124,8 @@ describe('matteBoxes with a seek', () => {
 			{ first: 235, last: 249 }
 		]) {
 			const count = range.last - range.first + 1;
-			const seeked = await matteBoxes(matte, info, 25, range, count, true);
-			const decoded = await matteBoxes(matte, info, 25, range, count, false);
+			const seeked = await matteBoxes(matte, info, 25, range, count, 25);
+			const decoded = await matteBoxes(matte, info, 25, range, count, null);
 			expect(seeked).toEqual(decoded);
 			expect(seeked.every((b) => b !== null)).toBe(true);
 			// Frame range.first has its bar at x = range.first px of 320.
@@ -141,8 +159,8 @@ describe('matteBoxes with a seek', () => {
 			{ first: 1150, last: 1159 }
 		]) {
 			const count = range.last - range.first + 1;
-			const seeked = await matteBoxes(matte, info, 29.97, range, count, true);
-			const decoded = await matteBoxes(matte, info, 29.97, range, count, false);
+			const seeked = await matteBoxes(matte, info, 29.97, range, count, 30000 / 1001);
+			const decoded = await matteBoxes(matte, info, 29.97, range, count, null);
 			expect(seeked).toEqual(decoded);
 			// The bar moves 4 px a frame, so a frame late is off by 4 px, more than the edge blur.
 			expect(Math.abs(seeked[0]!.x * 320 - ((4 * range.first) % 300))).toBeLessThan(2);

@@ -1625,8 +1625,8 @@ export type VideoInfo = {
 
 /** Frames of `info` are program frames at `fps` and a fast input seek reaches them exactly. */
 export const seeksAtRate = (info: VideoInfo, fps: number) =>
-	// 29.97 for 30000/1001 is 3e-5 off: a tenth of a frame after an hour, under the quarter frame
-	// `seekToFrame` keeps in hand.
+	// 29.97 for 30000/1001 is 3e-5 off. The seek counts in the source's rate; the closeness keeps
+	// the fps filter after it from dropping or repeating a frame inside a range.
 	info.seekable && Math.abs(info.fps - fps) < 5e-5;
 
 function ffprobeJson(file: string, args: string[]): Promise<any> {
@@ -1725,8 +1725,9 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 	const step = 1 / fps / timeBase;
 	let constant = true;
 	for (let i = 1; i < pts.length; i++) {
-		// Allow one tick of rounding; anything else is a gap or a repeat.
-		if (Math.abs(pts[i] - pts[i - 1] - step) > 1) {
+		// Allow one tick of rounding (less when a frame is only a tick or two long); anything else
+		// is a gap or a repeat.
+		if (Math.abs(pts[i] - pts[i - 1] - step) > Math.min(1, step / 2)) {
 			constant = false;
 			break;
 		}
@@ -1771,8 +1772,9 @@ function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
 /**
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
- * a layout older builds cannot serve, so they never share a folder with it. Ranges without a
- * matte are laid out as before and keep their key.
+ * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
+ * extracted before seeks counted in the source's own rate could hold the frame after the one
+ * asked for (29.97 over 30000/1001), so none of them is reused.
  */
 export function footageCacheKey(input: {
 	src: string;
@@ -1784,7 +1786,16 @@ export function footageCacheKey(input: {
 	const { src, matte, sizes, fps, range } = input;
 	return createHash('sha1')
 		.update(
-			JSON.stringify({ src, matte, sizes, fps, range, boxes: 1, ...(matte ? { masks: 1 } : {}) })
+			JSON.stringify({
+				src,
+				matte,
+				sizes,
+				fps,
+				range,
+				boxes: 1,
+				seek: 2,
+				...(matte ? { masks: 1 } : {})
+			})
 		)
 		.digest('hex')
 		.slice(0, 12);
@@ -1798,8 +1809,8 @@ export type FootageSource = {
 	sizes: ([number, number] | null)[];
 	/** Same constant frame rate as the project: footage frames are program frames. */
 	direct: boolean;
-	/** The same for the matte: a range of it can be read with a fast input seek. */
-	matteDirect: boolean;
+	/** The matte's own exact rate when a fast input seek reaches its frames (see `seeksAtRate`). */
+	matteSeekRate: number | null;
 	total: number;
 	/** How the clean plates are made; null: none. */
 	clean: CleanSpec | null;
@@ -1840,10 +1851,10 @@ export async function openFootageSource(
 	for (const file of [src, matte])
 		if (file && !existsSync(file)) throw new Error(`Footage "${name}": file not found: ${file}`);
 	const info = await probeVideo(src);
-	let matteDirect = false;
+	let matteSeekRate: number | null = null;
 	if (matte) {
 		const m = await probeVideo(matte);
-		matteDirect = seeksAtRate(m, fps);
+		matteSeekRate = seeksAtRate(m, fps) ? m.fps : null;
 		// Two frames of difference are allowed; the epsilon absorbs float rounding.
 		if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
 			throw new Error(
@@ -1857,7 +1868,7 @@ export async function openFootageSource(
 	const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
 	const sizes = stats.map((st) => (st ? ([st.size, st.mtimeMs] as [number, number]) : null));
 	const clean = cleanSpecOf(name, spec, !!matte, dir);
-	return { name, src, matte, info, sizes, direct, matteDirect, total, clean };
+	return { name, src, matte, info, sizes, direct, matteSeekRate, total, clean };
 }
 
 /**
@@ -2115,7 +2126,7 @@ async function extractFootageRange(
 	fps: number,
 	range: FrameRange
 ): Promise<{ dir: string; range: FootageRange; cleanFull: number[] }> {
-	const { name, src, matte, info, direct, matteDirect, total } = source;
+	const { name, src, matte, info, direct, matteSeekRate, total } = source;
 	const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
 	const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
 	if (!existsSync(path.join(dir, 'done.json'))) {
@@ -2125,7 +2136,7 @@ async function extractFootageRange(
 		await fs.mkdir(path.join(tmp, 'plate'), { recursive: true });
 		try {
 			const count = range.last - range.first + 1;
-			const seek = direct ? seekToFrame(range.first, fps) : [];
+			const seek = direct ? seekToFrame(range.first, info.fps) : [];
 			const pick = direct
 				? `fps=${fps}`
 				: `fps=${fps},trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`;
@@ -2148,7 +2159,7 @@ async function extractFootageRange(
 				// Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
 				// alpha) are composed when a page asks for them (see footage-subject.ts).
 				await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
-				const window = matteWindow(range, fps, matteDirect);
+				const window = matteWindow(range, fps, matteSeekRate);
 				await ffmpeg([
 					'-y',
 					...window.seek,
@@ -2177,7 +2188,7 @@ async function extractFootageRange(
 					throw new Error(
 						`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`
 					);
-				boxes = await matteBoxes(matte, info, fps, range, written, matteDirect);
+				boxes = await matteBoxes(matte, info, fps, range, written, matteSeekRate);
 			}
 			await fs.writeFile(
 				path.join(tmp, 'done.json'),
@@ -2213,7 +2224,7 @@ async function extractFootageRange(
 			fps,
 			range,
 			done.last - done.first + 1,
-			source.matteDirect
+			source.matteSeekRate
 		);
 		done.measure = BOX_MEASURE;
 		const tmp = path.join(dir, `done.json.tmp-${process.pid}-${randomUUID()}`);
@@ -2256,32 +2267,32 @@ const BOX_MEASURE = 2;
 const BOX_SAMPLE_WIDTH = 160;
 
 /**
- * An input seek that makes `frame` the first frame ffmpeg decodes. It lands a quarter frame
- * early: a project fps that only approximates the source rate (29.97 for 30000/1001) puts the
- * exact time just after the frame once the recording is long, and the seek then drops it. Half a
- * frame early is too much: with a sound track the fps filter then repeats the first frame.
+ * An input seek that makes `frame` the first frame ffmpeg decodes, counted at the source's own
+ * `rate` (30000/1001, not the project's 29.97, which drifts a frame late in long recordings). It
+ * lands a quarter frame early so rounding never drops the frame. Half a frame is too much: with a
+ * sound track, the fps filter then repeats the first frame.
  */
-export function seekToFrame(frame: number, fps: number): string[] {
-	return frame > 0 ? ['-ss', ((frame - 0.25) / fps).toFixed(6)] : [];
+export function seekToFrame(frame: number, rate: number): string[] {
+	return frame > 0 ? ['-ss', ((frame - 0.25) / rate).toFixed(6)] : [];
 }
 
 /** Seconds of matte read before a range when seeking: the margin keeps a matte a frame or two shorter than its video readable at the very end, where `tpad` then holds its last frame. */
 const MATTE_SEEK_LEAD_SECONDS = 2;
 
 /**
- * How ffmpeg reads frames `first`–`last` of a matte. A matte at the project's constant rate is
- * entered with a fast input seek shortly before the range; any other matte is decoded from its
+ * How ffmpeg reads frames `first`–`last` of a matte. A matte at the project's constant rate
+ * (`seekRate`, its own exact rate) is entered with a fast input seek shortly before the range; any other matte is decoded from its
  * start so the rate conversion keeps one phase. Without the seek every range of a long recording
  * decoded the matte from frame 0.
  */
 export function matteWindow(
 	range: { first: number; last: number },
 	fps: number,
-	seekable: boolean
+	seekRate: number | null
 ) {
-	const from = seekable ? Math.max(0, range.first - Math.round(MATTE_SEEK_LEAD_SECONDS * fps)) : 0;
+	const from = seekRate ? Math.max(0, range.first - Math.round(MATTE_SEEK_LEAD_SECONDS * fps)) : 0;
 	return {
-		seek: seekToFrame(from, fps),
+		seek: seekRate ? seekToFrame(from, seekRate) : [],
 		trim: `trim=start_frame=${range.first - from}:end_frame=${range.last + 1 - from}`
 	};
 }
@@ -2296,11 +2307,11 @@ export async function matteBoxes(
 	fps: number,
 	range: { first: number; last: number },
 	count: number,
-	seekable = false
+	seekRate: number | null = null
 ): Promise<(SubjectBox | null)[]> {
 	const w = BOX_SAMPLE_WIDTH;
 	const h = Math.max(2, Math.round((info.height / info.width) * w));
-	const window = matteWindow(range, fps, seekable);
+	const window = matteWindow(range, fps, seekRate);
 	const raw = await ffmpegOutput([
 		...window.seek,
 		'-i',

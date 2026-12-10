@@ -87,10 +87,47 @@ A render refuses to start when any requested clip has errors, and verifies that 
 
 ```bash
 npx visualfries render reel.vf.json --output out/ [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache] [--stems]
+npx visualfries render reel.vf.json --chunks <a-b> [--dry-run] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache]
 npx visualfries render reel.vf.json --export inserts --output inserts/ [--handles <frames>] [--clip <id>]... [--jobs <n>]
 ```
 
 With `cuts` or `shots`, `render` makes the whole program one video (`--export video`, the default there). `--output` is an `.mp4`, or a directory that gets `<project>[.<format>].mp4`; `--format 1920x1080` renders another frame size from the same project, and `--excerpt <id>` one of its excerpts as `<project>.<id>.mp4` (`check` and `still` take `--excerpt` too). The sound is mixed first (speech, effects and music, normalised to −14 LUFS and −1 dBTP; see [Program sound](/docs/program-sound)), then the program is drawn in chunks of 15 s (`--chunk-seconds` or `"chunkSeconds"` in the project sets another length), each encoded once or taken from the cache in `.visualfries/segments/`, and the chunks are joined without encoding again. `--no-cache` draws every chunk again; `--stems` also writes `<name>.speech.wav`, `<name>.sfx.wav` and `<name>.music.wav`. The resolved program is saved beside the video as `<name>.program.json`, and the result is printed as JSON.
+
+#### Drawing chunks on several machines
+
+`--chunks 4-7` (0-based chunk indices, both drawn; `--chunks 5` is one chunk) draws and encodes only those chunks into `.visualfries/segments/`. It mixes no sound, joins nothing and takes no `--output`. `--dry-run` draws nothing and names the chunks; without `--chunks` it names every chunk of the program. Both print JSON:
+
+```json
+{
+	"format": "1080x1920",
+	"fps": 30,
+	"frames": 36000,
+	"chunkCount": 80,
+	"segments": "/work/reel/.visualfries/segments",
+	"mode": "html-in-canvas",
+	"chunks": [
+		{
+			"index": 4,
+			"id": "chunk5",
+			"startFrame": 1800,
+			"frames": 450,
+			"hash": "…",
+			"file": "/work/reel/.visualfries/segments/<hash>-<engine>.mp4",
+			"cached": false,
+			"seconds": 12.4
+		}
+	]
+}
+```
+
+`chunkCount` is the number of chunks of the whole program, so `render reel.vf.json --dry-run` plans a fan-out: give each machine a range, copy every `file` into the `.visualfries/segments/` of one machine, and a plain `render --output` there finds every chunk cached, mixes the sound once and joins. Pass the same `--format`, `--excerpt`, `--chunk-seconds` and `--capture` to every run.
+
+A chunk's file name is its key: the hash of what the chunk shows, and of the engine that draws it. It holds no host name, clock or random id, but two machines only agree on it when they have:
+
+- the same project files at the same relative paths (the project folder itself may be anywhere), and footage files (video, matte, clean plate image) with the same size **and modification time**. A download gets a new time and a copy may round it, so set it on every machine, the joining one too, in whole seconds: `touch -t 202601010000 footage/*`;
+- the same VisualFries install, Chromium and ffmpeg at the same absolute paths, Chromium with the same modification time: in practice the same container image.
+
+To check before drawing, run `--dry-run` on every machine and compare the file names. A chunk whose name differs is not an error: the joining render draws it again.
 
 `--export inserts` renders every clip of the program as its own frame-sized file instead, with `--handles` frames before and after (default 10), transparent unless the clip says `"alpha": false`, and `manifest.json` with the cut list under each insert. See [Inserts for an editor](/docs/programs#inserts-for-an-editor).
 

@@ -1,5 +1,5 @@
 import { type CaptureFormat, type LoadedMotionProject } from './node.js';
-import type { ProgramChunk } from './chunks.js';
+import { type ProgramChunk } from './chunks.js';
 import { type MixReport, type StemName } from './audio.js';
 /** A chunk of the grid as the render drew or found it. */
 export type RenderedChunk = {
@@ -71,5 +71,32 @@ export type ProgramRenderOptions = {
     schedule?: 'auto' | 'segments' | 'frames';
     onProgress?: (msg: string) => void;
 };
+/** What `render --chunks` takes: the options of a render that decide a chunk and how it is drawn. */
+export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'> & {
+    /** The chunks to draw, 0-based: `4-7` or `5`; every chunk when omitted. */
+    chunks?: string;
+    /** Name the chunks and their files, draw nothing. */
+    dryRun?: boolean;
+};
+export type RenderedProgramChunks = {
+    format: string;
+    fps: number;
+    frames: number;
+    /** Chunks of the whole program: `--chunks` takes indices 0 to `chunkCount - 1`. */
+    chunkCount: number;
+    /** The cache directory the chunk files are in (`.visualfries/segments/`). */
+    segments: string;
+    mode: string;
+    /** The chunks asked for, in order; `cached` is false for the ones this run drew. */
+    chunks: (Omit<RenderedChunk, 'parts'> & {
+        index: number;
+    })[];
+    seconds: number;
+};
+/**
+ * `render --chunks`: draws and encodes only some chunks of the program into the cache. No
+ * sound, no join, no pruning: the machine that has every chunk file renders the video.
+ */
+export declare function renderProgramChunks(loaded: LoadedMotionProject, opts: ProgramChunksOptions): Promise<RenderedProgramChunks>;
 /** Renders the program of a project with `cuts` or `shots` into one video. */
 export declare function renderProgramVideo(loaded: LoadedMotionProject, opts: ProgramRenderOptions): Promise<RenderedProgram>;

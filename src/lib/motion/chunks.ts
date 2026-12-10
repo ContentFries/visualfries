@@ -80,6 +80,23 @@ export function programChunks(
 }
 
 /**
+ * The chunks `--chunks` names, as 0-based indices: `a-b` (both drawn) or one index, of a
+ * program with `count` chunks.
+ */
+export function chunkRange(text: string, count: number): { from: number; to: number } {
+	const m = /^(\d+)(?:-(\d+))?$/.exec(text.trim());
+	if (!m) throw new Error(`--chunks takes a range of chunk indices like 4-7 or 5, got "${text}".`);
+	const from = Number(m[1]);
+	const to = Number(m[2] ?? m[1]);
+	if (from > to) throw new Error(`--chunks ${text}: the first chunk comes after the last.`);
+	if (to >= count)
+		throw new Error(
+			`--chunks ${text}: the program has ${count} chunk${count === 1 ? '' : 's'} (0–${count - 1}).`
+		);
+	return { from, to };
+}
+
+/**
  * What keys make of program frames `[from, to)`, as runs of equal states: per keyed property,
  * the value held before the first key or after the last, the one value two equal keys mix to,
  * or the two keys around the frame and the frame itself. Equal states draw equal values (the

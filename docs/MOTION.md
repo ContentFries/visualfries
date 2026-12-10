@@ -2034,6 +2034,14 @@ part's frames are spread over the pages. At most `--jobs` pages are open at once
 of another segment closes before a new one opens. The resolved program, with its `chunks` and
 every segment's `parts`, is saved beside the video as `<name>.program.json`.
 
+`render --chunks 4-7` (0-based chunk indices; no `--output`) draws only those chunks into the
+cache, with no sound and no join, and prints their files and the program's `chunkCount`;
+`--dry-run` prints the same without drawing. Several machines can so draw one program at once:
+the machine that gets every chunk file in its `.visualfries/segments/` renders as usual and
+only mixes and joins. The file names match across machines that share the project files
+(footage with the same modification times, which a download or a copy changes) and the same install of VisualFries, Chromium and
+ffmpeg; "Drawing chunks on several machines" in the CLI docs lists what must match.
+
 A re-take that changes words (not just timing) makes the affected cues fail with a suggestion,
 e.g. `"extra" not found … Did you mean "spare" at 59.80s?`. Update the phrase in the JSON;
 the block stays untouched.

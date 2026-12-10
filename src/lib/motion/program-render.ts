@@ -21,7 +21,7 @@ import {
 	type LoadedMotionProject
 } from './node.js';
 import type { ProgramSegment, ResolvedProgram } from './program.js';
-import type { ProgramChunk } from './chunks.js';
+import { chunkRange, type ProgramChunk } from './chunks.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav, type MixReport, type StemName } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
@@ -33,6 +33,10 @@ import { assertMatteCovers } from './matte-project.js';
  * settings of every other render, to `.visualfries/segments/`, where it stays as a cache: a
  * later render draws and encodes only chunks whose hash changed. The video is the chunks
  * joined as they are (stream copy) with the program audio: no frame is encoded twice.
+ *
+ * `render --chunks` (`renderProgramChunks`) only draws some chunks into that cache, so several
+ * machines can draw one program at once; a render with every chunk in its cache only mixes
+ * the sound and joins.
  */
 
 const require = createRequire(import.meta.url);
@@ -131,16 +135,34 @@ export type ProgramRenderOptions = {
 	onProgress?: (msg: string) => void;
 };
 
-/** Renders the program of a project with `cuts` or `shots` into one video. */
-export async function renderProgramVideo(
-	loaded: LoadedMotionProject,
-	opts: ProgramRenderOptions
-): Promise<RenderedProgram> {
+/** What `render --chunks` takes: the options of a render that decide a chunk and how it is drawn. */
+export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'> & {
+	/** The chunks to draw, 0-based: `4-7` or `5`; every chunk when omitted. */
+	chunks?: string;
+	/** Name the chunks and their files, draw nothing. */
+	dryRun?: boolean;
+};
+
+export type RenderedProgramChunks = {
+	format: string;
+	fps: number;
+	frames: number;
+	/** Chunks of the whole program: `--chunks` takes indices 0 to `chunkCount - 1`. */
+	chunkCount: number;
+	/** The cache directory the chunk files are in (`.visualfries/segments/`). */
+	segments: string;
+	mode: string;
+	/** The chunks asked for, in order; `cached` is false for the ones this run drew. */
+	chunks: (Omit<RenderedChunk, 'parts'> & { index: number })[];
+	seconds: number;
+};
+
+/** The program and its chunks as the cache holds them now. */
+async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunksOptions) {
 	if (opts.jobs !== undefined && !(Number.isInteger(opts.jobs) && opts.jobs > 0))
 		throw new Error(`--jobs must be a positive integer, got ${opts.jobs}.`);
 	if (opts.capture !== undefined && opts.capture !== 'png' && opts.capture !== 'jpeg')
 		throw new Error(`--capture must be png or jpeg, got ${opts.capture}.`);
-	const t0 = Date.now();
 	if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
 		throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
 	const { program } = await motionProgram(loaded, {
@@ -151,25 +173,15 @@ export async function renderProgramVideo(
 	});
 	assertProgramRenders(program);
 	await assertMatteCovers(loaded, program, { format: opts.format });
-	// Saved as resolved: bundling attaches extracted footage to the clips.
-	const resolved = JSON.stringify(program, null, 2) + '\n';
 	const [w, h] = program.format.size;
 	if (w % 2 || h % 2)
 		throw new Error(
 			`Format ${program.format.name} must have even dimensions for H.264; use an even width and height.`
 		);
-	const file = outputFile(loaded, opts);
-	const sidecar = file.replace(/\.mp4$/i, '.program.json');
-	await fs.mkdir(path.dirname(file), { recursive: true });
-
 	const cacheDir = path.join(loaded.dir, '.visualfries', 'segments');
 	await fs.mkdir(cacheDir, { recursive: true });
 	// Left by a render that was killed before it could clean up.
 	await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
-	await removeOrphans(
-		path.dirname(file),
-		/^\..+\.partial-(\d+)\.(?:mp4|m4a|wav|(?:speech|sfx|music)\.wav)$/
-	);
 	const capture = opts.capture ?? 'png';
 	const engine = await engineHash(opts.invalidate, capture);
 	const chunks: RenderedChunk[] = program.chunks.map((c) => {
@@ -185,6 +197,97 @@ export async function renderProgramVideo(
 			seconds: 0
 		};
 	});
+	return { program, cacheDir, capture, chunks };
+}
+
+/** Draws and encodes `todo` into the cache; returns how the pages shared the work. */
+async function drawChunks(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	todo: RenderedChunk[],
+	capture: CaptureFormat,
+	opts: ProgramChunksOptions,
+	log: (msg: string) => void
+): Promise<string> {
+	if (!todo.length) return 'cached';
+	const bundle = await bundleMotionProject(
+		loaded,
+		program.clips,
+		opts.excerpt === undefined ? undefined : program
+	);
+	for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
+	const browser = await launch();
+	try {
+		return await renderChunks(browser, bundle, program, todo, {
+			jobs: opts.jobs ?? Math.min(6, os.cpus().length),
+			invalidate: opts.invalidate,
+			capture,
+			schedule: opts.schedule ?? 'auto',
+			log
+		});
+	} finally {
+		await browser.close();
+		await fs.rm(bundle.dir, { recursive: true, force: true });
+	}
+}
+
+/**
+ * `render --chunks`: draws and encodes only some chunks of the program into the cache. No
+ * sound, no join, no pruning: the machine that has every chunk file renders the video.
+ */
+export async function renderProgramChunks(
+	loaded: LoadedMotionProject,
+	opts: ProgramChunksOptions
+): Promise<RenderedProgramChunks> {
+	const t0 = Date.now();
+	const { program, cacheDir, capture, chunks } = await programChunkCache(loaded, opts);
+	const { from, to } =
+		opts.chunks === undefined
+			? { from: 0, to: chunks.length - 1 }
+			: chunkRange(opts.chunks, chunks.length);
+	const asked = chunks.slice(from, to + 1);
+	const log = opts.onProgress ?? (() => {});
+	for (const s of asked.filter((x) => x.cached))
+		log(`${s.id}: frames ${span(s)} cached (${s.hash.slice(0, 12)})`);
+	const mode = opts.dryRun
+		? 'dry-run'
+		: await drawChunks(
+				loaded,
+				program,
+				asked.filter((s) => !s.cached),
+				capture,
+				opts,
+				log
+			);
+	return {
+		format: program.format.name,
+		fps: program.fps,
+		frames: program.frames,
+		chunkCount: chunks.length,
+		segments: cacheDir,
+		mode,
+		chunks: asked.map(({ parts: _parts, ...c }, i) => ({ index: from + i, ...c })),
+		seconds: (Date.now() - t0) / 1000
+	};
+}
+
+/** Renders the program of a project with `cuts` or `shots` into one video. */
+export async function renderProgramVideo(
+	loaded: LoadedMotionProject,
+	opts: ProgramRenderOptions
+): Promise<RenderedProgram> {
+	const t0 = Date.now();
+	const { program, cacheDir, capture, chunks } = await programChunkCache(loaded, opts);
+	// Saved as resolved: bundling attaches extracted footage to the clips.
+	const resolved = JSON.stringify(program, null, 2) + '\n';
+	const file = outputFile(loaded, opts);
+	const sidecar = file.replace(/\.mp4$/i, '.program.json');
+	await fs.mkdir(path.dirname(file), { recursive: true });
+	// Left by a render that was killed before it could clean up.
+	await removeOrphans(
+		path.dirname(file),
+		/^\..+\.partial-(\d+)\.(?:mp4|m4a|wav|(?:speech|sfx|music)\.wav)$/
+	);
 	const todo = chunks.filter((s) => !s.cached);
 	const log = opts.onProgress ?? (() => {});
 
@@ -225,28 +328,7 @@ export async function renderProgramVideo(
 		for (const s of chunks.filter((x) => x.cached))
 			log(`${s.id}: frames ${span(s)} cached (${s.hash.slice(0, 12)})`);
 
-		let mode = 'cached';
-		if (todo.length) {
-			const bundle = await bundleMotionProject(
-				loaded,
-				program.clips,
-				opts.excerpt === undefined ? undefined : program
-			);
-			for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
-			const browser = await launch();
-			try {
-				mode = await renderChunks(browser, bundle, program, todo, {
-					jobs: opts.jobs ?? Math.min(6, os.cpus().length),
-					invalidate: opts.invalidate,
-					capture,
-					schedule: opts.schedule ?? 'auto',
-					log
-				});
-			} finally {
-				await browser.close();
-				await fs.rm(bundle.dir, { recursive: true, force: true });
-			}
-		}
+		const mode = await drawChunks(loaded, program, todo, capture, opts, log);
 
 		const t1 = Date.now();
 		await join(program, chunks, file, mix ? audioFile : null);

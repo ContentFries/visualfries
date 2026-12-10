@@ -2,7 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CHUNK_SECONDS, chunkSpans, keyStates, programChunks } from '$lib/motion/chunks.js';
+import {
+	CHUNK_SECONDS,
+	chunkRange,
+	chunkSpans,
+	keyStates,
+	programChunks
+} from '$lib/motion/chunks.js';
 import { parseMotionProject } from '$lib/motion/timeline.js';
 import { parseTranscriptWords } from '$lib/motion/transcript.js';
 import { resolveProgram, type ProgramInputs, type ResolvedKey } from '$lib/motion/program.js';
@@ -69,6 +75,22 @@ describe('the chunk grid', () => {
 		edited[1].parts[1].hash = 'changed';
 		const again = programChunks(edited, 120, 30, 1.5);
 		expect(again.map((c, i) => c.hash === chunks[i].hash)).toEqual([true, false, true]);
+	});
+});
+
+describe('the chunks --chunks names', () => {
+	it('reads a range of 0-based indices, both ends drawn, or one index', () => {
+		expect(chunkRange('4-7', 8)).toEqual({ from: 4, to: 7 });
+		expect(chunkRange('5', 8)).toEqual({ from: 5, to: 5 });
+		expect(chunkRange(' 0-0 ', 1)).toEqual({ from: 0, to: 0 });
+	});
+
+	it('refuses what is not a range, a reversed range and chunks past the last', () => {
+		for (const text of ['', 'a-b', '1-', '-3', '1.5', '1-2-3', '2,3'])
+			expect(() => chunkRange(text, 8)).toThrow(/range of chunk indices like 4-7 or 5/);
+		expect(() => chunkRange('5-4', 8)).toThrow(/first chunk comes after the last/);
+		expect(() => chunkRange('4-8', 8)).toThrow(/has 8 chunks \(0–7\)/);
+		expect(() => chunkRange('1', 1)).toThrow(/has 1 chunk \(0–0\)/);
 	});
 });
 

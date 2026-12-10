@@ -46,6 +46,14 @@ export declare function programChunks(segments: readonly {
     parts: readonly SegmentPart[];
 }[], frames: number, fps: number, seconds?: number): ProgramChunk[];
 /**
+ * The chunks `--chunks` names, as 0-based indices: `a-b` (both drawn) or one index, of a
+ * program with `count` chunks.
+ */
+export declare function chunkRange(text: string, count: number): {
+    from: number;
+    to: number;
+};
+/**
  * What keys make of program frames `[from, to)`, as runs of equal states: per keyed property,
  * the value held before the first key or after the last, the one value two equal keys mix to,
  * or the two keys around the frame and the frame itself. Equal states draw equal values (the

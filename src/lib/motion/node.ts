@@ -1782,6 +1782,8 @@ export type FootageSource = {
 	sizes: ([number, number] | null)[];
 	/** Same constant frame rate as the project: footage frames are program frames. */
 	direct: boolean;
+	/** The same for the matte: a range of it can be read with a fast input seek. */
+	matteDirect: boolean;
 	total: number;
 	/** How the clean plates are made; null: none. */
 	clean: CleanSpec | null;
@@ -1822,8 +1824,10 @@ export async function openFootageSource(
 	for (const file of [src, matte])
 		if (file && !existsSync(file)) throw new Error(`Footage "${name}": file not found: ${file}`);
 	const info = await probeVideo(src);
+	let matteDirect = false;
 	if (matte) {
 		const m = await probeVideo(matte);
+		matteDirect = m.constant && Math.abs(m.fps - fps) < 0.01;
 		// Two frames of difference are allowed; the epsilon absorbs float rounding.
 		if (Math.abs(m.duration - info.duration) > 2 / info.fps + 1e-6)
 			throw new Error(
@@ -1838,7 +1842,7 @@ export async function openFootageSource(
 	const stats = await Promise.all([src, matte].map((f) => (f ? fs.stat(f) : null)));
 	const sizes = stats.map((st) => (st ? ([st.size, st.mtimeMs] as [number, number]) : null));
 	const clean = cleanSpecOf(name, spec, !!matte, dir);
-	return { name, src, matte, info, sizes, direct, total, clean };
+	return { name, src, matte, info, sizes, direct, matteDirect, total, clean };
 }
 
 /**
@@ -2096,7 +2100,7 @@ async function extractFootageRange(
 	fps: number,
 	range: FrameRange
 ): Promise<{ dir: string; range: FootageRange; cleanFull: number[] }> {
-	const { name, src, matte, info, direct, total } = source;
+	const { name, src, matte, info, direct, matteDirect, total } = source;
 	const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
 	const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
 	if (!existsSync(path.join(dir, 'done.json'))) {
@@ -2129,8 +2133,10 @@ async function extractFootageRange(
 				// Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
 				// alpha) are composed when a page asks for them (see footage-subject.ts).
 				await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
+				const window = matteWindow(range, fps, matteDirect);
 				await ffmpeg([
 					'-y',
+					...window.seek,
 					'-i',
 					matte,
 					'-map',
@@ -2138,7 +2144,7 @@ async function extractFootageRange(
 					'-vf',
 					// The matte is padded before it is cut to the range, so a matte a frame or two
 					// short holds its last frame even when only the end of the footage is extracted.
-					`fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1},setpts=PTS-STARTPTS`,
+					`fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,${window.trim},setpts=PTS-STARTPTS`,
 					'-frames:v',
 					String(count),
 					'-start_number',
@@ -2156,7 +2162,7 @@ async function extractFootageRange(
 					throw new Error(
 						`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`
 					);
-				boxes = await matteBoxes(matte, info, fps, range, written);
+				boxes = await matteBoxes(matte, info, fps, range, written, matteDirect);
 			}
 			await fs.writeFile(
 				path.join(tmp, 'done.json'),
@@ -2186,7 +2192,7 @@ async function extractFootageRange(
 	// Boxes measured by an earlier `measureSubject` (before heads had a size): measure them again
 	// in place, keeping the frames (the cache key, and so every cached frame, stays valid).
 	if (matte && done.boxes && done.measure !== BOX_MEASURE) {
-		done.boxes = await matteBoxes(matte, info, fps, range, done.last - done.first + 1);
+		done.boxes = await matteBoxes(matte, info, fps, range, done.last - done.first + 1, source.matteDirect);
 		done.measure = BOX_MEASURE;
 		const tmp = path.join(dir, `done.json.tmp-${process.pid}-${randomUUID()}`);
 		// A cache that cannot be written (read-only, shared) keeps the new boxes for this run.
@@ -2227,6 +2233,23 @@ const BOX_MEASURE = 2;
 /** Width of the downscaled matte the subject boxes are measured on. */
 const BOX_SAMPLE_WIDTH = 160;
 
+/** Seconds of matte read before a range when seeking: the margin keeps a matte a frame or two shorter than its video readable at the very end, where `tpad` then holds its last frame. */
+const MATTE_SEEK_LEAD_SECONDS = 2;
+
+/**
+ * How ffmpeg reads frames `first`–`last` of a matte. A matte at the project's constant rate is
+ * entered with a fast input seek shortly before the range; any other matte is decoded from its
+ * start so the rate conversion keeps one phase. Without the seek every range of a long recording
+ * decoded the matte from frame 0.
+ */
+export function matteWindow(range: { first: number; last: number }, fps: number, seekable: boolean) {
+	const from = seekable ? Math.max(0, range.first - Math.round(MATTE_SEEK_LEAD_SECONDS * fps)) : 0;
+	return {
+		seek: from > 0 ? ['-ss', (from / fps).toFixed(6)] : [],
+		trim: `trim=start_frame=${range.first - from}:end_frame=${range.last + 1 - from}`
+	};
+}
+
 /**
  * Bounding box of the subject in every extracted frame, measured on a downscaled matte
  * (white above half = subject). Frames without a subject get null.
@@ -2236,18 +2259,21 @@ export async function matteBoxes(
 	info: { width: number; height: number },
 	fps: number,
 	range: { first: number; last: number },
-	count: number
+	count: number,
+	seekable = false
 ): Promise<(SubjectBox | null)[]> {
 	const w = BOX_SAMPLE_WIDTH;
 	const h = Math.max(2, Math.round((info.height / info.width) * w));
+	const window = matteWindow(range, fps, seekable);
 	const raw = await ffmpegOutput([
+		...window.seek,
 		'-i',
 		matte,
 		// The same track as the masks.
 		'-map',
 		'0:v:0',
 		'-vf',
-		`fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,trim=start_frame=${range.first}:end_frame=${range.last + 1}`,
+		`fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,${window.trim}`,
 		'-frames:v',
 		String(count),
 		'-f',

@@ -1619,7 +1619,8 @@ export type VideoInfo = {
 	 * An input seek reaches any frame: a constant rate in an indexed MP4 or MOV whose video starts
 	 * at exactly zero with the file, so its kept timestamps (`-copyts`) are the ones a decode from
 	 * the start sees. Even half a millisecond can move a frame across the `fps` filter's rounding.
-	 * MPEG-TS seeks by bytes and misses by many frames.
+	 * MPEG-TS seeks by bytes and misses by many frames. A second video track is not seeked: ffmpeg
+	 * may decode it instead of the one described here.
 	 */
 	seekable: boolean;
 };
@@ -1703,7 +1704,7 @@ function quarterTurn(stream: any): boolean {
 export async function probeVideo(file: string): Promise<VideoInfo> {
 	const info = await ffprobeJson(file, [
 		'-select_streams',
-		'v:0',
+		'v',
 		'-show_entries',
 		'stream=width,height,r_frame_rate,time_base,start_pts:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
 	]);
@@ -1738,6 +1739,7 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		constant,
 		seekable:
 			constant &&
+			info.streams.length === 1 &&
 			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
 			Number(stream.start_pts) === 0 &&
 			Number(info.format?.start_time) === 0
@@ -1769,8 +1771,8 @@ function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
  * Cache key of one extracted range: source, matte, their sizes and times, frame rate and range.
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
  * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
- * extracted before seeks counted in the source's own rate could hold the frame after the one
- * asked for (29.97 over 30000/1001), so none of them is reused.
+ * extracted by earlier seeks could hold a neighbouring frame (29.97 over 30000/1001, a start a
+ * fraction of a millisecond late), so none of them is reused.
  */
 export function footageCacheKey(input: {
 	src: string;
@@ -1789,7 +1791,7 @@ export function footageCacheKey(input: {
 				fps,
 				range,
 				boxes: 1,
-				seek: 2,
+				seek: 3,
 				...(matte ? { masks: 1 } : {})
 			})
 		)
@@ -2138,9 +2140,6 @@ async function extractFootageRange(
 				...window.input,
 				'-i',
 				src,
-				// The track probeVideo described.
-				'-map',
-				'0:v:0',
 				'-vf',
 				pick,
 				'-frames:v',

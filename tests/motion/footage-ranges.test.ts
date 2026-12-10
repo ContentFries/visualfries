@@ -190,10 +190,11 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 });
 
 describe('legacy footage cache key', () => {
-	it('changes for ranges with a matte (masks) and for every range once seeks counted in the source rate', () => {
+	it('changes for ranges with a matte (masks) and for every range once seeks were exact', () => {
 		// Values computed by the key; a change invalidates every cache. With a matte it was
-		// eb1add80b514 before ranges held masks, then adc9d2f7d5b7; without one 3ac801e86780. Seeks
-		// at the project fps could hold the frame after the one asked for, so neither is reused.
+		// eb1add80b514 before ranges held masks, then adc9d2f7d5b7 and f9e5c656a73c; without one
+		// 3ac801e86780 and fa45a24795fe. Earlier seeks could hold a neighbouring frame, so none is
+		// reused.
 		const sizes: ([number, number] | null)[] = [
 			[1000, 1700000000000.5],
 			[200, 1700000000001]
@@ -206,7 +207,7 @@ describe('legacy footage cache key', () => {
 				fps: 30,
 				range: { first: 12, last: 345 }
 			})
-		).toBe('f9e5c656a73c');
+		).toBe('69eba1356816');
 		expect(
 			footageCacheKey({
 				src: '/p/talk.mp4',
@@ -215,6 +216,6 @@ describe('legacy footage cache key', () => {
 				fps: 30,
 				range: { first: 0, last: 0 }
 			})
-		).toBe('fa45a24795fe');
+		).toBe('af0ba72bdb64');
 	});
 });

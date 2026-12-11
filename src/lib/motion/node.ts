@@ -78,7 +78,7 @@ import {
 	type ShippedProbes,
 	type SourceProbe
 } from './probe-cache.js';
-import { drawnFootage } from './drawn-footage.js';
+import { drawnFootage, readsMatteNear } from './drawn-footage.js';
 import { smoothReach, wholeShotMeasures } from './matte-use.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
@@ -2165,14 +2165,7 @@ async function extractFootage(
 			wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
 		matteRead = await programReads(loaded, program);
 	}
-	const overlaps = (a: FrameRange, b: FrameRange) => a.first <= b.last && b.first <= a.last;
-	// A matte read between two ranges of the whole program holds the edge of the nearer one, up
-	// to one reach away: such an edge counts as read from that far.
 	const near = smoothReach(program);
-	const withEdges = (range: FrameRange, all: FrameRange[]) => ({
-		first: all.some((w) => w.first === range.first) ? range.first - near : range.first,
-		last: all.some((w) => w.last === range.last) ? range.last + near : range.last
-	});
 	for (const source of sources) {
 		// A range the program never reads the matte in (see `matteReads`) is drawn the same
 		// without it: a chunk that only shows the speaker downloads and decodes no matte.
@@ -2180,9 +2173,7 @@ async function extractFootage(
 		const reads = (range: FrameRange) =>
 			!matteRead ||
 			!remote(source) ||
-			matteRead[source.name]?.some((r) =>
-				overlaps(r, withEdges(range, programWanted[source.name] ?? []))
-			);
+			readsMatteNear(range, programWanted[source.name] ?? [], matteRead[source.name] ?? [], near);
 		const ranges: FootageRange[] = [];
 		for (const range of wanted[source.name] ?? [])
 			ranges.push(await extract(reads(range) ? source : plain, range));

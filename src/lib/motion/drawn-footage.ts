@@ -103,3 +103,21 @@ export function drawnFootage(
 		}
 	return mergeRanges(found);
 }
+
+/**
+ * Whether a chunk's extracted `range` needs the matte: the program reads the matte in it
+ * (`reads`, see `matteReads`), or within `near` frames of an end of it that is an end of a range
+ * of the whole program (`whole`). A matte read between two such ranges holds the edge of the
+ * nearer one (`sourceSubjectBox`), up to one reach of the subject's measures away; an end where
+ * the chunk only stops extracting has the program's range going on, so nothing holds it.
+ */
+export function readsMatteNear(
+	range: FrameRange,
+	whole: FrameRange[],
+	reads: FrameRange[],
+	near: number
+): boolean {
+	const first = whole.some((w) => w.first === range.first) ? range.first - near : range.first;
+	const last = whole.some((w) => w.last === range.last) ? range.last + near : range.last;
+	return reads.some((r) => r.first <= last && first <= r.last);
+}

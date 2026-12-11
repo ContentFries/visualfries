@@ -6,8 +6,8 @@ import path from 'node:path';
 import { parseMotionProject } from '../../src/lib/motion/timeline.js';
 import { resolveProgram } from '../../src/lib/motion/program.js';
 import { footageMap, intersectRanges } from '../../src/lib/motion/footage-map.js';
-import { drawnFootage } from '../../src/lib/motion/drawn-footage.js';
-import { wholeShotMeasures } from '../../src/lib/motion/matte-use.js';
+import { drawnFootage, readsMatteNear } from '../../src/lib/motion/drawn-footage.js';
+import { matteReads, smoothReach, wholeShotMeasures } from '../../src/lib/motion/matte-use.js';
 import { isUrl, sourceId } from '../../src/lib/motion/source.js';
 import {
 	cachedProbe,
@@ -251,5 +251,38 @@ describe('the footage a chunk reads', () => {
 			{ first: 300, last: 599 },
 			{ first: 639, last: 659 }
 		]);
+	});
+
+	it('gives that edge the matte when only a measure before it reads it', () => {
+		// As above, but the second cut is shown whole, without a morph: the program reads no matte
+		// in it. The head room read at source 629 still holds the box of 639, so the chunk's piece
+		// 639–659 needs the matte; where the chunk only stops extracting (659) nothing holds it.
+		const gapped = resolveProgram(
+			parseMotionProject({
+				size: [1920, 1080],
+				fps: 30,
+				footage: { talk: { src: 'https://cdn.example.com/talk.mp4', matte: 'talk.matte.mp4' } },
+				cuts: [
+					{ source: 'talk', in: 10, out: 20 },
+					{ source: 'talk', in: 21.3, out: 31.3 }
+				],
+				shots: [
+					{ id: 'one', shot: 'punch', from: 0, until: 10, params: { headroom: 0.2 } },
+					{ id: 'two', shot: 'full', from: 10, until: 'end', morph: 0 }
+				]
+			}),
+			{ words: null, sources: { talk: { ...source, matte: true } } }
+		);
+		const whole = [
+			{ first: 300, last: 599 },
+			{ first: 639, last: 938 }
+		];
+		const reads = matteReads(gapped, { readsSubject: () => false }).talk;
+		expect(reads).toEqual([{ first: 270, last: 629 }]);
+		const near = smoothReach(gapped);
+		expect(readsMatteNear({ first: 639, last: 659 }, whole, reads, near)).toBe(true);
+		// A chunk of the second cut that stops extracting at 700 is no edge of the program's range.
+		expect(readsMatteNear({ first: 660, last: 700 }, whole, reads, near)).toBe(false);
+		expect(readsMatteNear({ first: 300, last: 400 }, whole, reads, near)).toBe(true);
 	});
 });

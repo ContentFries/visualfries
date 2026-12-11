@@ -44,12 +44,21 @@ const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 /**
- * A chunk's encode: the final video settings, each chunk a file of its own that starts on a
- * keyframe, so chunks join by stream copy. No `+faststart` here: the joined video gets it.
+ * Program chunks trade a little of the clips' quality for speed: crf 17 at preset faster is
+ * visually lossless for screen graphics over footage, at about half the encode time and two
+ * thirds the size of crf 14 at the default preset. Clips and inserts keep crf 14: they render
+ * byte for byte as before.
+ */
+const CHUNK_QUALITY: Record<string, string> = { '-crf': '17', '-preset': 'faster' };
+
+/**
+ * A chunk's encode: the final video settings at the chunk quality, each chunk a file of its own
+ * that starts on a keyframe, so chunks join by stream copy. No `+faststart` here: the joined
+ * video gets it.
  */
 const CHUNK_ENCODE = H264_FINAL.filter(
 	(a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags'
-);
+).map((a, i, all) => CHUNK_QUALITY[all[i - 1]] ?? a);
 
 /**
  * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV

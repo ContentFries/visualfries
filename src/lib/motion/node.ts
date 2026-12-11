@@ -3064,12 +3064,10 @@ export function ffmpeg(args: string[], input?: NodeJS.ReadableStream): Promise<v
 export const H264_FINAL = [
 	'-c:v',
 	'libx264',
-	// Visually lossless for screen graphics over footage, at about half the encode time and
-	// two thirds the size of crf 14 at the default preset.
 	'-crf',
-	'17',
+	'14',
 	'-preset',
-	'faster',
+	'medium',
 	'-vf',
 	'scale=out_color_matrix=bt709:out_range=tv,' +
 		'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv',

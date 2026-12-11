@@ -155,7 +155,8 @@ describe.skipIf(!hasFfmpeg)('createRangeMatte', () => {
 			...['-v', 'error', '-select_streams', 'v:0', '-skip_frame', 'nokey'],
 			...['-show_entries', 'frame=pts_time', '-of', 'csv=p=0', output]
 		]);
-		expect(String(keys.stdout).trim().split(/\s+/).map(Number)).toEqual([0, 1, 2, 3]);
+		// ffprobe 8 on Linux prints `0.000000,` for the first key: an empty field for x264's SEI side data.
+		expect(String(keys.stdout).trim().split(/\s+/).map(parseFloat)).toEqual([0, 1, 2, 3]);
 		for (let f = 0; f < 120; f++) {
 			const inside = ranges.some((r) => f >= r.first && f <= r.last);
 			if (inside) expect(Math.abs(m[f] - source[f]), `frame ${f}`).toBeLessThan(0.9);

@@ -14,6 +14,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { mediaFrameIndexAtSceneTime } from '$lib/agent/sceneTime';
 
 const scene = {
 	id: 'det-media-test',
@@ -137,6 +138,19 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 	const MISSING_SOURCE = 'file:///tmp/visualfries-no-such-source.mp4';
 	let dir: string;
 	let sourceUrl: string;
+	// A 15 fps source, a 50 fps source whose last picture lies at 1.12 s, and a 59.94 fps
+	// source with a 1/60000 time base.
+	let sourceUrl15: string;
+	let sourceUrl50: string;
+	let sourceUrl5994: string;
+	// A 20 fps Matroska source (1 ms timestamps), a source with pictures at 0 s and 1 s and then
+	// every 0.1 s, a 120 fps source, and a 30 fps source of 14 s.
+	let sourceUrlMkv20: string;
+	let sourceUrlGap: string;
+	let sourceUrl120: string;
+	let sourceUrl30Long: string;
+	// Sources a chunk past their first seconds seeks into.
+	let seekSources: Record<string, string>;
 
 	type Clip = ReturnType<typeof clip>;
 	const clip = (
@@ -217,6 +231,125 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		]);
 		expect(made.status).toBe(0);
 		sourceUrl = pathToFileURL(source).href;
+		const makeSource = (
+			name: string,
+			rate: number | string,
+			duration: number,
+			extra: string[] = [],
+			lavfi?: string
+		) => {
+			const file = path.join(dir, name);
+			const result = spawnSync('ffmpeg', [
+				'-y',
+				'-f',
+				'lavfi',
+				'-i',
+				lavfi ?? `testsrc=size=64x48:rate=${rate}:duration=${duration}`,
+				'-pix_fmt',
+				'yuv420p',
+				...extra,
+				file
+			]);
+			expect(result.status).toBe(0);
+			return pathToFileURL(file).href;
+		};
+		sourceUrl15 = makeSource('source15.mp4', 15, 4);
+		sourceUrl50 = makeSource('source50.mp4', 50, 1.14);
+		// testsrc draws the same picture on neighbouring frames of this rate and size.
+		sourceUrl5994 = makeSource(
+			'source5994.mp4',
+			'60000/1001',
+			34,
+			['-video_track_timescale', '60000'],
+			"nullsrc=size=64x48:rate=60000/1001:duration=34,geq=lum='mod(N*37+X+Y,256)':cb=128:cr=128"
+		);
+		sourceUrlMkv20 = makeSource('source20.mkv', 20, 5);
+		sourceUrlGap = makeSource('source-gap.mp4', 10, 3, [
+			'-vf',
+			'select=eq(n\\,0)+gte(n\\,10)',
+			'-fps_mode',
+			'vfr'
+		]);
+		sourceUrl120 = makeSource('source120.mp4', 120, 1);
+		sourceUrl30Long = makeSource('source30long.mp4', 30, 14);
+		const x264 = (gop: number, ...extra: string[]) => [
+			'-c:v',
+			'libx264',
+			'-g',
+			String(gop),
+			...extra
+		];
+		const testsrc2 = (rate: number, duration: number) =>
+			`testsrc2=size=64x48:rate=${rate}:duration=${duration}`;
+		// Two MPEG-TS files one after the other: the time starts again at the join.
+		const joinedTs = path.join(dir, 'joined.ts');
+		await fs.writeFile(
+			joinedTs,
+			Buffer.concat(
+				await Promise.all(
+					[
+						makeSource('part1.ts', 30, 5, x264(30), testsrc2(30, 5)),
+						makeSource('part2.ts', 30, 5, x264(30))
+					].map((url) => fs.readFile(new URL(url)))
+				)
+			)
+		);
+		const sizeChangeTs = path.join(dir, 'size-change.ts');
+		await fs.writeFile(
+			sizeChangeTs,
+			Buffer.concat(
+				await Promise.all(
+					[
+						makeSource('small.ts', 30, 4, x264(30), 'testsrc2=size=48x32:rate=30:duration=4'),
+						makeSource('large.ts', 30, 4, [...x264(30), '-output_ts_offset', '4'])
+					].map((url) => fs.readFile(new URL(url)))
+				)
+			)
+		);
+		seekSources = {
+			'Matroska with millisecond timestamps': makeSource(
+				'long20.mkv',
+				20,
+				14,
+				x264(20),
+				testsrc2(20, 14)
+			),
+			// Key pictures 10 s apart, and a stream that starts at 1.4 s.
+			'MPEG-TS with a long key picture interval': makeSource(
+				'gop10.ts',
+				25,
+				14,
+				x264(250, '-output_ts_offset', '1.4'),
+				testsrc2(25, 14)
+			),
+			'MPEG-TS whose time starts again': pathToFileURL(joinedTs).href,
+			'MPEG-TS whose picture size changes': pathToFileURL(sizeChangeTs).href,
+			// No pictures from 3 s to 8 s, and B-frames.
+			'MP4 with B-frames and a gap': makeSource(
+				'bframe-gap.mp4',
+				30,
+				12,
+				[
+					...x264(30, '-bf', '3'),
+					// A comment that reads like the log line of the first picture.
+					'-metadata',
+					'comment=[Parsed_showinfo_1 @ 0x1] n:   0 pts:      0 pts_time:0',
+					'-vf',
+					'select=lt(t\\,3)+gte(t\\,8)',
+					'-fps_mode',
+					'vfr'
+				],
+				testsrc2(30, 12)
+			),
+			'60 fps MP4 whose last picture rounds to the frame after it': makeSource(
+				'eof60.mp4',
+				60,
+				10,
+				x264(60),
+				testsrc2(60, 10)
+			),
+			GIF: makeSource('long.gif', 10, 8, [], testsrc2(10, 8))
+		};
 	}, 60_000);
 
 	afterAll(async () => {
@@ -419,13 +552,10 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		).toBe(true);
 	}, 60_000);
 
-	it('adds that frame with the picture before the window when the two starts lie half a frame apart', async () => {
-		// The starts are 1.5 frames apart: the page asks for frame 298 on scene frame 300, the
-		// window keys that scene frame as 299, and rounding the distance alone falls to the other
-		// side. The added frame is counted from the run of the window, one frame before its
-		// first file. Every file of such a clip lies between two source frames, and a run that
-		// starts there takes the later one: the same picture a render of the whole clip has one
-		// frame further on.
+	it('adds that frame with its own picture when the two starts lie half a frame apart', async () => {
+		// The starts are 1.5 frames apart: the page asks for frame 298 on scene frame 300, and
+		// the window keys that scene frame as 299. Every run seeks on the frame of its first
+		// index, so the added frame has the picture a render of the whole clip has for 298.
 		const components = () => [clip('half-apart', 0.083, 20, 0.033)];
 		const { manifest, picture } = await prepare('half-apart', {
 			layers: [{ id: 'media', components: components() }],
@@ -446,22 +576,298 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			'/deterministic-media/predecoded/0-half-apart/1.jpg'
 		);
 		expect(added.equals(await picture('half-apart', 299))).toBe(false);
-		expect(added.equals(await whole.picture('half-apart', 299))).toBe(true);
+		expect(added.equals(await whole.picture('half-apart', 298))).toBe(true);
 	}, 60_000);
 
-	it('repeats the first picture of a clip whose source starts between two frames, as it always did', async () => {
-		// Source start 0.02 s is frame 0.6: the window keys scene frame 0 as frame 1, the page
-		// asks for frame 0 there, and the slack around the source start gives it the first file.
-		const { manifest } = await prepare('source-between-frames', {
+	it('gives the first frame of a clip whose source starts between two frames its own picture', async () => {
+		// Source start 0.02 s is frame 0.6: the window keys scene frame 0 as frame 1, and the
+		// page asks for frame 0 there. Frame 0 gets a run of its own instead of the window's
+		// first file, which repeated the picture of frame 1.
+		const { manifest, picture } = await prepare('source-between-frames', {
 			layers: [{ id: 'media', components: [clip('video', 0, 3, 0.02)] }],
 			fromFrame: 0,
 			toFrame: 5
 		});
 
-		expect([0, 1, 2, 3, 4].map((frame) => manifest['video'][String(frame)])).toEqual(
-			[1, 1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-video/${file}.jpg`)
-		);
+		expect([0, 1, 2, 3, 4].map((frame) => manifest['video'][String(frame)])).toEqual([
+			'/deterministic-media/predecoded/0-video-outside/1.jpg',
+			...[1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-video/${file}.jpg`)
+		]);
+		expect((await picture('video', 0)).equals(await picture('video', 1))).toBe(false);
 	}, 60_000);
+
+	describe('a chunk of a clip whose source starts between two frames', () => {
+		// Word-based cuts put `source.startAt` anywhere: 0.0123 s is frame 0.37, 1.517 s is
+		// frame 45.51. A chunk must draw every frame with the picture a render of the whole
+		// scene draws there.
+		type DrawnClip = {
+			sourceStartAt: number;
+			sourceEndAt?: number;
+			timelineStartAt?: number;
+			timelineEndAt?: number;
+			url?: string;
+		};
+		const drawn = async (
+			name: string,
+			clipInput: DrawnClip,
+			fromFrame: number,
+			toFrame: number
+		): Promise<Buffer[]> => {
+			const { sourceStartAt, timelineStartAt = 0, timelineEndAt = 4 } = clipInput;
+			const media = { type: 'VIDEO' as const, sourceStartAt, timelineStartAt, timelineEndAt };
+			const settings = { fps: FPS, duration: Math.max(4, timelineEndAt) };
+			const component = clip('video', timelineStartAt, timelineEndAt, sourceStartAt, {
+				source: {
+					url: clipInput.url ?? sourceUrl,
+					startAt: sourceStartAt,
+					...(clipInput.sourceEndAt === undefined ? {} : { endAt: clipInput.sourceEndAt })
+				}
+			});
+			const { picture } = await prepare(name, {
+				settings,
+				layers: [{ id: 'media', components: [component] }],
+				fromFrame,
+				toFrame
+			});
+			const pictures: Buffer[] = [];
+			for (let frame = fromFrame; frame < toFrame; frame += 1) {
+				const index = mediaFrameIndexAtSceneTime(media, frame / FPS, settings);
+				pictures.push(await picture('video', index!));
+			}
+			return pictures;
+		};
+
+		// The frames of chunks from `cuts` whose picture is not the one of the whole render.
+		const differingFrames = async (
+			name: string,
+			clipInput: DrawnClip,
+			range: { from: number; to: number; cuts: number[]; chunkTo?: number }
+		): Promise<string[]> => {
+			const whole = await drawn(`${name}-whole`, clipInput, range.from, range.to);
+			const differing: string[] = [];
+			for (const cut of range.cuts) {
+				const chunk = await drawn(
+					`${name}-chunk-${cut}`,
+					clipInput,
+					cut,
+					range.chunkTo ?? range.to
+				);
+				chunk.forEach((pic, offset) => {
+					if (!pic.equals(whole[cut - range.from + offset]))
+						differing.push(`chunk ${cut}: frame ${cut + offset}`);
+				});
+			}
+			return differing;
+		};
+
+		for (const sourceStartAt of [0.0123, 1.517]) {
+			it(`draws the pictures of the whole render from source start ${sourceStartAt}`, async () => {
+				const tag = String(sourceStartAt).replace('.', '_');
+				expect(
+					await differingFrames(tag, { sourceStartAt }, { from: 0, to: 100, cuts: [37, 60, 91] })
+				).toEqual([]);
+			}, 120_000);
+		}
+
+		it('draws the source frame the page asks for, also on the first frame of a chunk', async () => {
+			// Source start 0.0123 s: the page asks for frame f on scene frame f. A clip with
+			// source start 0 has those pictures.
+			const reference = await drawn('reference', { sourceStartAt: 0 }, 60, 63);
+			const chunk = await drawn('chunk-60', { sourceStartAt: 0.0123 }, 60, 63);
+
+			expect(chunk.map((pic, offset) => pic.equals(reference[offset]))).toEqual([true, true, true]);
+		}, 60_000);
+
+		it('draws the source frame the page asks for on the first frame of the clip', async () => {
+			// Source start 1.517 s is frame 45.51: the page asks for frame 45 on scene frame 0,
+			// the same frame a clip from 1.5 s shows there.
+			const reference = await drawn('clip-start-reference', { sourceStartAt: 1.5 }, 0, 3);
+			const clipStart = await drawn('clip-start', { sourceStartAt: 1.517 }, 0, 3);
+
+			expect(clipStart.map((pic, offset) => pic.equals(reference[offset]))).toEqual([
+				true,
+				true,
+				true
+			]);
+		}, 60_000);
+
+		it('draws the frame the page asks for after the window when the two starts lie apart', async () => {
+			// Timeline start 0.03 s (frame 0.9), source start 0.003 s (frame 0.09): the page asks
+			// for frame 60 on scene frame 60, where the window of a chunk [60, 61) keys frame 59.
+			const clipInput = { sourceStartAt: 0.003, timelineStartAt: 0.03 };
+			expect(
+				await differingFrames('apart', clipInput, { from: 1, to: 70, cuts: [60], chunkTo: 61 })
+			).toEqual([]);
+		}, 60_000);
+
+		it('holds the picture of a source with fewer frames than the scene across a chunk start', async () => {
+			for (const sourceStartAt of [0, 0.012]) {
+				const tag = String(sourceStartAt).replace('.', '_');
+				const clipInput = { sourceStartAt, url: sourceUrl15 };
+				expect(
+					await differingFrames(`fps15-${tag}`, clipInput, { from: 0, to: 40, cuts: [1, 7, 20] })
+				).toEqual([]);
+			}
+		}, 120_000);
+
+		it('draws a chunk that starts after the last picture of the source but before its end', async () => {
+			// 50 fps source, last picture at 1.12 s, end at 1.14 s; source start 0.018 s. The
+			// window of a chunk from scene frame 33 starts at frame 34 (1.133 s).
+			const clipInput = { sourceStartAt: 0.018, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-end', clipInput, { from: 0, to: 34, cuts: [33] })
+			).toEqual([]);
+		}, 60_000);
+
+		it('draws the last picture of the source on a frame the page asks for after it', async () => {
+			// The same 50 fps source, timeline start 0.03 s and source start 0.003 s: on scene
+			// frame 35 the page asks for frame 35, past the last picture (frame 33.6), where a
+			// render of the whole clip holds the last picture.
+			const clipInput = { sourceStartAt: 0.003, timelineStartAt: 0.03, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-after-end', clipInput, { from: 1, to: 36, cuts: [35] })
+			).toEqual([]);
+		}, 60_000);
+
+		describe('a chunk that seeks into its source', () => {
+			// Cuts far enough into the source that a chunk seeks instead of reading from the start.
+			const cuts = [95, 181, 239, 241, 300, 344];
+			for (const name of [
+				'Matroska with millisecond timestamps',
+				'MPEG-TS with a long key picture interval',
+				'MPEG-TS whose time starts again',
+				'MPEG-TS whose picture size changes',
+				'MP4 with B-frames and a gap',
+				'60 fps MP4 whose last picture rounds to the frame after it',
+				'GIF'
+			]) {
+				it(`draws the pictures of the whole render from a ${name}`, async () => {
+					const tag = name.replace(/[^a-z0-9]+/gi, '-');
+					const clipInput = {
+						sourceStartAt: 0,
+						timelineEndAt: 12,
+						url: seekSources[name]
+					};
+					expect(
+						await differingFrames(tag, clipInput, { from: 0, to: 350, cuts, chunkTo: 350 })
+					).toEqual([]);
+				}, 240_000);
+			}
+
+			it('holds the last picture for a chunk seconds after the end of the source', async () => {
+				// The 50 fps source ends at 1.14 s; the chunk starts at 4 s.
+				const clipInput = { sourceStartAt: 0, timelineEndAt: 5, url: sourceUrl50 };
+				expect(
+					await differingFrames('long-after-end', clipInput, { from: 0, to: 125, cuts: [120] })
+				).toEqual([]);
+			}, 60_000);
+		});
+
+		it('rounds a source picture half a frame from the grid the way a whole render does', async () => {
+			// 59.94 fps, time base 1/60000: picture 1999 lies at scene frame 1000.4995, and a
+			// render from frame 0 draws it on frame 1000.
+			const layers = [{ id: 'media', components: [clip('video', 0, 40, 0)] }];
+			layers[0].components[0].source.url = sourceUrl5994;
+			const settings = { duration: 40 };
+			const whole = await prepare('fps5994-whole', {
+				settings,
+				layers,
+				fromFrame: 0,
+				toFrame: 1003
+			});
+			const chunk = await prepare('fps5994-chunk', {
+				settings,
+				layers,
+				fromFrame: 1000,
+				toFrame: 1003
+			});
+			const same: boolean[] = [];
+			for (const frame of [1000, 1001, 1002]) {
+				same.push(
+					(await chunk.picture('video', frame)).equals(await whole.picture('video', frame))
+				);
+			}
+
+			expect(same).toEqual([true, true, true]);
+		}, 60_000);
+
+		it('draws the pictures of the whole render from a source with millisecond timestamps', async () => {
+			// Matroska counts in 1 ms: a seek to 0.3333 s lands on 0.334 s. Chunks read the source
+			// on its own timestamps, so where a seek lands does not move a picture.
+			const clipInput = { sourceStartAt: 0.012, url: sourceUrlMkv20 };
+			expect(
+				await differingFrames('mkv20', clipInput, { from: 0, to: 90, cuts: [10, 23, 47] })
+			).toEqual([]);
+		}, 120_000);
+
+		it('holds a picture across a gap in the source longer than a quarter second', async () => {
+			// Pictures at 0 s and 1 s: a whole render holds the first one up to scene frame 29.
+			const clipInput = { sourceStartAt: 0, url: sourceUrlGap };
+			expect(
+				await differingFrames('gap', clipInput, { from: 0, to: 60, cuts: [15, 20, 29, 31] })
+			).toEqual([]);
+		}, 120_000);
+
+		it('holds the last picture for a chunk that starts long after it', async () => {
+			// The 50 fps source's last picture lies at 1.12 s; the chunk starts at 1.5 s, where a
+			// whole render still holds it.
+			const clipInput = { sourceStartAt: 0, url: sourceUrl50 };
+			expect(
+				await differingFrames('fps50-long-after', clipInput, { from: 0, to: 60, cuts: [45] })
+			).toEqual([]);
+		}, 60_000);
+
+		it('starts a run after the source end on the frame grid', async () => {
+			// 120 fps source cut at 0.007-0.090 s, timeline 0.020-0.103 s: a chunk from scene
+			// frame 3 starts after the source end, and holds the picture a whole render pads with.
+			const clipInput = {
+				sourceStartAt: 0.007,
+				sourceEndAt: 0.09,
+				timelineStartAt: 0.02,
+				timelineEndAt: 0.103,
+				url: sourceUrl120
+			};
+			expect(await differingFrames('fps120-end', clipInput, { from: 1, to: 4, cuts: [3] })).toEqual(
+				[]
+			);
+		}, 60_000);
+
+		it('holds the last picture before the source end, never an earlier one', async () => {
+			// A word cut: source 8.836-13.276 s, timeline 2.733-7.173 s. Scene frame 215 asks for
+			// index 399, at or after the source end: it holds picture 398 like frame 214.
+			const clipInput = {
+				sourceStartAt: 8.836,
+				sourceEndAt: 13.276,
+				timelineStartAt: 2.733,
+				timelineEndAt: 7.173,
+				url: sourceUrl30Long
+			};
+			const whole = await drawn('word-cut-end', clipInput, 210, 216);
+			expect(whole[5].equals(whole[4])).toBe(true);
+			expect(
+				await differingFrames('word-cut', clipInput, { from: 82, to: 216, cuts: [214, 215] })
+			).toEqual([]);
+		}, 120_000);
+
+		it('extracts sparse frames the window does not hold in runs of their own', async () => {
+			// Source start 0.02 s (frame 0.6): the window [0, 2) keys frames 1 and 2, the page
+			// draws frames 0 and 300. They get one frame each, not a run over the 300 between.
+			const { result, manifest } = await prepare('sparse', {
+				layers: [{ id: 'media', components: [clip('sparse', 0, 11, 0.02)] }],
+				fromFrame: 0,
+				toFrame: 2,
+				renderTimes: [0, 10]
+			});
+
+			expect(result.media.map((item) => item.framesPrepared)).toEqual([4]);
+			expect(manifest['sparse']['0']).toBe(
+				'/deterministic-media/predecoded/0-sparse-outside/1.jpg'
+			);
+			expect(manifest['sparse']['300']).toBe(
+				'/deterministic-media/predecoded/0-sparse-outside-2/1.jpg'
+			);
+		}, 60_000);
+	});
 
 	describe('a GIF', () => {
 		const gif = (startAt: number, endAt: number, sourceStartAt: number) => ({
@@ -472,9 +878,10 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 			appearance: { x: 0, y: 0, width: 64, height: 48 }
 		});
 
-		it('repeats its first picture when it has a source start, as it always did', async () => {
+		it('gives its first frame its own picture when it has a source start', async () => {
 			// 10 fps, source start 0.1 s: the window keys scene frame 0 as frame 1. The page
-			// leaves the source start of a GIF out and asks for frame 0 there.
+			// leaves the source start of a GIF out and asks for frame 0 there, which gets a run
+			// of its own.
 			const { manifest, picture } = await prepare('gif-from-0', {
 				settings: { fps: 10 },
 				layers: [{ id: 'media', components: [gif(0, 2, 0.1), clip('video', 0, 2, 0.1)] }],
@@ -482,10 +889,12 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 				toFrame: 5
 			});
 
-			expect([0, 1, 2, 3, 4].map((frame) => manifest['gif'][String(frame)])).toEqual(
-				[1, 1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-gif/${file}.jpg`)
-			);
-			expect((await picture('gif', 0)).equals(await picture('video', 1))).toBe(true);
+			expect([0, 1, 2, 3, 4].map((frame) => manifest['gif'][String(frame)])).toEqual([
+				'/deterministic-media/predecoded/0-gif-outside/1.jpg',
+				...[1, 2, 3, 4].map((file) => `/deterministic-media/predecoded/0-gif/${file}.jpg`)
+			]);
+			expect((await picture('gif', 1)).equals(await picture('video', 1))).toBe(true);
+			expect((await picture('gif', 0)).equals(await picture('gif', 1))).toBe(false);
 		}, 60_000);
 
 		it('gets the frames the page asks for when it starts later on the timeline', async () => {
@@ -628,7 +1037,7 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 					extractionTimeoutMs: 500
 				})
 			).rejects.toThrow(
-				'[visualfries deterministic media][stuck:fast] ffmpeg timed out: no result for 500 ms.'
+				'[visualfries deterministic media][stuck] ffmpeg timed out: no result for 500 ms.'
 			);
 		} finally {
 			server.closeAllConnections();

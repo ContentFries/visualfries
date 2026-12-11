@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.16.0...visualfries-v0.17.0) (2026-12-11)
+
+
+### Performance Improvements
+
+* **motion:** cut the fixed start cost of chunk renders ([#168](https://github.com/ContentFries/visualfries/issues/168)) ([09a69b3](https://github.com/ContentFries/visualfries/commit/09a69b337e316cf58b3632929f0396296f05b295))
+
 ## [0.16.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.15.4...visualfries-v0.16.0) (2026-12-10)
 
 

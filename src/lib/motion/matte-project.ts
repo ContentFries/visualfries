@@ -65,9 +65,10 @@ function importCandidates(file: string): string[] {
 
 /**
  * A block that may draw footage at an `offset` from the frame on screen: it names footage (the
- * `<Footage>` part, `clip.footage`) or an offset at all.
+ * `<Footage>` part, `clip.footage`), draws a frame itself (`clip.picture`) or names an offset at
+ * all.
  */
-const FOOTAGE_USE = /[fF]ootage|\boffset\b/;
+const FOOTAGE_USE = /[fF]ootage|\.picture\b|\boffset\b/;
 
 /**
  * Whether a block's file, or a file of the project it imports, matches `use`, or the block

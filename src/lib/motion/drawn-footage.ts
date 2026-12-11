@@ -44,9 +44,10 @@ function decidingShots(
  * - every clip of `whole` it shows, whole: a block that reads the subject may read it at any
  *   frame of its clip (a piece frozen at the clip's start, `clip.subject(name, 0)`; see
  *   `subjectClips`);
- * - the subject around each of those source frames, as far as its measures reach
- *   (`smoothReach`): every frame a measure of a drawn frame averages is then extracted, so no
- *   measure holds the edge of a range where the whole program's range goes on;
+ * - the subject around each of those source frames, twice as far as its measures reach
+ *   (`smoothReach`): a measure reads up to one reach away, and a read that falls between two
+ *   ranges of the whole program holds the edge of the nearer one (`sourceSubjectBox`), which is
+ *   then at most one more reach away;
  * - a footage's `margins` around the frames a clip of `offset` is on screen in, for a block's
  *   `offset` (a frame outside them is an error of the page, as in a render of the whole);
  * - where an away move decides its side (`AwayLook`).
@@ -64,7 +65,7 @@ export function drawnFootage(
 	/** Ids of the clips whose block may read footage at an offset; every clip when omitted. */
 	offset: Set<string> = new Set(program.clips.map((c) => c.id))
 ): Record<string, FrameRange[]> {
-	const reach = smoothReach(program);
+	const reach = 2 * smoothReach(program);
 	/** Program frames read, and whether a clip of `offset` is on screen there. */
 	const frames = new Map<number, boolean>();
 	const found: Record<string, FrameRange[]> = {};

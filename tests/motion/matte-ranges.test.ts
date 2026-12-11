@@ -24,6 +24,7 @@ import {
 	blockReadsSubject,
 	matteProject,
 	matteReportLines,
+	offsetClips,
 	parseRangesFlag,
 	projectMattePlan
 } from '../../src/lib/motion/matte-project.js';
@@ -1131,6 +1132,30 @@ describe('blockReadsSubject', () => {
 		expect(await blockReadsSubject(dir, '@visualfries/speaker-depth')).toBe(true);
 		expect(await blockReadsSubject(dir, '@visualfries/captions')).toBe(false);
 		expect(await blockReadsSubject(dir, '@visualfries/end-card')).toBe(false);
+		await fs.rm(dir, { recursive: true, force: true });
+	});
+});
+
+describe('offsetClips', () => {
+	it('names the clips whose block may draw footage away from the frame on screen', async () => {
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-offset-blocks-'));
+		const blocks: Record<string, string> = {
+			'Part.svelte': '<Footage name="talk" offset={-12} />',
+			'Method.svelte': "<script>const url = clip.footage('talk', -12);</script>",
+			'Canvas.svelte': "<script>const p = clip.picture('plate', { frame: 3 });</script>",
+			'Shifted.svelte': '<script>let { offset = 4 } = $props();</script>',
+			// Words that only hold such a name read no footage.
+			'Words.svelte': '<p>offsetting the pictures</p>'
+		};
+		for (const [file, text] of Object.entries(blocks))
+			await fs.writeFile(path.join(dir, file), `${text}\n`);
+		const clips = Object.keys(blocks).map((block) => ({ id: block.split('.')[0], block }));
+		expect(await offsetClips(dir, { clips } as never)).toEqual([
+			'Part',
+			'Method',
+			'Canvas',
+			'Shifted'
+		]);
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 });

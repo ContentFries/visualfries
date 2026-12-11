@@ -136,30 +136,31 @@ describe('the footage a chunk reads', () => {
 
 	it('is what the chunk shows and the subject around it', () => {
 		// Program 60–119 shows source 360–419; with a shot that keeps the head in, the subject's
-		// measures reach 30 frames around (`smoothReach`).
-		expect(read(60, 60)).toEqual([{ first: 330, last: 449 }]);
+		// measures reach 30 frames (`smoothReach`), and a read between two ranges holds an edge
+		// up to 30 frames further: 60 frames around.
+		expect(read(60, 60)).toEqual([{ first: 300, last: 479 }]);
 	});
 
 	it('takes a transition window whole, both sides', () => {
 		// The window 294–305: cut a runs on to source 605, cut b comes in from 1494.
 		expect(read(240, 60)).toEqual([
-			{ first: 510, last: 635 },
-			{ first: 1464, last: 1535 }
+			{ first: 480, last: 665 },
+			{ first: 1434, last: 1565 }
 		]);
 	});
 
 	it('takes a shot framed by the head whole, and no other', () => {
 		// Program 420–479 shows source 1620–1679; the close shot is program 450–599.
-		expect(read(420, 60)).toEqual([{ first: 1590, last: 1829 }]);
-		expect(read(420, 60, new Set())).toEqual([{ first: 1590, last: 1709 }]);
+		expect(read(420, 60)).toEqual([{ first: 1560, last: 1859 }]);
+		expect(read(420, 60, new Set())).toEqual([{ first: 1560, last: 1739 }]);
 	});
 
 	it('takes a clip that reads the subject whole, from its first frame', () => {
 		// Program 720–779 shows source 1920–1979; the clip froze the speaker at source 1860.
-		expect(read(720, 60, new Set())).toEqual([{ first: 1890, last: 2009 }]);
-		expect(read(720, 60, new Set(['piece']))).toEqual([{ first: 1830, last: 2009 }]);
+		expect(read(720, 60, new Set())).toEqual([{ first: 1860, last: 2039 }]);
+		expect(read(720, 60, new Set(['piece']))).toEqual([{ first: 1800, last: 2039 }]);
 		// A chunk the clip is not on screen in reads nothing of it.
-		expect(read(780, 60, new Set(['piece']))).toEqual([{ first: 1950, last: 2069 }]);
+		expect(read(780, 60, new Set(['piece']))).toEqual([{ first: 1920, last: 2099 }]);
 	});
 
 	it('reaches a footage margin wider than the smoothing', () => {
@@ -181,9 +182,9 @@ describe('the footage a chunk reads', () => {
 			).talk;
 		// Program 660–719 shows source 1860–1919, with the clip on screen.
 		expect(at(660, ['piece'])).toEqual([{ first: 1770, last: 2009 }]);
-		expect(at(660, [])).toEqual([{ first: 1830, last: 1949 }]);
+		expect(at(660, [])).toEqual([{ first: 1800, last: 1979 }]);
 		// Program 60–119: no clip on screen, so no block reads past the subject's measures.
-		expect(at(60, ['piece'])).toEqual([{ first: 330, last: 449 }]);
+		expect(at(60, ['piece'])).toEqual([{ first: 300, last: 479 }]);
 	});
 
 	it('takes the shot before only while the chunk is inside the morph out of it', () => {
@@ -191,9 +192,9 @@ describe('the footage a chunk reads', () => {
 		const morph = program.shots[2].morphFrames;
 		expect(morph).toBeGreaterThan(0);
 		// Inside the morph the close shot still decides the layout: all of it is read.
-		expect(read(600, 1)[0].first).toBe(1650 - 30);
+		expect(read(600, 1)[0].first).toBe(1650 - 60);
 		// Past it only the frames shown are.
-		expect(read(600 + morph, 1)).toEqual([{ first: 1800 + morph - 30, last: 1800 + morph + 30 }]);
+		expect(read(600 + morph, 1)).toEqual([{ first: 1800 + morph - 60, last: 1800 + morph + 60 }]);
 	});
 
 	it('keeps of the whole program ranges what the chunk reads', () => {
@@ -206,9 +207,49 @@ describe('the footage a chunk reads', () => {
 				read(240, 60)
 			)
 		).toEqual([
-			{ first: 510, last: 635 },
-			{ first: 1470, last: 1535 }
+			{ first: 480, last: 635 },
+			{ first: 1470, last: 1565 }
 		]);
 		expect(intersectRanges([{ first: 0, last: 10 }], [{ first: 20, last: 30 }])).toEqual([]);
+	});
+
+	it('takes the edge of the next range when a measure past the chunk holds it', () => {
+		// Cuts show source 300–599 and 639–938. Frame 299 keeps the head in, which reads the
+		// subject up to source 629: nearer to 639 than to 599, so the render of the whole program
+		// takes the box of 639 there (`sourceSubjectBox`), and the chunk must have it too.
+		const gapped = resolveProgram(
+			parseMotionProject({
+				size: [1920, 1080],
+				fps: 30,
+				footage: { talk: { src: 'https://cdn.example.com/talk.mp4', matte: 'talk.matte.mp4' } },
+				cuts: [
+					{ source: 'talk', in: 10, out: 20 },
+					{ source: 'talk', in: 21.3, out: 31.3 }
+				],
+				shots: [
+					{ id: 'one', shot: 'punch', from: 0, until: 10, params: { headroom: 0.2 } },
+					{ id: 'two', shot: 'punch', from: 10, until: 'end', params: { headroom: 0.2 } }
+				]
+			}),
+			{ words: null, sources: { talk: { ...source, matte: true } } }
+		);
+		const chunk = drawnFootage(
+			gapped,
+			footageMap(gapped),
+			[{ startFrame: 0, frames: 300 }],
+			wholeShotMeasures(gapped)
+		).talk;
+		expect(
+			intersectRanges(
+				[
+					{ first: 300, last: 599 },
+					{ first: 639, last: 938 }
+				],
+				chunk
+			)
+		).toEqual([
+			{ first: 300, last: 599 },
+			{ first: 639, last: 659 }
+		]);
 	});
 });

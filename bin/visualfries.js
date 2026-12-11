@@ -80,7 +80,8 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     Video: [--format <WxH>] [--excerpt <id>] [--no-cache] [--stems]
                     [--chunk-seconds <s>] [--capture png|jpeg]; --capture jpeg hands frames
                     to the encoder as JPEG (faster, near-lossless; png by default); --excerpt renders one of the project's "excerpts" as
-                    <name>.<id>.mp4; the program is drawn and encoded in even chunks of at most 15 s
+                    <name>.<id>.mp4; the program is drawn and encoded in even chunks of about 15 s
+                    (at most 15 s before a boundary moves to a shot start; up to 1.3 times that after)
                     (--chunk-seconds or "chunkSeconds" in the project), cached in
                     .visualfries/segments/; only changed chunks are drawn again and the video is
                     the chunks joined without encoding again; <name>.program.json is saved beside the video. The sound is speech, sfx

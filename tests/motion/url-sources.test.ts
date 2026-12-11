@@ -7,7 +7,7 @@ import { parseMotionProject } from '../../src/lib/motion/timeline.js';
 import { resolveProgram } from '../../src/lib/motion/program.js';
 import { footageMap, intersectRanges } from '../../src/lib/motion/footage-map.js';
 import { drawnFootage } from '../../src/lib/motion/drawn-footage.js';
-import { wholeShotReads } from '../../src/lib/motion/matte-use.js';
+import { wholeShotMeasures } from '../../src/lib/motion/matte-use.js';
 import { isUrl, sourceId } from '../../src/lib/motion/source.js';
 import {
 	cachedProbe,
@@ -122,7 +122,7 @@ describe('the footage a chunk reads', () => {
 		{ words: null, sources: { talk: { ...source, matte: true } } }
 	);
 	const map = footageMap(program);
-	const read = (startFrame: number, frames: number, whole = wholeShotReads(program)) =>
+	const read = (startFrame: number, frames: number, whole = wholeShotMeasures(program)) =>
 		drawnFootage(program, map, [{ startFrame, frames }], whole).talk;
 
 	it('resolves the fixture', () => {
@@ -131,34 +131,35 @@ describe('the footage a chunk reads', () => {
 	});
 
 	it('finds the shots framed by the head', () => {
-		expect([...wholeShotReads(program)]).toEqual(['close']);
+		expect([...wholeShotMeasures(program)]).toEqual(['close']);
 	});
 
 	it('is what the chunk shows and the subject around it', () => {
-		// Program 60–119 shows source 360–419; the subject is smoothed 60 frames around.
-		expect(read(60, 60)).toEqual([{ first: 300, last: 479 }]);
+		// Program 60–119 shows source 360–419; with a shot that keeps the head in, the subject's
+		// measures reach 30 frames around (`smoothReach`).
+		expect(read(60, 60)).toEqual([{ first: 330, last: 449 }]);
 	});
 
 	it('takes a transition window whole, both sides', () => {
 		// The window 294–305: cut a runs on to source 605, cut b comes in from 1494.
 		expect(read(240, 60)).toEqual([
-			{ first: 480, last: 665 },
-			{ first: 1434, last: 1565 }
+			{ first: 510, last: 635 },
+			{ first: 1464, last: 1535 }
 		]);
 	});
 
 	it('takes a shot framed by the head whole, and no other', () => {
 		// Program 420–479 shows source 1620–1679; the close shot is program 450–599.
-		expect(read(420, 60)).toEqual([{ first: 1560, last: 1859 }]);
-		expect(read(420, 60, new Set())).toEqual([{ first: 1560, last: 1739 }]);
+		expect(read(420, 60)).toEqual([{ first: 1590, last: 1829 }]);
+		expect(read(420, 60, new Set())).toEqual([{ first: 1590, last: 1709 }]);
 	});
 
 	it('takes a clip that reads the subject whole, from its first frame', () => {
 		// Program 720–779 shows source 1920–1979; the clip froze the speaker at source 1860.
-		expect(read(720, 60, new Set())).toEqual([{ first: 1860, last: 2039 }]);
-		expect(read(720, 60, new Set(['piece']))).toEqual([{ first: 1800, last: 2039 }]);
+		expect(read(720, 60, new Set())).toEqual([{ first: 1890, last: 2009 }]);
+		expect(read(720, 60, new Set(['piece']))).toEqual([{ first: 1830, last: 2009 }]);
 		// A chunk the clip is not on screen in reads nothing of it.
-		expect(read(780, 60, new Set(['piece']))).toEqual([{ first: 1920, last: 2099 }]);
+		expect(read(780, 60, new Set(['piece']))).toEqual([{ first: 1950, last: 2069 }]);
 	});
 
 	it('reaches a footage margin wider than the smoothing', () => {
@@ -166,6 +167,33 @@ describe('the footage a chunk reads', () => {
 			talk: 90
 		});
 		expect(wide.talk).toEqual([{ first: 1770, last: 2009 }]);
+	});
+
+	it('keeps the margin only around the clips whose block may draw footage at an offset', () => {
+		const at = (startFrame: number, offset: string[]) =>
+			drawnFootage(
+				program,
+				map,
+				[{ startFrame, frames: 60 }],
+				new Set(),
+				{ talk: 90 },
+				new Set(offset)
+			).talk;
+		// Program 660–719 shows source 1860–1919, with the clip on screen.
+		expect(at(660, ['piece'])).toEqual([{ first: 1770, last: 2009 }]);
+		expect(at(660, [])).toEqual([{ first: 1830, last: 1949 }]);
+		// Program 60–119: no clip on screen, so no block reads past the subject's measures.
+		expect(at(60, ['piece'])).toEqual([{ first: 330, last: 449 }]);
+	});
+
+	it('takes the shot before only while the chunk is inside the morph out of it', () => {
+		// The close shot (program 450–599) morphs into wide2 from frame 600.
+		const morph = program.shots[2].morphFrames;
+		expect(morph).toBeGreaterThan(0);
+		// Inside the morph the close shot still decides the layout: all of it is read.
+		expect(read(600, 1)[0].first).toBe(1650 - 30);
+		// Past it only the frames shown are.
+		expect(read(600 + morph, 1)).toEqual([{ first: 1800 + morph - 30, last: 1800 + morph + 30 }]);
 	});
 
 	it('keeps of the whole program ranges what the chunk reads', () => {
@@ -178,8 +206,8 @@ describe('the footage a chunk reads', () => {
 				read(240, 60)
 			)
 		).toEqual([
-			{ first: 480, last: 635 },
-			{ first: 1470, last: 1565 }
+			{ first: 510, last: 635 },
+			{ first: 1470, last: 1535 }
 		]);
 		expect(intersectRanges([{ first: 0, last: 10 }], [{ first: 20, last: 30 }])).toEqual([]);
 	});

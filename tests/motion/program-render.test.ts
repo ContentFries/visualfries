@@ -293,7 +293,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 		const sample = [0, 15, 29, 30, 36, 44, 45, 54, 59, 60, 84, 89, 90, 96, 119];
 		const stills = await captureProgramFrames(await loadMotionProject(file), sample);
 		// On a 1.5 s grid, chunks hold parts of two segments: 0–29 and 30–44, 45–59 and 60–89.
-		// Another grid is another set of chunks: rendered in a copy, so the first render's chunks
+		// Another chunk length is another set of chunks: rendered in a copy, so the first render's chunks
 		// stay in this cache.
 		const acrossDir = path.join(dir, 'across');
 		await fs.mkdir(acrossDir);
@@ -304,9 +304,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 			{ output: path.join(acrossDir, 'across.mp4'), chunkSeconds: 1.5 }
 		);
 		expect(across.chunks.map((c) => [c.startFrame, c.frames, c.parts.length])).toEqual([
-			[0, 45, 2],
-			[45, 45, 2],
-			[90, 30, 1]
+			[0, 40, 2],
+			[40, 40, 2],
+			[80, 40, 1]
 		]);
 		for (const r of [first, across]) {
 			for (const c of r.chunks) {
@@ -385,7 +385,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 		for (const name of ['num.mp4', 'Label.svelte'])
 			await fs.copyFile(path.join(dir, name), path.join(longDir, name));
 		const project = path.join(longDir, 'long.vf.json');
-		// One cut, one segment of 300 frames: on a 4 s grid, chunks 0–119, 120–239 and 240–299. The label is on
+		// One cut, one segment of 300 frames: in 4 s chunks, 0–99, 100–199 and 200–299. The label is on
 		// screen in the second, but its page mounts it for every chunk; the shot's keys move the
 		// picture in the third.
 		const json = (label: string, at: number) =>
@@ -422,9 +422,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 		expect(
 			base.chunks.map((s) => [s.id, s.parts.map((p) => p.segment), s.startFrame, s.frames])
 		).toEqual([
-			['chunk1', ['seg1'], 0, 120],
-			['chunk2', ['seg1'], 120, 120],
-			['chunk3', ['seg1'], 240, 60]
+			['chunk1', ['seg1'], 0, 100],
+			['chunk2', ['seg1'], 100, 100],
+			['chunk3', ['seg1'], 200, 100]
 		]);
 		// New props of a clip draw every chunk of its segment: a block runs on its segment's page
 		// in chunks it is not on screen in too.

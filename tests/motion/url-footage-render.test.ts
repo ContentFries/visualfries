@@ -14,6 +14,8 @@ const hasChromium = !!findChromium();
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 
 const LABEL = `<script>
+	// Words only: a clean-up checklist, the subject of this label. No block of that kind reads
+	// the matte, so a chunk that shows it alone extracts none.
 	import { useClip } from 'visualfries/motion';
 	const clip = useClip();
 </script>
@@ -42,6 +44,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 	/** Bytes the server sent since the last reset, and whether a request came without a range. */
 	let sent = 0;
 	let whole = false;
+	/** The files asked for since the last reset. */
+	const asked = new Set<string>();
 	const local = () => path.join(root, 'local');
 
 	/** The project; `sign` puts the footage behind URLs with that signature. */
@@ -61,9 +65,13 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			shots: [
 				{ id: 'wide', shot: 'full', from: 0, until: 7 },
 				{ id: 'close', shot: 'punch', from: 7, until: 10, params: { headroom: 0.08 } },
-				{ id: 'wide2', shot: 'full', from: 10, until: 'end' }
+				{ id: 'wide2', shot: 'full', from: 10, until: 13 },
+				// The room dims behind the speaker: the matte is read frame by frame, not over the shot.
+				{ id: 'room', shot: 'behind', from: 13, until: 15, params: { dim: 0.5 } },
+				{ id: 'wide3', shot: 'full', from: 15, until: 'end' }
 			],
 			clips: [
+				{ id: 'early', block: 'Label.svelte', from: 0.5, until: 1.5, props: { text: 'ZERO' } },
 				{ id: 'label', block: 'Label.svelte', from: 6.5, until: 8.5, props: { text: 'ONE' } },
 				// A piece of the speaker frozen at the clip's start, which the last chunk (16–18 s)
 				// shows, more than the smoothing's two seconds from where it was taken.
@@ -124,6 +132,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		// A file server that answers byte ranges, as a bucket does, and counts what it sends.
 		server = http.createServer(async (req, res) => {
 			const file = path.join(local(), new URL(req.url!, 'http://x').pathname);
+			asked.add(path.basename(file));
 			const { size } = await fs.stat(file);
 			const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
 			if (!range) whole = true;
@@ -189,19 +198,30 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			expect(whole).toBe(false);
 			expect(sent).toBeLessThan(total * 0.25);
 
-			// The last chunk shows the piece frozen 3.5 s before it: that frame is read too.
-			const late = await renderProgramChunks(worker, { chunks: '8' });
-			expect(late.chunks.map((c) => [c.index, c.cached])).toEqual([[8, false]]);
+			// The first chunk shows the speaker full frame under a label: it reads no matte.
+			asked.clear();
+			const first = await renderProgramChunks(worker, { chunks: '0' });
+			expect([...asked]).toEqual(['talk.mp4']);
+
+			// The dimmed room, and the last chunk, which shows the piece frozen 3.5 s before it:
+			// that frame is read too.
+			const late = await renderProgramChunks(worker, { chunks: '6-8' });
+			expect(late.chunks.map((c) => [c.index, c.cached])).toEqual([
+				[6, false],
+				[7, false],
+				[8, false]
+			]);
+			expect(asked.has('talk.matte.mp4')).toBe(true);
 
 			// The machine that joins has its own links: it finds the chunks under the same names,
 			// draws the rest, and the video shows the frames a render of the files shows.
 			const join = await machine('join');
 			await fs.mkdir(segments('join'), { recursive: true });
-			for (const c of [...drawn.chunks, ...late.chunks])
+			for (const c of [...first.chunks, ...drawn.chunks, ...late.chunks])
 				await fs.copyFile(c.file, path.join(segments('join'), path.basename(c.file)));
 			const joined = await renderProgramVideo(join, { output: path.join(root, 'join', 'out') });
 			expect(joined.chunks.map((c) => c.cached)).toEqual(
-				joined.chunks.map((_, i) => i === 3 || i === 4 || i === 8)
+				joined.chunks.map((_, i) => [0, 3, 4, 6, 7, 8].includes(i))
 			);
 			expect(rgb(joined.file).equals(rgb(files.file))).toBe(true);
 		} finally {

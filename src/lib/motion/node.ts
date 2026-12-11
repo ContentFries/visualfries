@@ -39,6 +39,8 @@ import {
 } from './resolve.js';
 import { resolveMoment } from './moment.js';
 import { footageFrameRange } from './footage.js';
+import { timings } from './render-timings.js';
+import type { FrameResult } from './stage.js';
 import { ensureSubjectFrame, subjectRequest } from './footage-subject.js';
 import { buildCleanRange, cleanFolder, type CleanSpec } from './clean-node.js';
 import { readBlockAnimatable, readBlockEvents } from './animatable.js';
@@ -77,7 +79,7 @@ import {
 	type SourceProbe
 } from './probe-cache.js';
 import { drawnFootage } from './drawn-footage.js';
-import { wholeShotReads } from './matte-use.js';
+import { wholeShotMeasures } from './matte-use.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
@@ -205,13 +207,21 @@ async function loadSounds(
 		return manifests.get(folder)!;
 	};
 	const out: Record<string, SoundInfo | null> = {};
-	for (const name of soundNames(project)) {
+	const names = [...soundNames(project)];
+	// Every sound is probed at once: a dozen ffprobe runs one after another took half a second.
+	const lengths = await Promise.all(
+		names.map((name) => {
+			const file = path.resolve(dir, name);
+			return existsSync(file) ? probeSound(file).catch(() => null) : undefined;
+		})
+	);
+	for (const [i, name] of names.entries()) {
 		const file = path.resolve(dir, name);
-		if (!existsSync(file)) {
+		const length = lengths[i];
+		if (length === undefined) {
 			out[name] = null;
 			continue;
 		}
-		const length = await probeSound(file).catch(() => null);
 		if (length === null) {
 			out[name] = { hit: 0, error: `"${name}" has no sound ffmpeg can read.` };
 			continue;
@@ -545,7 +555,7 @@ async function addBlockInputs(
 ): Promise<void> {
 	const program = isProgramProject(project);
 	if (program) {
-		inputs.sounds = await loadSounds(project, dir);
+		inputs.sounds = await timings.time('load sounds', () => loadSounds(project, dir));
 		// Keyed props are checked against what each block marks animatable.
 		inputs.animatable = {};
 		for (const block of new Set(project.clips.map((c) => c.block)))
@@ -606,11 +616,8 @@ export async function loadMotionProject(
 	const musicHash = musicTimingHash(music);
 	const brand = await loadBrand(project, dir);
 	const style = loadStyle(project, dir);
-	const { transcripts, sources, hashes, probes } = await loadFootageInputs(
-		project,
-		dir,
-		abs,
-		words
+	const { transcripts, sources, hashes, probes } = await timings.time('load footage', () =>
+		loadFootageInputs(project, dir, abs, words)
 	);
 	const look = { brand: brand.resolved, style: style.resolved };
 	const inputs: ProgramInputs = { words, transcripts, sources, tracks, look };
@@ -631,7 +638,11 @@ export async function loadMotionProject(
 	};
 	let cutList = resolveCutList(project, inputs);
 	// The speech at each audio edit point decides whether a word is cut through there.
-	const edges = opts.editPoints ? await measureSpeechEdges(project, inputs, cutList, dir) : [];
+	const edges = opts.editPoints
+		? await timings.time('load edit points', () =>
+				measureSpeechEdges(project, inputs, cutList, dir)
+			)
+		: [];
 	if (edges.length) {
 		inputs.speechEdges = edges;
 		cutList = resolveCutList(project, inputs);
@@ -882,41 +893,64 @@ async function assetHashes(loaded: LoadedMotionProject): Promise<Record<string, 
 }
 
 /**
- * Every file each entry's bundle reads (esbuild's metafile), by entry. An entry that does not
- * build is left out: its own file stands for it, and rendering reports the error.
+ * The files every entry of a build reads, by entry (absolute paths): what each entry imports,
+ * followed through the metafile. Inputs that are not files (`ns:…`) are left out. Pure.
+ */
+export function entryInputs(
+	metafile: {
+		inputs: Record<string, { imports: { path: string }[] }>;
+		outputs: Record<string, { entryPoint?: string }>;
+	},
+	dir: string
+): Map<string, string[]> {
+	const out = new Map<string, string[]>();
+	for (const { entryPoint } of Object.values(metafile.outputs)) {
+		if (!entryPoint) continue;
+		const read = new Set([entryPoint]);
+		for (const key of read)
+			for (const { path: next } of metafile.inputs[key]?.imports ?? [])
+				if (next in metafile.inputs) read.add(next);
+		out.set(
+			path.resolve(dir, entryPoint),
+			[...read].filter((key) => !/^[a-z-]+:/.test(key)).map((key) => path.resolve(dir, key))
+		);
+	}
+	return out;
+}
+
+/**
+ * Every file each entry's bundle reads (esbuild's metafile), by entry. All entries are built in
+ * one run, which compiles what they share once; when one does not build, each is built alone and
+ * the broken one is left out: its own file stands for it, and rendering reports the error.
  */
 async function bundleInputs(
 	loaded: LoadedMotionProject,
 	entries: string[]
 ): Promise<Map<string, string[]>> {
-	const out = new Map<string, string[]>();
-	if (!entries.length) return out;
+	const found = [...new Set(entries)].filter((entry) => existsSync(entry));
+	if (!found.length) return new Map();
 	const { esbuild, options } = await bundleOptions();
-	await Promise.all(
-		[...new Set(entries)].map(async (entry) => {
-			if (!existsSync(entry)) return;
-			try {
-				const result = await esbuild.build({
-					...options,
-					entryPoints: [entry],
-					absWorkingDir: loaded.dir,
-					format: 'esm',
-					write: false,
-					metafile: true,
-					outdir: path.join(os.tmpdir(), 'vf-inputs')
-				});
-				out.set(
-					entry,
-					Object.keys(result.metafile!.inputs)
-						.filter((key) => !/^[a-z-]+:/.test(key))
-						.map((key) => path.resolve(loaded.dir, key))
-				);
-			} catch {
-				// Not buildable now: hashed by its own contents.
-			}
-		})
-	);
-	return out;
+	const inputsOf = async (entryPoints: string[]) => {
+		const result = await esbuild.build({
+			...options,
+			entryPoints,
+			absWorkingDir: loaded.dir,
+			format: 'esm',
+			write: false,
+			metafile: true,
+			outdir: path.join(os.tmpdir(), 'vf-inputs')
+		});
+		return entryInputs(result.metafile!, loaded.dir);
+	};
+	try {
+		return await inputsOf(found);
+	} catch {
+		const alone = await Promise.all(
+			// Not buildable now: hashed by its own contents.
+			found.map((entry) => inputsOf([entry]).catch(() => new Map<string, string[]>()))
+		);
+		return new Map(alone.flatMap((inputs) => [...inputs]));
+	}
 }
 
 /**
@@ -930,7 +964,7 @@ export async function motionProgram(
 ): Promise<{ program: ResolvedProgram; file: string | null }> {
 	const hashes: ProgramHashes = {
 		...loaded.hashes,
-		assets: await assetHashes(loaded),
+		assets: await timings.time('asset hashes', () => assetHashes(loaded)),
 		music: loaded.musicHash,
 		brand: loaded.brand.hash,
 		style: loaded.style.hash
@@ -1181,25 +1215,29 @@ export async function bundleMotionProject(
 		`window.__vfMotionStage = createMotionStage({ blocks: ${used.blocks}, animatable: ${used.animatable}, fonts: window.__vfFonts, css: window.__vfCss, invalidate: window.__vfInvalidate });`
 	].join('\n');
 
-	await esbuild
-		.build({
-			...options,
-			stdin: {
-				contents: entry,
-				resolveDir: loaded.dir,
-				sourcefile: 'motion-entry.js',
-				loader: 'js'
-			},
-			format: 'iife',
-			outfile: path.join(outDir, 'bundle.js')
-		})
-		.catch((error) => {
-			throw missingPackages(error, loaded.dir, options.nodePaths) ?? error;
-		});
+	await timings.time('bundle esbuild', () =>
+		esbuild
+			.build({
+				...options,
+				stdin: {
+					contents: entry,
+					resolveDir: loaded.dir,
+					sourcefile: 'motion-entry.js',
+					loader: 'js'
+				},
+				format: 'iife',
+				outfile: path.join(outDir, 'bundle.js')
+			})
+			.catch((error) => {
+				throw missingPackages(error, loaded.dir, options.nodePaths) ?? error;
+			})
+	);
 
 	const roots = [outDir];
 	const { fonts, files, props, css } = await pageAssets(loaded, clips);
-	const footage = await extractFootage(loaded, clips, program, only);
+	const footage = await timings.time('bundle footage', () =>
+		extractFootage(loaded, clips, program, only)
+	);
 	roots.push(...footage.roots);
 	const cssBundle = path.join(outDir, 'bundle.css');
 	const cssLink = existsSync(cssBundle) ? '<link rel="stylesheet" href="bundle.css">' : '';
@@ -1373,10 +1411,14 @@ export async function launch(): Promise<BrowserLike> {
 		);
 	}
 	const executablePath = findChromium();
-	return chromium.launch({
-		executablePath,
-		args: CHROMIUM_FLAGS
-	}) as unknown as Promise<BrowserLike>;
+	return timings.time(
+		'browser launch',
+		() =>
+			chromium.launch({
+				executablePath,
+				args: CHROMIUM_FLAGS
+			}) as unknown as Promise<BrowserLike>
+	);
 }
 
 /**
@@ -1528,17 +1570,25 @@ export async function openStagePage(
 		mode: info.mode,
 		async capture(frame, format = 'png') {
 			if (errors.length) throw new Error(`${name} page errors:\n${errors.join('\n')}`);
-			let r: { image?: string };
+			let r: Pick<FrameResult, 'image' | 'paintMs' | 'drawMs' | 'encodeMs'>;
+			const t0 = performance.now();
 			try {
 				r = await settle(
 					`frame ${frame}`,
 					page.evaluate(
-						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<{ image?: string }>,
+						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<FrameResult>,
 						[frame, format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true] as const
 					)
 				);
 			} catch (error) {
 				throw new Error(named(`${name}, frame ${frame}`, error));
+			}
+			if (timings.enabled) {
+				const inPage = r.paintMs + (r.drawMs ?? 0) + (r.encodeMs ?? 0);
+				timings.add('paint', r.paintMs);
+				timings.add('draw', r.drawMs ?? NaN);
+				timings.add('capture', r.encodeMs ?? NaN);
+				timings.add('roundtrip', performance.now() - t0 - inPage);
 			}
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
@@ -2096,19 +2146,36 @@ async function extractFootage(
 	const whole = excerpt?.footage ? excerptFootage(excerpt.footage) : null;
 	if (whole) wanted = mergeRanges(unite(wanted, whole.wanted), gap);
 	// An excerpt's ranges are already its own.
-	if (only && !excerpt) {
-		const { subjectClips } = await import('./matte-project.js');
-		const whole = new Set([
-			...wholeShotReads(program),
-			...(await subjectClips(loaded.dir, program))
-		]);
-		const read = drawnFootage(program, map, only, whole, footageMargins(loaded, sources));
-		for (const s of sources.filter((s) => isUrl(s.src) || (s.matte && isUrl(s.matte))))
+	/** Sources extracted only where the drawn frames read them, and where those read the matte. */
+	let matteRead: Record<string, FrameRange[]> | null = null;
+	const remote = (s: FootageSource) => isUrl(s.src) || (!!s.matte && isUrl(s.matte));
+	if (only && !excerpt && sources.some(remote)) {
+		const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
+		const subject = await subjectClips(loaded.dir, program);
+		const read = drawnFootage(
+			program,
+			map,
+			only,
+			new Set([...wholeShotMeasures(program), ...subject]),
+			footageMargins(loaded, sources),
+			new Set([...subject, ...(await offsetClips(loaded.dir, program))])
+		);
+		for (const s of sources.filter(remote))
 			wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
+		matteRead = await programReads(loaded, program);
 	}
+	const overlaps = (a: FrameRange, b: FrameRange) => a.first <= b.last && b.first <= a.last;
 	for (const source of sources) {
+		// A range the program never reads the matte in (see `matteReads`) is drawn the same
+		// without it: a chunk that only shows the speaker downloads and decodes no matte.
+		const plain = { ...source, matte: null, clean: null, sizes: [source.sizes[0]] };
+		const reads = (range: FrameRange) =>
+			!matteRead ||
+			!remote(source) ||
+			(matteRead[source.name] ?? []).some((r) => overlaps(r, range));
 		const ranges: FootageRange[] = [];
-		for (const range of wanted[source.name] ?? []) ranges.push(await extract(source, range));
+		for (const range of wanted[source.name] ?? [])
+			ranges.push(await extract(reads(range) ? source : plain, range));
 		attach(source, 0, ranges);
 	}
 	for (const clip of clips) {
@@ -2256,57 +2323,44 @@ async function extractFootageRange(
 			const count = range.last - range.first + 1;
 			const window = frameWindow(range, fps, info);
 			const pick = `fps=${fps},${window.pick},setpts=PTS-STARTPTS`;
-			await ffmpeg([
-				'-y',
-				...window.input,
-				'-i',
-				src,
-				'-vf',
-				pick,
-				...EVERY_FRAME,
-				'-frames:v',
-				String(count),
-				'-start_number',
-				String(range.first),
-				'-q:v',
-				'2',
-				path.join(tmp, 'plate', '%06d.jpg')
-			]);
-			if (matte) {
-				// Only the matte as grey masks: the cut-outs (`subject/N.png`, plate with the mask as
-				// alpha) are composed when a page asks for them (see footage-subject.ts).
-				await fs.mkdir(path.join(tmp, 'mask'), { recursive: true });
-				const window = frameWindow(range, fps, matteVideo);
-				await ffmpeg([
+			const what = `${count} frames, ${range.first}–${range.last}`;
+			const plate = () =>
+				ffmpeg([
 					'-y',
 					...window.input,
 					'-i',
-					matte,
-					'-map',
-					'0:v:0',
+					src,
 					'-vf',
-					// The matte is padded before it is cut to the range, so a matte a frame or two
-					// short holds its last frame even when only the end of the footage is extracted.
-					`fps=${fps},scale=${info.width}:${info.height},format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+					pick,
 					...EVERY_FRAME,
 					'-frames:v',
 					String(count),
 					'-start_number',
 					String(range.first),
-					'-compression_level',
-					'1',
-					path.join(tmp, 'mask', '%06d.png')
+					'-q:v',
+					'2',
+					path.join(tmp, 'plate', '%06d.jpg')
 				]);
-			}
+			// The picture and the matte are decoded side by side: neither waits for the other.
+			const [, measured] = await Promise.all([
+				timings.time(`footage ${name} plate`, plate, what),
+				matte
+					? timings.time(
+							`footage ${name} matte`,
+							() => extractMatte(matte, path.join(tmp, 'mask'), info, fps, range, matteVideo),
+							what
+						)
+					: undefined
+			]);
 			const written = (await fs.readdir(path.join(tmp, 'plate'))).length;
 			let boxes: (SubjectBox | null)[] | undefined;
-			if (matte) {
+			if (matte && measured) {
 				const cutOuts = (await fs.readdir(path.join(tmp, 'mask'))).length;
 				if (cutOuts < written)
 					throw new Error(
 						`Footage "${name}": ${cutOuts} matte frames for ${written} picture frames; the matte does not cover the clips.`
 					);
-				boxes = await matteBoxes(matte, info, fps, range, written, matteVideo);
+				boxes = measured.slice(0, written);
 			}
 			await fs.writeFile(
 				path.join(tmp, 'done.json'),
@@ -2417,6 +2471,82 @@ export function frameWindow(
 	};
 }
 
+/** The size the subject boxes are measured at (see `BOX_SAMPLE_WIDTH`). */
+const boxSample = (info: { width: number; height: number }) => ({
+	w: BOX_SAMPLE_WIDTH,
+	h: Math.max(2, Math.round((info.height / info.width) * BOX_SAMPLE_WIDTH))
+});
+
+/**
+ * The filters that turn a matte at the project rate into `count` grey frames of a range, scaled
+ * by `scale`. The matte is padded before it is cut to the range, so a matte a frame or two short
+ * holds its last frame even when only the end of the footage is extracted.
+ */
+const matteFilter = (scale: string, pick: string) =>
+	`${scale},format=gray,tpad=stop_mode=clone:stop_duration=2,${pick},setpts=PTS-STARTPTS`;
+
+/** One subject box per frame of raw grey frames `w`×`h`; null where the frame is missing. */
+function boxesOf(raw: Buffer, w: number, h: number, count: number): (SubjectBox | null)[] {
+	const boxes: (SubjectBox | null)[] = [];
+	for (let i = 0; i < count; i++) {
+		const frame = raw.subarray(i * w * h, (i + 1) * w * h);
+		boxes.push(frame.length === w * h ? measureSubject(frame, w, h) : null);
+	}
+	return boxes;
+}
+
+/**
+ * Extracts a range of a matte in one decode: the grey masks into `dir` (`N.png` at the footage's
+ * size; the cut-outs, the plate with the mask as alpha, are composed when a page asks for them,
+ * see footage-subject.ts), and the subject box of every frame, measured as `matteBoxes` does.
+ */
+async function extractMatte(
+	matte: string,
+	dir: string,
+	info: { width: number; height: number },
+	fps: number,
+	range: FrameRange,
+	video: SeekableVideo
+): Promise<(SubjectBox | null)[]> {
+	await fs.mkdir(dir, { recursive: true });
+	const { w, h } = boxSample(info);
+	const window = frameWindow(range, fps, video);
+	const count = String(range.last - range.first + 1);
+	const raw = await ffmpegOutput([
+		'-y',
+		...window.input,
+		'-i',
+		matte,
+		'-filter_complex',
+		[
+			`[0:v:0]fps=${fps},split[full][small]`,
+			`[full]${matteFilter(`scale=${info.width}:${info.height}`, window.pick)}[masks]`,
+			`[small]${matteFilter(`scale=${w}:${h}:flags=area`, window.pick)}[boxes]`
+		].join(';'),
+		'-map',
+		'[masks]',
+		...EVERY_FRAME,
+		'-frames:v',
+		count,
+		'-start_number',
+		String(range.first),
+		'-compression_level',
+		'1',
+		path.join(dir, '%06d.png'),
+		'-map',
+		'[boxes]',
+		...EVERY_FRAME,
+		'-frames:v',
+		count,
+		'-f',
+		'rawvideo',
+		'-pix_fmt',
+		'gray',
+		'pipe:1'
+	]);
+	return boxesOf(raw, w, h, range.last - range.first + 1);
+}
+
 /**
  * Bounding box of the subject in every extracted frame, measured on a downscaled matte
  * (white above half = subject). Frames without a subject get null.
@@ -2429,8 +2559,7 @@ export async function matteBoxes(
 	count: number,
 	video: SeekableVideo
 ): Promise<(SubjectBox | null)[]> {
-	const w = BOX_SAMPLE_WIDTH;
-	const h = Math.max(2, Math.round((info.height / info.width) * w));
+	const { w, h } = boxSample(info);
 	const window = frameWindow(range, fps, video);
 	const raw = await ffmpegOutput([
 		...window.input,
@@ -2440,7 +2569,7 @@ export async function matteBoxes(
 		'-map',
 		'0:v:0',
 		'-vf',
-		`fps=${fps},scale=${w}:${h}:flags=area,format=gray,tpad=stop_mode=clone:stop_duration=2,${window.pick},setpts=PTS-STARTPTS`,
+		`fps=${fps},${matteFilter(`scale=${w}:${h}:flags=area`, window.pick)}`,
 		...EVERY_FRAME,
 		'-frames:v',
 		String(count),
@@ -2450,12 +2579,7 @@ export async function matteBoxes(
 		'gray',
 		'pipe:1'
 	]);
-	const boxes: (SubjectBox | null)[] = [];
-	for (let i = 0; i < count; i++) {
-		const frame = raw.subarray(i * w * h, (i + 1) * w * h);
-		boxes.push(frame.length === w * h ? measureSubject(frame, w, h) : null);
-	}
-	return boxes;
+	return boxesOf(raw, w, h, count);
 }
 
 /**
@@ -2939,10 +3063,12 @@ export function ffmpeg(args: string[], input?: NodeJS.ReadableStream): Promise<v
 export const H264_FINAL = [
 	'-c:v',
 	'libx264',
+	// Visually lossless for screen graphics over footage, at about half the encode time and
+	// two thirds the size of crf 14 at the default preset.
 	'-crf',
-	'14',
+	'17',
 	'-preset',
-	'medium',
+	'faster',
 	'-vf',
 	'scale=out_color_matrix=bt709:out_range=tv,' +
 		'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv',
@@ -3108,6 +3234,7 @@ export async function pipeFrames(
 ) {
 	const ahead = jobs * 2;
 	const ready = new Map<number, Buffer>();
+	const start = performance.now();
 	let next = 0;
 	let failed: unknown = null;
 	let wake: (() => void)[] = [];
@@ -3125,7 +3252,10 @@ export async function pipeFrames(
 				continue;
 			}
 			ready.delete(next);
+			const t0 = performance.now();
 			await sink.write(png);
+			timings.add('encoder wait', performance.now() - t0);
+			if (!next) timings.step('first frame', performance.now() - start, 'page open included');
 			next++;
 			notify();
 		}
@@ -3164,7 +3294,7 @@ export async function pipeFrames(
 		sink.kill();
 		throw (rejected as PromiseRejectedResult).reason;
 	}
-	await sink.end();
+	await timings.time('encode tail', () => sink.end(), 'after the last frame was handed over');
 }
 
 /** The original path, kept as the fallback and for --keep-frames: PNG files, then one encode. */

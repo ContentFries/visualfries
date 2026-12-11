@@ -26,6 +26,7 @@ import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav, type MixReport, type StemName } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
 import { assertMatteCovers } from './matte-project.js';
+import { timings } from './render-timings.js';
 
 /**
  * `render --export video`: the whole program as one video. Each chunk of the grid (see
@@ -169,15 +170,19 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 		throw new Error(`--capture must be png or jpeg, got ${opts.capture}.`);
 	if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
 		throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
-	const { program } = await motionProgram(loaded, {
-		format: opts.format,
-		excerpt: opts.excerpt,
-		chunkSeconds: opts.chunkSeconds,
-		// A dry run only names the chunks: it leaves the project folder as it is.
-		write: !opts.dryRun
-	});
+	const { program } = await timings.time('program', () =>
+		motionProgram(loaded, {
+			format: opts.format,
+			excerpt: opts.excerpt,
+			chunkSeconds: opts.chunkSeconds,
+			// A dry run only names the chunks: it leaves the project folder as it is.
+			write: !opts.dryRun
+		})
+	);
 	assertProgramRenders(program);
-	await assertMatteCovers(loaded, program, { format: opts.format });
+	await timings.time('matte check', () =>
+		assertMatteCovers(loaded, program, { format: opts.format })
+	);
 	const [w, h] = program.format.size;
 	if (w % 2 || h % 2)
 		throw new Error(
@@ -190,7 +195,7 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 		await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
 	}
 	const capture = opts.capture ?? 'png';
-	const engine = await engineHash(opts.invalidate, capture);
+	const engine = await timings.time('engine hash', () => engineHash(opts.invalidate, capture));
 	const chunks: RenderedChunk[] = program.chunks.map((c) => {
 		const cached = path.join(cacheDir, `${c.hash}-${engine}.mp4`);
 		return {
@@ -572,7 +577,7 @@ async function renderChunks(
 			u.file
 		]);
 		const open = async () => {
-			const page = await take(segment);
+			const page = await timings.time(`page open ${segment.id}`, () => take(segment));
 			mode = page.mode;
 			return {
 				// Pipe frames count from 0; the page takes program frames.
@@ -584,9 +589,15 @@ async function renderChunks(
 				}
 			};
 		};
-		await pipeFrames(part.frames, Math.min(pages, part.frames), open, sink, {
-			signal: abort.signal
-		});
+		await timings.time(
+			`frames ${c.id}`,
+			() =>
+				pipeFrames(part.frames, Math.min(pages, part.frames), open, sink, {
+					signal: abort.signal
+				}),
+			`${part.frames} frames, ${Math.min(pages, part.frames)} pages, encode included`
+		);
+		timings.frames();
 		const rest = left.get(part.segment)! - 1;
 		left.set(part.segment, rest);
 		if (!rest) await closeIdle(part.segment);

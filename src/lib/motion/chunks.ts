@@ -3,43 +3,71 @@ import { sha1 } from './sha1.js';
 
 /**
  * Chunks: the pieces of the program a render draws, encodes and caches on their own. The
- * program is cut on a fixed grid of program frames, whatever its segments (the ranges one page
- * draws): a chunk holds the parts of every segment inside it, each hashed by what its page sets
- * up for the segment and by the key states of the frames it draws. An edit draws and encodes
- * again only the chunks it changes; the video is the chunks joined as they are.
+ * program is cut into chunks of equal length, each boundary moved to a shot start near it (see
+ * `chunkStarts`), whatever its segments (the ranges one page draws): a chunk holds the parts of
+ * every segment inside it, each hashed by what its page sets up for the segment and by the key
+ * states of the frames it draws. An edit draws and encodes again only the chunks it changes; the
+ * video is the chunks joined as they are.
  */
 
 type Span = { startFrame: number; frames: number };
 
 /**
- * Seconds of a chunk unless the project (`chunkSeconds`) or the render says otherwise: short
- * enough that a small fix draws little again, long enough that each chunk's first frame, a
- * keyframe of the encoded video, costs little.
+ * Seconds of a chunk at most (before a boundary moves to a shot start) unless the project
+ * (`chunkSeconds`) or the render says otherwise: short enough that a small fix draws little
+ * again, long enough that each chunk's first frame, a keyframe of the encoded video, costs little.
  */
 export const CHUNK_SECONDS = 15;
 
-/** Frames of a chunk at `fps`. */
+/**
+ * How far a chunk boundary moves to land on a shot start, as a share of the chunk length. A
+ * shot that reads the subject reads it over all of its frames, so a chunk that ends where the
+ * shot does extracts no footage of the next one.
+ */
+const CHUNK_SNAP = 0.15;
+
+/** Frames of a chunk of `seconds` at `fps`. */
 export const chunkFrames = (fps: number, seconds = CHUNK_SECONDS) =>
 	Math.max(1, Math.round(seconds * fps));
 
 /**
- * The parts of `span` (a segment): cut at every multiple of the chunk length in program frames,
- * so the grid stays put when the segment's edges move.
+ * The first frame of each chunk of a program of `frames` frames. The program is cut into the
+ * fewest chunks of `seconds` or less, all the same length (to a frame), so machines that draw
+ * one chunk each finish together and no short chunk is left at the end. Each boundary then moves
+ * to the nearest of `shotStarts` within `CHUNK_SNAP` of the chunk length, when there is one.
  */
-export function chunkSpans(span: Span, fps: number, seconds = CHUNK_SECONDS): Span[] {
-	const size = chunkFrames(fps, seconds);
+export function chunkStarts(
+	frames: number,
+	fps: number,
+	seconds = CHUNK_SECONDS,
+	shotStarts: readonly number[] = []
+): number[] {
+	const count = Math.max(1, Math.ceil(frames / chunkFrames(fps, seconds)));
+	const size = frames / count;
+	const reach = Math.floor(CHUNK_SNAP * size);
+	const starts = [0];
+	for (let k = 1; k < count; k++) {
+		const even = Math.round(k * size);
+		const near = shotStarts
+			.filter((s) => Math.abs(s - even) <= reach)
+			.sort((a, b) => Math.abs(a - even) - Math.abs(b - even) || a - b)[0];
+		starts.push(near ?? even);
+	}
+	return starts;
+}
+
+/** The parts of `span` (a segment): cut at every chunk start inside it. */
+export function chunkSpans(span: Span, starts: readonly number[]): Span[] {
 	const from = span.startFrame;
 	const to = span.startFrame + span.frames;
-	const edges = [from];
-	for (let f = Math.floor(from / size) * size + size; f < to; f += size) edges.push(f);
-	edges.push(to);
+	const edges = [from, ...starts.filter((f) => f > from && f < to), to];
 	return edges.slice(0, -1).map((f, i) => ({ startFrame: f, frames: edges[i + 1] - f }));
 }
 
 /** A part of a segment: the frames of one segment inside one chunk. */
 export type SegmentPart = Span & { id: string; hash: string };
 
-/** A chunk of the grid and the segment parts it is drawn from, in program order. */
+/** A chunk and the segment parts it is drawn from, in program order. */
 export type ProgramChunk = Span & {
 	id: string;
 	/** Covers the chunk's frames and the hash of every part: it changes when one of them does. */
@@ -48,35 +76,32 @@ export type ProgramChunk = Span & {
 };
 
 /**
- * The chunks of a program of `frames` frames from the parts of its segments (see `chunkSpans`
- * with the same grid).
+ * The chunks of a program of `frames` frames that start at `starts`, from the parts of its
+ * segments (see `chunkSpans` with the same starts).
  */
 export function programChunks(
 	segments: readonly { id: string; parts: readonly SegmentPart[] }[],
 	frames: number,
-	fps: number,
-	seconds = CHUNK_SECONDS
+	starts: readonly number[]
 ): ProgramChunk[] {
-	const size = chunkFrames(fps, seconds);
-	const chunks: ProgramChunk[] = [];
-	for (let from = 0; from < frames; from += size) {
-		const span = { startFrame: from, frames: Math.min(size, frames - from) };
+	return starts.map((from, i) => {
+		const to = starts[i + 1] ?? frames;
+		const span = { startFrame: from, frames: to - from };
 		const parts = segments.flatMap((seg) =>
 			seg.parts
-				.filter((p) => p.startFrame >= from && p.startFrame < from + size)
+				.filter((p) => p.startFrame >= from && p.startFrame < to)
 				.map((p) => ({ ...p, segment: seg.id }))
 		);
 		parts.sort((a, b) => a.startFrame - b.startFrame);
-		chunks.push({
-			id: `chunk${chunks.length + 1}`,
+		return {
+			id: `chunk${i + 1}`,
 			...span,
 			hash: sha1(
 				JSON.stringify({ span, parts: parts.map((p) => [p.startFrame, p.frames, p.hash]) })
 			),
 			parts
-		});
-	}
-	return chunks;
+		};
+	});
 }
 
 /**

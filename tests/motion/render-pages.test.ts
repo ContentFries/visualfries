@@ -278,7 +278,7 @@ describe.skipIf(!hasFfmpeg)('render pages', () => {
 		} finally {
 			moving = null;
 		}
-		expect(r.chunks.map((c) => c.frames)).toEqual([450, 50]);
+		expect(r.chunks.map((c) => c.frames)).toEqual([250, 250]);
 		const out = spawnSync('ffprobe', [
 			'-v',
 			'error',

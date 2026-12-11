@@ -6,8 +6,8 @@ import path from 'node:path';
 import { parseMotionProject } from '../../src/lib/motion/timeline.js';
 import { resolveProgram } from '../../src/lib/motion/program.js';
 import { footageMap, intersectRanges } from '../../src/lib/motion/footage-map.js';
-import { drawnFootage } from '../../src/lib/motion/drawn-footage.js';
-import { wholeShotReads } from '../../src/lib/motion/matte-use.js';
+import { drawnFootage, readsMatteNear } from '../../src/lib/motion/drawn-footage.js';
+import { matteReads, smoothReach, wholeShotMeasures } from '../../src/lib/motion/matte-use.js';
 import { isUrl, sourceId } from '../../src/lib/motion/source.js';
 import {
 	cachedProbe,
@@ -122,7 +122,7 @@ describe('the footage a chunk reads', () => {
 		{ words: null, sources: { talk: { ...source, matte: true } } }
 	);
 	const map = footageMap(program);
-	const read = (startFrame: number, frames: number, whole = wholeShotReads(program)) =>
+	const read = (startFrame: number, frames: number, whole = wholeShotMeasures(program)) =>
 		drawnFootage(program, map, [{ startFrame, frames }], whole).talk;
 
 	it('resolves the fixture', () => {
@@ -131,11 +131,13 @@ describe('the footage a chunk reads', () => {
 	});
 
 	it('finds the shots framed by the head', () => {
-		expect([...wholeShotReads(program)]).toEqual(['close']);
+		expect([...wholeShotMeasures(program)]).toEqual(['close']);
 	});
 
 	it('is what the chunk shows and the subject around it', () => {
-		// Program 60–119 shows source 360–419; the subject is smoothed 60 frames around.
+		// Program 60–119 shows source 360–419; with a shot that keeps the head in, the subject's
+		// measures reach 30 frames (`smoothReach`), and a read between two ranges holds an edge
+		// up to 30 frames further: 60 frames around.
 		expect(read(60, 60)).toEqual([{ first: 300, last: 479 }]);
 	});
 
@@ -168,6 +170,33 @@ describe('the footage a chunk reads', () => {
 		expect(wide.talk).toEqual([{ first: 1770, last: 2009 }]);
 	});
 
+	it('keeps the margin only around the clips whose block may draw footage at an offset', () => {
+		const at = (startFrame: number, offset: string[]) =>
+			drawnFootage(
+				program,
+				map,
+				[{ startFrame, frames: 60 }],
+				new Set(),
+				{ talk: 90 },
+				new Set(offset)
+			).talk;
+		// Program 660–719 shows source 1860–1919, with the clip on screen.
+		expect(at(660, ['piece'])).toEqual([{ first: 1770, last: 2009 }]);
+		expect(at(660, [])).toEqual([{ first: 1800, last: 1979 }]);
+		// Program 60–119: no clip on screen, so no block reads past the subject's measures.
+		expect(at(60, ['piece'])).toEqual([{ first: 300, last: 479 }]);
+	});
+
+	it('takes the shot before only while the chunk is inside the morph out of it', () => {
+		// The close shot (program 450–599) morphs into wide2 from frame 600.
+		const morph = program.shots[2].morphFrames;
+		expect(morph).toBeGreaterThan(0);
+		// Inside the morph the close shot still decides the layout: all of it is read.
+		expect(read(600, 1)[0].first).toBe(1650 - 60);
+		// Past it only the frames shown are.
+		expect(read(600 + morph, 1)).toEqual([{ first: 1800 + morph - 60, last: 1800 + morph + 60 }]);
+	});
+
 	it('keeps of the whole program ranges what the chunk reads', () => {
 		expect(
 			intersectRanges(
@@ -182,5 +211,78 @@ describe('the footage a chunk reads', () => {
 			{ first: 1470, last: 1565 }
 		]);
 		expect(intersectRanges([{ first: 0, last: 10 }], [{ first: 20, last: 30 }])).toEqual([]);
+	});
+
+	it('takes the edge of the next range when a measure past the chunk holds it', () => {
+		// Cuts show source 300–599 and 639–938. Frame 299 keeps the head in, which reads the
+		// subject up to source 629: nearer to 639 than to 599, so the render of the whole program
+		// takes the box of 639 there (`sourceSubjectBox`), and the chunk must have it too.
+		const gapped = resolveProgram(
+			parseMotionProject({
+				size: [1920, 1080],
+				fps: 30,
+				footage: { talk: { src: 'https://cdn.example.com/talk.mp4', matte: 'talk.matte.mp4' } },
+				cuts: [
+					{ source: 'talk', in: 10, out: 20 },
+					{ source: 'talk', in: 21.3, out: 31.3 }
+				],
+				shots: [
+					{ id: 'one', shot: 'punch', from: 0, until: 10, params: { headroom: 0.2 } },
+					{ id: 'two', shot: 'punch', from: 10, until: 'end', params: { headroom: 0.2 } }
+				]
+			}),
+			{ words: null, sources: { talk: { ...source, matte: true } } }
+		);
+		const chunk = drawnFootage(
+			gapped,
+			footageMap(gapped),
+			[{ startFrame: 0, frames: 300 }],
+			wholeShotMeasures(gapped)
+		).talk;
+		expect(
+			intersectRanges(
+				[
+					{ first: 300, last: 599 },
+					{ first: 639, last: 938 }
+				],
+				chunk
+			)
+		).toEqual([
+			{ first: 300, last: 599 },
+			{ first: 639, last: 659 }
+		]);
+	});
+
+	it('gives that edge the matte when only a measure before it reads it', () => {
+		// As above, but the second cut is shown whole, without a morph: the program reads no matte
+		// in it. The head room read at source 629 still holds the box of 639, so the chunk's piece
+		// 639–659 needs the matte; where the chunk only stops extracting (659) nothing holds it.
+		const gapped = resolveProgram(
+			parseMotionProject({
+				size: [1920, 1080],
+				fps: 30,
+				footage: { talk: { src: 'https://cdn.example.com/talk.mp4', matte: 'talk.matte.mp4' } },
+				cuts: [
+					{ source: 'talk', in: 10, out: 20 },
+					{ source: 'talk', in: 21.3, out: 31.3 }
+				],
+				shots: [
+					{ id: 'one', shot: 'punch', from: 0, until: 10, params: { headroom: 0.2 } },
+					{ id: 'two', shot: 'full', from: 10, until: 'end', morph: 0 }
+				]
+			}),
+			{ words: null, sources: { talk: { ...source, matte: true } } }
+		);
+		const whole = [
+			{ first: 300, last: 599 },
+			{ first: 639, last: 938 }
+		];
+		const reads = matteReads(gapped, { readsSubject: () => false }).talk;
+		expect(reads).toEqual([{ first: 270, last: 629 }]);
+		const near = smoothReach(gapped);
+		expect(readsMatteNear({ first: 639, last: 659 }, whole, reads, near)).toBe(true);
+		// A chunk of the second cut that stops extracting at 700 is no edge of the program's range.
+		expect(readsMatteNear({ first: 660, last: 700 }, whole, reads, near)).toBe(false);
+		expect(readsMatteNear({ first: 300, last: 400 }, whole, reads, near)).toBe(true);
 	});
 });

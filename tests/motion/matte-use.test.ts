@@ -5,9 +5,11 @@ import { resolveProgram, type ProgramInputs } from '$lib/motion/program.js';
 import {
 	matteReads,
 	planMatteRanges,
+	propsReadSubject,
 	rangesFileProblem,
 	toFootageFrames,
-	uncovered
+	uncovered,
+	wholeShotMeasures
 } from '$lib/motion/matte-use.js';
 
 /** Ten seconds of landscape footage at 30 fps: 300 frames. */
@@ -188,6 +190,56 @@ describe('matteReads: where a program reads a matte', () => {
 			inputs
 		);
 		expect(Object.keys(matteReads(p, { readsSubject: () => false }))).toEqual(['talk']);
+	});
+});
+
+describe('propsReadSubject', () => {
+	it('holds for a value that names the subject or the clean plate, at any depth', () => {
+		expect(propsReadSubject({ layer: 'subject' })).toBe(true);
+		expect(propsReadSubject({ look: { layers: ['plate', 'clean'] } })).toBe(true);
+	});
+
+	it('does not hold for a prop called subject, or a text with the word in it', () => {
+		expect(propsReadSubject({ subject: 'Your invoice', body: 'the subject line' })).toBe(false);
+		expect(propsReadSubject({ title: 'A clean start' })).toBe(false);
+		expect(propsReadSubject(undefined)).toBe(false);
+	});
+});
+
+describe('wholeShotMeasures: the shots that measure the head over all of their frames', () => {
+	const whole = (shots: object[]) => [...wholeShotMeasures(program({ shots }))];
+
+	it('finds a shot that keeps room above the head', () => {
+		expect(
+			whole([{ id: 'h', shot: 'full', from: 2, until: 4, params: { headroom: 0.3 } }])
+		).toEqual(['h']);
+	});
+
+	it('finds a shot whose layout reads the head over the shot whatever its params', () => {
+		expect(whole([{ id: 'c', shot: 'cutout', from: 2, until: 4 }])).toEqual(['c']);
+	});
+
+	it('leaves out a shot that only follows the subject frame by frame, or not at all', () => {
+		expect(
+			whole([
+				{ id: 'f', shot: 'full', from: 0, until: 2 },
+				{ id: 'b', shot: 'behind', from: 2, until: 4 },
+				// A punch-in centres the face of each frame: it measures nothing over the shot.
+				{ id: 'p', shot: 'punch', from: 4, until: 6 }
+			])
+		).toEqual([]);
+	});
+
+	it('finds nothing without a matte', () => {
+		const p = resolveProgram(
+			parseMotionProject({
+				...base,
+				footage: { talk: { src: 'talk.mp4' } },
+				shots: [{ id: 'p', shot: 'punch', from: 2, until: 4 }]
+			}),
+			inputs
+		);
+		expect([...wholeShotMeasures(p)]).toEqual([]);
 	});
 });
 

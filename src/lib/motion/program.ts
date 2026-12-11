@@ -64,6 +64,7 @@ import { footageMap } from './footage-map.js';
 import {
 	CHUNK_SECONDS,
 	chunkSpans,
+	chunkStarts,
 	keyStates,
 	programChunks,
 	type ProgramChunk,
@@ -257,7 +258,7 @@ export type ProgramSegment = {
 	items: string[];
 	hash: string;
 	/**
-	 * The segment cut on the chunk grid (see `chunkSpans`), in order; a segment inside one chunk
+	 * The segment cut at the chunk starts (see `chunkSpans`), in order; a segment inside one chunk
 	 * is one part with the segment's id. Each hash covers only what its frames show.
 	 */
 	parts: SegmentPart[];
@@ -516,12 +517,7 @@ export function resolveProgram(
 		words: cutList.words ?? [],
 		events,
 		audio,
-		...withChunks(
-			resolveSegments(base, project, undefined, chunkSeconds),
-			frames,
-			fps,
-			chunkSeconds
-		),
+		...withChunks(base, project, undefined, chunkSeconds),
 		diagnostics,
 		...(excerpts ? { excerpts } : {})
 	};
@@ -553,12 +549,7 @@ function sliceExcerpt(
 	const hold = range.end ? { from: range.frames, clips: [range.end.clip] } : undefined;
 	return {
 		...sliced,
-		...withChunks(
-			resolveSegments(sliced, project, { hold, footage: sliced.excerpt?.footage }, chunkSeconds),
-			sliced.frames,
-			project.fps,
-			chunkSeconds
-		)
+		...withChunks(sliced, project, { hold, footage: sliced.excerpt?.footage }, chunkSeconds)
 	};
 }
 
@@ -822,11 +813,22 @@ function warnUnaskedEndCards(
 	}
 }
 
-/** Segments and the chunks of the grid made of their parts. */
-const withChunks = (segments: ProgramSegment[], frames: number, fps: number, seconds: number) => ({
-	segments,
-	chunks: programChunks(segments, frames, fps, seconds)
-});
+/** The program's segments and the chunks made of their parts (see `chunkStarts`). */
+function withChunks(
+	program: Parameters<typeof resolveSegments>[0],
+	project: MotionProject,
+	excerpt: Parameters<typeof resolveSegments>[2],
+	seconds: number
+) {
+	const starts = chunkStarts(
+		program.frames,
+		program.fps,
+		seconds,
+		program.shots.map((s) => s.startFrame)
+	);
+	const segments = resolveSegments(program, project, excerpt, starts);
+	return { segments, chunks: programChunks(segments, program.frames, starts) };
+}
 
 /** The excerpt `id` of the project; an unknown id or a project without a program throws. */
 function excerptSpec(project: MotionProject, id: string): Excerpt {
@@ -2528,7 +2530,7 @@ function resolveSegments(
 	>,
 	project: MotionProject,
 	excerpt: { hold?: { from: number; clips: string[] }; footage?: ExcerptFootage } | undefined,
-	chunkSeconds: number
+	starts: readonly number[]
 ): ProgramSegment[] {
 	const hold = excerpt?.hold;
 	const inWindow = (frame: number) =>
@@ -2700,7 +2702,7 @@ function resolveSegments(
 		const span = { startFrame: edges[i], frames: edges[i + 1] - edges[i] };
 		if (span.frames <= 0) continue;
 		const id = `seg${segments.length + 1}`;
-		const parts = chunkSpans(span, program.fps, chunkSeconds);
+		const parts = chunkSpans(span, starts);
 		segments.push({
 			id,
 			...span,

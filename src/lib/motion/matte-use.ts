@@ -139,11 +139,12 @@ function framingReads(program: Program, map: FootageMap) {
 }
 
 /**
- * Whether a clip's props name the subject or the clean plate (`"layer": "subject"` handed to a
- * block that passes it on to `<Footage>`). Any mention counts, as in a block's files.
+ * Whether a clip's props name the subject or the clean plate as a value (`"layer": "subject"`
+ * handed to a block that passes it on to `<Footage>`), at any depth. A prop that is only called
+ * `subject` (of an e-mail) or a text with the word in it does not.
  */
 export const propsReadSubject = (props: unknown) =>
-	/subject|clean/i.test(JSON.stringify(props) ?? '');
+	/[:[,]"(?:subject|clean)"/.test(JSON.stringify(props) ?? '');
 
 /**
  * Whether a shot reads the matte over its whole length: its framing followed a made-up subject,
@@ -168,12 +169,68 @@ export function wholeShotReads(program: Program): Set<string> {
 	return new Set(program.shots.filter((s) => shotReads(s, shots)).map((s) => s.id));
 }
 
+/** Head sizes and head tops a whole shot is taken to measure, to see which shots frame by them. */
+const MEASURES: { head: number; top: number }[] = [
+	{ head: 0.2, top: 0.1 },
+	{ head: 0.45, top: 0.1 },
+	{ head: 0.2, top: 0.3 }
+];
+
+/**
+ * The shots that frame by a measure taken over all of their frames (the one head size of
+ * `shotHead`, how high the head gets in `shotTop`), by id: drawing one frame of such a shot takes
+ * the subject of every frame of it. Found like `framingReads` finds the frames that follow the
+ * subject: each frame is laid out for a few made-up measures, and a shot whose layout changes
+ * with them reads them. A shot with `headroom` always counts (it backs off for a head taller
+ * than any made-up one). A shot that only follows the subject frame by frame (`behind` and its
+ * word slot) reads the frames it shows and no others.
+ */
+export function wholeShotMeasures(program: Program): Set<string> {
+	const totals = Object.fromEntries(
+		Object.entries(program.sources)
+			.filter(([, s]) => s.matte && s.frames)
+			.map(([name, s]) => [name, s.frames!])
+	);
+	const whole = new Set(
+		program.shots.filter((s) => typeof s.params.headroom === 'number').map((s) => s.id)
+	);
+	if (!Object.keys(totals).length) return new Set();
+	const map = footageMap(program, totals);
+	const seg = segmentStage(program, wholeProgram(program), { frames: {}, map });
+	const given = (value: number) =>
+		Object.fromEntries(
+			seg.shots.map((s) => [s.id, Object.fromEntries(Object.keys(totals).map((n) => [n, value]))])
+		);
+	const probes = PROBES.slice(0, 2).flatMap((box) =>
+		MEASURES.map((m) =>
+			programFraming({
+				...seg,
+				footage: probeFootage(program, box),
+				heads: given(m.head),
+				tops: given(m.top)
+			})
+		)
+	);
+	for (let f = 0; f < program.frames; f++) {
+		const on = shotAt(seg.shots, f);
+		for (const shot of [on.shot, ...(on.prev ? [on.prev] : [])]) {
+			if (!shot.id || whole.has(shot.id)) continue;
+			for (const view of footageAt(map, f)) {
+				const layouts = probes.map((p) => JSON.stringify(p.layoutFor(f, view, shot)));
+				// Probes come in threes: one subject, three measures.
+				if (layouts.some((l, i) => l !== layouts[i - (i % MEASURES.length)])) whole.add(shot.id);
+			}
+		}
+	}
+	return whole;
+}
+
 /**
  * Source frames on each side of a read that the subject's measures reach: the smoothing window,
  * twice over when a shot keeps the head in (how high the head gets is a smoothed low percentile
  * of tops already taken over a window, see `headTopOf` in framing.ts).
  */
-function smoothReach(program: Program): number {
+export function smoothReach(program: Pick<Program, 'fps' | 'shots'>): number {
 	const w = Math.round(SUBJECT_SMOOTH * program.fps);
 	return program.shots.some((s) => typeof s.params.headroom === 'number') ? 2 * w : w;
 }

@@ -2029,9 +2029,14 @@ default there; `--export inserts` renders each clip as its own file, see
 [Inserts from a program](#inserts-from-a-program)).
 `--format WxH` renders another frame size from the same project; `--output` is an `.mp4` or a
 directory that gets `<project>[.<format>].mp4`. The program is drawn and encoded in chunks of
-15 s of program time (`"chunkSeconds"` in the project or `--chunk-seconds` on `render` sets
-another length; shorter chunks redraw less after a small edit of a slow program). `--capture jpeg` hands the frames to the encoder as JPEG (quality 0.95) instead of PNG: about a quarter faster on a long program, at a difference below what the H.264 encode adds (SSIM ≈ 0.997 against PNG). PNG stays the default; the two are cached apart. The grid runs
-from frame 0 whatever the cuts, so the chunks stay put when an edit moves a segment's edges. A
+at most 15 s of program time (`"chunkSeconds"` in the project or `--chunk-seconds` on `render`
+sets another length; shorter chunks redraw less after a small edit of a slow program). `--capture jpeg` hands the frames to the encoder as JPEG (quality 0.95) instead of PNG: about a quarter faster on a long program, at a difference below what the H.264 encode adds (SSIM ≈ 0.997 against PNG). PNG stays the default; the two are cached apart. The program
+is cut into the fewest chunks of that length or less, all as long to a frame (5274 frames at
+25 fps in 15 s chunks: 15 chunks of 351 or 352 frames, no short one at the end), and each boundary
+then moves to the nearest shot start within 15 % of the chunk length, whatever the cuts, so a
+chunk whose two ends moved apart is up to 1.3 times that length. An edit
+that changes the program's length moves the boundaries, so it draws every chunk again; an edit
+that keeps the length draws only the chunks it changes. A
 chunk is drawn part by part on pages of the segments (the ranges between two hard cuts) it
 holds; each part is encoded once with the clip settings, starting on a keyframe (so a hard cut
 starts on one too), and the parts are joined into `.visualfries/segments/<hash>-<engine>.mp4`

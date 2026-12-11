@@ -837,6 +837,7 @@ async function joinMasks(
 		'libx264',
 		'-crf',
 		'10',
+		...keyframeEverySecond(fps),
 		'-pix_fmt',
 		'yuv420p',
 		'-movflags',
@@ -1041,6 +1042,16 @@ function checkRanges(ranges: readonly FrameRange[], total: number) {
 	}
 }
 
+/**
+ * Encoder options for a keyframe every second of a matte. A render that draws one chunk seeks
+ * into the matte (over HTTP in the cloud) and decodes from the keyframe before: x264's default
+ * of one every 250 frames made a 1 s chunk decode up to 10 s of matte.
+ */
+export const keyframeEverySecond = (fps: number) => {
+	const frames = String(Math.max(1, Math.round(fps)));
+	return ['-g', frames, '-keyint_min', frames];
+};
+
 /** A black greyscale video of `frames` frames (no subject). */
 async function blackVideo(file: string, info: VideoInfo, frames: number) {
 	await ffmpeg([
@@ -1054,6 +1065,7 @@ async function blackVideo(file: string, info: VideoInfo, frames: number) {
 		'libx264',
 		'-crf',
 		'10',
+		...keyframeEverySecond(info.fps),
 		'-pix_fmt',
 		'yuv420p',
 		file

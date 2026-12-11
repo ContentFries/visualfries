@@ -6,6 +6,7 @@ import {
 	CHUNK_SECONDS,
 	chunkRange,
 	chunkSpans,
+	chunkStarts,
 	keyStates,
 	programChunks
 } from '$lib/motion/chunks.js';
@@ -20,45 +21,64 @@ const key = (frame: number, values: ResolvedKey['values'], ease = 'none'): Resol
 	mix: 'oklch'
 });
 
-describe('the chunk grid', () => {
+describe('the chunks of a program', () => {
 	it('lasts 15 s unless the project or the render says otherwise', () => {
 		expect(CHUNK_SECONDS).toBe(15);
 	});
 
-	it('cuts a segment into parts at every grid line, so an edit elsewhere keeps the grid', () => {
-		expect(chunkSpans({ startFrame: 0, frames: 250 }, 25, 4)).toEqual([
+	it('cuts a program into the fewest chunks of the length or less, all as long to a frame', () => {
+		// 5274 frames at 25 fps in 15 s chunks: 15 chunks of 351.6 frames, no short one at the end.
+		const starts = chunkStarts(5274, 25, 15);
+		expect(starts).toHaveLength(15);
+		const lengths = [...starts.slice(1), 5274].map((f, i) => f - starts[i]);
+		expect(Math.min(...lengths)).toBe(351);
+		expect(Math.max(...lengths)).toBe(352);
+		expect(chunkStarts(250, 25, 4)).toEqual([0, 83, 167]);
+		expect(chunkStarts(200, 25, 4)).toEqual([0, 100]);
+		expect(chunkStarts(30, 30, 15)).toEqual([0]);
+		expect(chunkStarts(0, 30, 15)).toEqual([0]);
+	});
+
+	it('moves a boundary to the nearest shot start within 15 % of the chunk length', () => {
+		// 300 frames in 100-frame chunks: a boundary moves at most 15 frames.
+		expect(chunkStarts(300, 25, 4, [0, 90, 216, 217])).toEqual([0, 90, 200]);
+		expect(chunkStarts(300, 25, 4, [0, 85, 116, 195, 205])).toEqual([0, 85, 195]);
+		expect(chunkStarts(300, 25, 4, [0, 108, 93])).toEqual([0, 93, 200]);
+	});
+
+	it('cuts a segment into parts at every chunk start inside it', () => {
+		const starts = [0, 100, 200];
+		expect(chunkSpans({ startFrame: 0, frames: 250 }, starts)).toEqual([
 			{ startFrame: 0, frames: 100 },
 			{ startFrame: 100, frames: 100 },
 			{ startFrame: 200, frames: 50 }
 		]);
-		expect(chunkSpans({ startFrame: 130, frames: 120 }, 25, 4)).toEqual([
+		expect(chunkSpans({ startFrame: 130, frames: 120 }, starts)).toEqual([
 			{ startFrame: 130, frames: 70 },
 			{ startFrame: 200, frames: 50 }
 		]);
 		// A part may be short: it is drawn into the same chunk file as its neighbour.
-		expect(chunkSpans({ startFrame: 190, frames: 110 }, 25, 4)).toEqual([
+		expect(chunkSpans({ startFrame: 190, frames: 110 }, starts)).toEqual([
 			{ startFrame: 190, frames: 10 },
 			{ startFrame: 200, frames: 100 }
 		]);
-		expect(chunkSpans({ startFrame: 0, frames: 30 }, 30, 15)).toEqual([
-			{ startFrame: 0, frames: 30 }
-		]);
+		expect(chunkSpans({ startFrame: 0, frames: 30 }, [0])).toEqual([{ startFrame: 0, frames: 30 }]);
 	});
 
-	it('groups the parts of every segment into chunks of the grid, across segment edges', () => {
+	it('groups the parts of every segment into chunks, across segment edges', () => {
 		const part = (segment: string, startFrame: number, frames: number) => ({
 			id: `${segment}@${startFrame}`,
 			startFrame,
 			frames,
 			hash: `${segment}:${startFrame}:${frames}`
 		});
-		// Segments 0–29, 30–59 and 60–119 at 30 fps on a 1.5 s grid (45 frames).
+		// Segments 0–29, 30–59 and 60–119, chunks from frames 0, 45 and 90.
 		const segments = [
 			{ id: 'seg1', parts: [part('seg1', 0, 30)] },
 			{ id: 'seg2', parts: [part('seg2', 30, 15), part('seg2', 45, 15)] },
 			{ id: 'seg3', parts: [part('seg3', 60, 30), part('seg3', 90, 30)] }
 		];
-		const chunks = programChunks(segments, 120, 30, 1.5);
+		const chunks = programChunks(segments, 120, [0, 45, 90]);
 		expect(
 			chunks.map((c) => [c.id, c.startFrame, c.frames, c.parts.map((p) => p.segment)])
 		).toEqual([
@@ -73,7 +93,7 @@ describe('the chunk grid', () => {
 		// A chunk's hash follows the parts it holds and nothing else.
 		const edited = structuredClone(segments);
 		edited[1].parts[1].hash = 'changed';
-		const again = programChunks(edited, 120, 30, 1.5);
+		const again = programChunks(edited, 120, [0, 45, 90]);
 		expect(again.map((c, i) => c.hash === chunks[i].hash)).toEqual([true, false, true]);
 	});
 });
@@ -174,25 +194,25 @@ describe('chunk hashes of a program', () => {
 	const resolve = (j: object) => resolveProgram(parseMotionProject(j), inputs);
 	const hashes = (j: object) => resolve(j).chunks.map((c) => c.hash);
 
-	it('cut the program into chunks of the grid that cover it', () => {
+	it('cut the program into even chunks that cover it', () => {
 		const p = resolve(json(5));
 		expect(p.segments).toHaveLength(1);
 		expect(p.segments[0].parts.map((c) => [c.id, c.startFrame, c.frames])).toEqual([
-			['seg1.1', 0, 120],
-			['seg1.2', 120, 120],
-			['seg1.3', 240, 120],
-			['seg1.4', 360, 30]
+			['seg1.1', 0, 98],
+			['seg1.2', 98, 97],
+			['seg1.3', 195, 98],
+			['seg1.4', 293, 97]
 		]);
 		expect(p.chunks.map((c) => [c.id, c.startFrame, c.frames])).toEqual([
-			['chunk1', 0, 120],
-			['chunk2', 120, 120],
-			['chunk3', 240, 120],
-			['chunk4', 360, 30]
+			['chunk1', 0, 98],
+			['chunk2', 98, 97],
+			['chunk3', 195, 98],
+			['chunk4', 293, 97]
 		]);
-		// 13 s fit one chunk of the default 15 s grid; a render may choose another length.
+		// 13 s fit one chunk of the default 15 s; a render may choose another length.
 		expect(resolve(json(5, {}, null)).chunks.map((c) => c.frames)).toEqual([390]);
 		const two = resolveProgram(parseMotionProject(json(5)), inputs, { chunkSeconds: 2 });
-		expect(two.chunks.map((c) => c.frames)).toEqual([60, 60, 60, 60, 60, 60, 30]);
+		expect(two.chunks.map((c) => c.frames)).toEqual([56, 55, 56, 56, 56, 55, 56]);
 		for (const bad of [0, -1, Number.NaN, Infinity])
 			expect(() =>
 				resolveProgram(parseMotionProject(json(5)), inputs, { chunkSeconds: bad })
@@ -321,12 +341,12 @@ describe('chunk hashes of a program', () => {
 	});
 
 	it('cover what a clip held at its last frame shows inside a transition window', () => {
-		// Cut a ends at 237 with a 0.4 s push: the window runs 231–243, so chunk 3 (from 240)
+		// Cut a ends at 237 with a 0.4 s push: the window runs 231–243, so chunk 4 (from 232)
 		// shows the title held at its last frame, 236, where the keys from 7.2 s fade it.
 		const pushed = (fade: number) => ({
 			size: [1080, 1920],
 			fps: 30,
-			chunkSeconds: 4,
+			chunkSeconds: 3.2,
 			footage: { talk: { src: 'talk.mp4' } },
 			cuts: [
 				{ id: 'a', source: 'talk', in: 0, out: 7.9 },
@@ -348,10 +368,10 @@ describe('chunk hashes of a program', () => {
 		});
 		const p = resolve(pushed(7.2));
 		expect(p.transitions.map((t) => [t.startFrame, t.frames])).toEqual([[231, 12]]);
-		expect(p.chunks.map((c) => c.startFrame)).toEqual([0, 120, 240, 360]);
+		expect(p.chunks.map((c) => c.startFrame)).toEqual([0, 77, 155, 232, 310]);
 		const a = hashes(pushed(7.2));
 		const b = hashes(pushed(7.5));
-		expect(b.map((h, i) => h === a[i])).toEqual([true, false, false, true]);
+		expect(b.map((h, i) => h === a[i])).toEqual([true, true, false, false, true]);
 	});
 });
 
@@ -408,9 +428,9 @@ describe('chunk hashes under an end card', () => {
 		const p = resolve(json());
 		expect(p.diagnostics.filter((d) => d.level === 'error')).toEqual([]);
 		expect(p.chunks.map((c) => [c.startFrame, c.frames])).toEqual([
-			[0, 120],
-			[120, 120],
-			[240, 60]
+			[0, 100],
+			[100, 100],
+			[200, 100]
 		]);
 	});
 

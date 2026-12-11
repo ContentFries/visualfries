@@ -40,6 +40,10 @@ export type FrameResult = {
 	t: number;
 	image?: string;
 	paintMs: number;
+	/** Drawing the stage into the capture canvas (html-in-canvas mode). */
+	drawMs?: number;
+	/** Encoding the capture canvas into the data URL. */
+	encodeMs?: number;
 	mode: CaptureMode;
 };
 export type CaptureMode = 'html-in-canvas' | 'dom';
@@ -363,14 +367,21 @@ export function createMotionStage(options: StageOptions) {
 		await nextPaint();
 		const paintMs = performance.now() - t0;
 		let image: string | undefined;
+		let drawMs: number | undefined;
+		let encodeMs: number | undefined;
 		if (ctx && canvas) {
 			ctx.clearRect(0, 0, canvas.width, canvas.height);
 			ctx.drawElementImage!(stage!, 0, 0);
 			await holdoutPass(ctx);
 			await frontPass(ctx);
-			if (capture) image = imageOf(canvas, ctx, capture);
+			const t1 = performance.now();
+			drawMs = t1 - t0 - paintMs;
+			if (capture) {
+				image = imageOf(canvas, ctx, capture);
+				encodeMs = performance.now() - t1;
+			}
 		}
-		return { frame: n, t, image, paintMs, mode };
+		return { frame: n, t, image, paintMs, drawMs, encodeMs, mode };
 	}
 
 	/**

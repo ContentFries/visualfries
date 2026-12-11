@@ -24,12 +24,14 @@ import { DEFAULT_INSERT_HANDLES } from './inserts.js';
  */
 
 /**
- * Words that tell a block reads what the matte makes: the subject (`<Subject>`,
- * `layer="subject"`, `subject()`) or the clean plate built from it (`layer="clean"`,
- * `picture('clean')`). Any mention counts: matting a few frames too many is cheap, missing one
- * renders black.
+ * How a block's code reads what the matte makes: a name that starts with `Subject` (`<Subject>`,
+ * `SubjectLayer`, the `SubjectBox` type), a call of anything named after the subject
+ * (`clip.subject()`, `subjectBox()`), the layer `subject` or `clean` as a string or a path part
+ * (`layer="clean"`, `picture('subject')`, `${url}subject/`), or the measured boxes themselves
+ * (`.boxes`). The words alone do not count: a comment about a clean-up or a prop named `subject`
+ * (of an e-mail) made every clip of its block read the footage over its whole length.
  */
-const SUBJECT_WORD = /subject|clean/i;
+const SUBJECT_USE = /\bSubject|[sS]ubject\w*\s*\(|['"`/}](?:subject|clean)['"`/]|\.boxes\b/;
 /** Local files a block imports (`./x.svelte`, `../lib/y.js`). */
 const LOCAL_IMPORT = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 /**
@@ -62,12 +64,20 @@ function importCandidates(file: string): string[] {
 }
 
 /**
- * Whether a block draws or measures the subject: its file, or a file of the project it imports,
- * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
- * imports more files than are followed (or tries more paths than are tried). Files of VisualFries itself are not followed (only its
- * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
+ * A block that may draw footage at an `offset` from the frame on screen: it names footage (the
+ * `<Footage>` part, `clip.footage`), draws a frame itself (`clip.picture`) or names an offset at
+ * all.
  */
-export async function blockReadsSubject(dir: string, block: string): Promise<boolean> {
+const FOOTAGE_USE = /[fF]ootage|\.picture\b|\boffset\b/;
+
+/**
+ * Whether a block's file, or a file of the project it imports, matches `use`, or the block
+ * imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it imports more files
+ * than are followed (or tries more paths than are tried). Files of VisualFries itself are not
+ * followed (only its subject blocks name it). Any doubt counts as a match: a few frames matted
+ * or extracted too many are cheap.
+ */
+async function blockUses(dir: string, block: string, use: RegExp): Promise<boolean> {
 	const seen = new Set<string>();
 	let read = 0;
 	// The engine's own folder (`motion/`, which holds `blocks/`).
@@ -78,7 +88,7 @@ export async function blockReadsSubject(dir: string, block: string): Promise<boo
 		if (seen.size > MAX_TRIES) return true;
 		const text = await fs.readFile(file, 'utf8').catch(() => null);
 		if (text === null) return false;
-		if (++read > MAX_FILES || SUBJECT_WORD.test(text)) return true;
+		if (++read > MAX_FILES || use.test(text)) return true;
 		for (const [, name] of text.matchAll(PACKAGE_IMPORT))
 			if (!RUNTIME_PACKAGE.test(name)) return true;
 		for (const [, ref] of text.matchAll(LOCAL_IMPORT)) {
@@ -91,13 +101,23 @@ export async function blockReadsSubject(dir: string, block: string): Promise<boo
 	return visit(blockFile(dir, block));
 }
 
-/** The blocks of a program's clips that draw or measure the subject (see `blockReadsSubject`). */
-async function subjectBlocks(dir: string, program: Pick<ResolvedProgram, 'clips'>) {
-	const reading = new Set<string>();
+/** Whether a block draws or measures the subject (see `SUBJECT_USE` and `blockUses`). */
+export const blockReadsSubject = (dir: string, block: string) => blockUses(dir, block, SUBJECT_USE);
+
+/** The blocks of a program's clips that `uses` holds for. */
+async function blocksWhere(
+	program: Pick<ResolvedProgram, 'clips'>,
+	uses: (block: string) => Promise<boolean>
+) {
+	const found = new Set<string>();
 	for (const block of new Set(program.clips.map((c) => c.block)))
-		if (await blockReadsSubject(dir, block)) reading.add(block);
-	return reading;
+		if (await uses(block)) found.add(block);
+	return found;
 }
+
+/** The blocks of a program's clips that draw or measure the subject (see `blockReadsSubject`). */
+const subjectBlocks = (dir: string, program: Pick<ResolvedProgram, 'clips'>) =>
+	blocksWhere(program, (block) => blockReadsSubject(dir, block));
 
 /**
  * The clips of a program that read the subject (their block does, or their props name it), by
@@ -113,6 +133,18 @@ export async function subjectClips(
 	return program.clips
 		.filter((c) => reading.has(c.block) || propsReadSubject(c.props))
 		.map((c) => c.id);
+}
+
+/**
+ * The clips of a program that may draw footage away from the frame on screen (see
+ * `FOOTAGE_USE`), by id: only around them does a chunk render keep a footage's margin.
+ */
+export async function offsetClips(
+	dir: string,
+	program: Pick<ResolvedProgram, 'clips'>
+): Promise<string[]> {
+	const drawing = await blocksWhere(program, (block) => blockUses(dir, block, FOOTAGE_USE));
+	return program.clips.filter((c) => drawing.has(c.block)).map((c) => c.id);
 }
 
 /** What else a render draws that reads the matte: an inserts export's handles. */
@@ -135,10 +167,14 @@ function holdoutWindows(program: ResolvedProgram, handles: number) {
 		});
 }
 
-async function programReads(
+/**
+ * Source frames a program reads each matte at (see `matteReads`), by footage name: outside them
+ * a render draws the same with or without the matte.
+ */
+export async function programReads(
 	loaded: LoadedMotionProject,
 	program: ResolvedProgram,
-	extra: ReadsExtra
+	extra: ReadsExtra = {}
 ): Promise<Record<string, FrameRange[]>> {
 	const reading = await subjectBlocks(loaded.dir, program);
 	const fps = loaded.project.fps;

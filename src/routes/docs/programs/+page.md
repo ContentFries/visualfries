@@ -22,21 +22,21 @@ The worked example is [`static/demo/reel`](https://github.com/ContentFries/visua
 
 Before writing a block, check this list: each need below has a built-in.
 
-| The edit needs | Built-in |
-| --- | --- |
+| The edit needs                                                | Built-in                                                                                                                                                                                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The speaker reads (eyes off the lens) while a visual explains | `window` shot (corner window with ring and shadow, morphs to and from the other shots) plus a clip with `"slot": "panel"`, or a full-frame clip over the camera. Not a `<Footage program>` in a hand-made rounded box. |
-| The speaker talks into the lens | `full`; `punch` on a claim; `strip` with a `panel` clip for a list |
-| Words behind the head | `behind` shot plus a clip with `"layer": "behind", "slot": "word"`; needs a matte |
-| The speaker in part of the frame, without the room | `cutout` shot (`anchor`, `size`) |
-| The speaker on screen only while they talk to the camera | `away` ranges on a `behind` or `cutout` shot |
-| A full-screen card for the one thing worth showing | `whip` shot plus a clip with `"slot": "card"` |
-| A handover between two pictures | `transition` on a cut, shot or clip: `push`, `wipe`, `zoom-through`, `shape-mask`, `blinds`, `card` |
-| Entrances, exits, emphasis, counters | `use:motion={{ enter: 'pop', at: 'cue', exit: 'fade' }}` from `visualfries/motion` ([Motion primitives](/docs/motion)) |
-| Labels in front of a scene that sits behind the speaker | one clip with `"layer": "behind"` and the front markup in `<Front>` ([Blocks](/docs/blocks)) |
-| Gags on the body (head flying off, a hole) | a clip with `"block": "@visualfries/subject"`, footage `"clean": true` ([Footage](/docs/footage)) |
-| Captions | a clip with `"block": "@visualfries/captions"` ([Captions](/docs/captions)) |
-| Picture after the last word | `"hold"` on the last cut |
-| A teaser from the long video | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`), see [Excerpts](#excerpts-teasers-from-the-same-program) |
+| The speaker talks into the lens                               | `full`; `punch` on a claim; `strip` with a `panel` clip for a list                                                                                                                                                     |
+| Words behind the head                                         | `behind` shot plus a clip with `"layer": "behind", "slot": "word"`; needs a matte                                                                                                                                      |
+| The speaker in part of the frame, without the room            | `cutout` shot (`anchor`, `size`)                                                                                                                                                                                       |
+| The speaker on screen only while they talk to the camera      | `away` ranges on a `behind` or `cutout` shot                                                                                                                                                                           |
+| A full-screen card for the one thing worth showing            | `whip` shot plus a clip with `"slot": "card"`                                                                                                                                                                          |
+| A handover between two pictures                               | `transition` on a cut, shot or clip: `push`, `wipe`, `zoom-through`, `shape-mask`, `blinds`, `card`                                                                                                                    |
+| Entrances, exits, emphasis, counters                          | `use:motion={{ enter: 'pop', at: 'cue', exit: 'fade' }}` from `visualfries/motion` ([Motion primitives](/docs/motion))                                                                                                 |
+| Labels in front of a scene that sits behind the speaker       | one clip with `"layer": "behind"` and the front markup in `<Front>` ([Blocks](/docs/blocks))                                                                                                                           |
+| Gags on the body (head flying off, a hole)                    | a clip with `"block": "@visualfries/subject"`, footage `"clean": true` ([Footage](/docs/footage))                                                                                                                      |
+| Captions                                                      | a clip with `"block": "@visualfries/captions"` ([Captions](/docs/captions))                                                                                                                                            |
+| Picture after the last word                                   | `"hold"` on the last cut                                                                                                                                                                                               |
+| A teaser from the long video                                  | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`), see [Excerpts](#excerpts-teasers-from-the-same-program)                                                                              |
 
 Shots, `away` and transitions are on [Shots and transitions](/docs/shots-and-transitions). Pitfalls to avoid are on [VisualFries for agents](/docs/agents#known-pitfalls).
 
@@ -60,20 +60,71 @@ reel/
 		"talk": { "src": "talk.mp4", "matte": "talk.matte.mp4", "transcript": "take.transcript.json" }
 	},
 	"cuts": [
-		{ "id": "hook", "source": "talk", "in": { "say": "This whole video", "offset": -0.2 }, "out": { "say": "one prompt", "edge": "end", "offset": 0.12 } },
-		{ "id": "take", "source": "talk", "in": { "say": "AI cut the silences", "occurrence": 3, "offset": -0.1 }, "out": { "say": "the silences", "edge": "end", "offset": 0.1, "occurrence": 1 } }
+		{
+			"id": "hook",
+			"source": "talk",
+			"in": { "say": "This whole video", "offset": -0.2 },
+			"out": { "say": "one prompt", "edge": "end", "offset": 0.12 }
+		},
+		{
+			"id": "take",
+			"source": "talk",
+			"in": { "say": "AI cut the silences", "occurrence": 3, "offset": -0.1 },
+			"out": { "say": "the silences", "edge": "end", "offset": 0.1, "occurrence": 1 }
+		}
 	],
 	"shots": [
-		{ "id": "tools-whip", "shot": "whip", "from": { "say": "is the open-source", "offset": -0.1 }, "until": { "say": "Opus 5.5", "edge": "end", "offset": 0.12 }, "params": { "direction": "left" } }
+		{
+			"id": "tools-whip",
+			"shot": "whip",
+			"from": { "say": "is the open-source", "offset": -0.1 },
+			"until": { "say": "Opus 5.5", "edge": "end", "offset": 0.12 },
+			"params": { "direction": "left" }
+		}
 	],
 	"clips": [
-		{ "id": "tools-card", "block": "blocks/PromptCard.svelte", "slot": "card", "from": { "say": "is the open-source", "offset": -0.1 }, "until": { "say": "Opus 5.5", "edge": "end", "offset": 0.55 } },
-		{ "id": "captions-a", "block": "@visualfries/captions", "from": 0, "until": { "say": "AI cut the silences", "edge": "start", "offset": -0.1 }, "words": { "captions": "clip" }, "props": { "preset": "bold", "y": 0.85, "size": 95 } }
+		{
+			"id": "tools-card",
+			"block": "blocks/PromptCard.svelte",
+			"slot": "card",
+			"from": { "say": "is the open-source", "offset": -0.1 },
+			"until": { "say": "Opus 5.5", "edge": "end", "offset": 0.55 }
+		},
+		{
+			"id": "captions-a",
+			"block": "@visualfries/captions",
+			"from": 0,
+			"until": { "say": "AI cut the silences", "edge": "start", "offset": -0.1 },
+			"words": { "captions": "clip" },
+			"props": { "preset": "bold", "y": 0.85, "size": 95 }
+		}
 	],
 	"sfx": [{ "at": "VisualFries", "sound": "sfx/pop.wav", "gain": -5 }],
-	"music": [{ "id": "bed", "src": "music/bed.mp3", "beats": "music/bed.beats.json", "in": 3.1, "fade": { "out": 0.8 } }]
+	"music": [
+		{
+			"id": "bed",
+			"src": "music/bed.mp3",
+			"beats": "music/bed.beats.json",
+			"in": 3.1,
+			"fade": { "out": 0.8 }
+		}
+	]
 }
 ```
+
+## Finishing a CF3 edit
+
+Open the approved CF3 finishing kit and follow its README. Use `node cf3-finish.mjs prepare` with
+the cut map, a fresh output directory and all original recordings, including separate microphone
+files. Edit the resulting `final.vf.json`. Its frame rate and cuts preserve what the creator approved.
+Use shots and clips for graphics. A hold, transition on a cut or J/L edit changes the approved timing
+or sound. Agree on a new edit before making that change.
+
+Run the kit's `verify` command, then `visualfries check`. Review the joins by ear. A detected
+pause on either side is a candidate. Moving an edge outwards can bring back a rejected take.
+If a word is missing from captions, check the source transcript against the recording first.
+The first measurement reads the audio. Later runs reuse cached edit points.
+Use `visualfries program project.vf.json --json` for every numeric anchor and diagnostic.
 
 ## The cut list
 
@@ -157,6 +208,7 @@ Run it again after an edit that adds a matte-reading shot or clip or moves the c
    For every other format the project renders, run `check --format WxH` and look at `still --format WxH` too.
 
    Ten moments per `still` call is a good size.
+
 8. **Render.** Run `visualfries render reel.vf.json --output out/`, adding `--format 1920x1080` for 16:9 from the same project.
 9. **Retake.** See below.
 

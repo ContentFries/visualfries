@@ -129,6 +129,8 @@ export type SpeechEdge = {
 	level: number;
 	clean: boolean;
 	move: number | null;
+	/** Distance in seconds to a quiet frame inside this take. */
+	trim?: number | null;
 };
 
 /** A block's declared events (moments of its clip, or clip seconds), as read from its source. */
@@ -498,7 +500,7 @@ export function resolveCutList(project: MotionProject, inputs: ProgramInputs): C
 	checkEdits(cuts, end, project, inputs, diagnostics);
 	const heard = new Map<SpeechEdge, string[]>();
 	const words = programWords(project, cuts, end, inputs, diagnostics, heard);
-	speechEdgeWarnings(cuts, inputs, heard, diagnostics);
+	speechEdgeWarnings(cuts, inputs, heard, diagnostics, end, fps);
 	return {
 		mode: 'program',
 		cuts,
@@ -523,6 +525,18 @@ export function programEnd(
 	return frames === null ? null : frames / project.fps;
 }
 
+function edgeAdvice(edge: SpeechEdge, which: string, duration: number) {
+	const out = edge.side === 'out';
+	const options: string[] = [];
+	if (edge.move !== null)
+		options.push(`move ${which} ${edge.move.toFixed(2)} s ${out ? 'later' : 'earlier'}`);
+	if (edge.trim && edge.trim < duration - 0.001)
+		options.push(`trim ${which} ${edge.trim.toFixed(2)} s ${out ? 'earlier' : 'later'}`);
+	return options.length
+		? options.join(' or ')
+		: `it goes on for more than a second: ${out ? 'end' : 'start'} the cut in a pause`;
+}
+
 /**
  * One warning per measured edge where the voice runs through the point, with how far to move
  * it and the transcript's words there. The field to change is the cut's `in`/`out`, or the
@@ -532,7 +546,9 @@ function speechEdgeWarnings(
 	cuts: ResolvedCut[],
 	inputs: ProgramInputs,
 	heard: Map<SpeechEdge, string[]>,
-	diagnostics: ProgramDiagnostic[]
+	diagnostics: ProgramDiagnostic[],
+	end: number,
+	fps: number
 ) {
 	const edges = (inputs.speechEdges ?? [])
 		.filter((e) => !e.clean && cuts[e.cut]?.source === e.source)
@@ -554,10 +570,7 @@ function speechEdgeWarnings(
 			edge.side === 'out'
 				? `the voice is still sounding where the cut's sound stops (${where})${said}`
 				: `the voice has already started where the cut's sound starts (${where})${said}`;
-		const fix =
-			edge.move === null
-				? `it goes on for more than a second: ${edge.side === 'out' ? 'end' : 'start'} the cut in a pause`
-				: `move ${which} ${edge.move.toFixed(2)} s ${edge.side === 'out' ? 'later' : 'earlier'}`;
+		const fix = edgeAdvice(edge, which, soundEnd(cuts, i, end, fps) - cut.edit);
 		diagnostics.push({
 			level: 'warning',
 			item: cut.id,
@@ -687,12 +700,21 @@ function programWords(
 		// Where the sound was measured it decides (a warning of its own, with the word), unless the
 		// point lies well inside the word: a quiet stop consonant mid-word measures clean.
 		const measured = edgeOf(i, side === 'start' ? 'in' : 'out');
-		if (measured) {
+		if (measured && !dropped) {
 			if (!measured.clean) {
 				(heard.get(measured) ?? heard.set(measured, []).get(measured)!).push(w.text);
 				return;
 			}
 			if (!(w.start + shift < at - INSIDE_WORD && w.end + shift > at + INSIDE_WORD)) return;
+		}
+		if (measured && dropped) {
+			diagnostics.push({
+				level: 'warning',
+				item: cuts[i].id,
+				field: `cuts[${i}]`,
+				message: `${cutName(i)}: "${w.text}" is left out of the program transcript. Its timing crosses the ${side} of the audio range at ${at.toFixed(2)} s. Check the word against the recording.`
+			});
+			return;
 		}
 		const edit = side === 'start' ? i : i + 1;
 		const edge =

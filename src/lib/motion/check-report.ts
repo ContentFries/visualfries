@@ -62,3 +62,26 @@ export function checkResultLines(
 	lines.push(summaryLine(results, programMode));
 	return lines;
 }
+
+/** A human summary only. Keep the saved program and --json diagnostics intact. */
+export function consoleDiagnostics<T extends { level: string; message: string; field: string }>(
+	items: T[]
+) {
+	const numeric = items.filter(
+		(d) =>
+			d.level === 'info' &&
+			/^cuts\[\d+\]\.(in|out)$/.test(d.field) &&
+			d.message.endsWith('it does not follow a retake.')
+	);
+	if (numeric.length < 6) return items;
+	const hidden = new Set(numeric);
+	return [
+		...items.filter((d) => !hidden.has(d)),
+		{
+			...numeric[0],
+			item: undefined,
+			field: 'cuts',
+			message: `${numeric.length} numeric cut points stay fixed on a retake. See --json for individual source times.`
+		}
+	];
+}

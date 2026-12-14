@@ -347,3 +347,23 @@ describe('footage shorthand and transcripts', () => {
 		});
 	});
 });
+
+it('reports a lost caption even when a stretched word crosses a measured pause', () => {
+	const json = fixture();
+	json.cuts = [{ source: 'talk', in: 0, out: 1 }];
+	json.shots = undefined;
+	json.clips = [];
+	const { cutList } = resolve(
+		json,
+		parseTranscriptWords({ words: [{ text: 'stretch', startMs: 950, endMs: 3900 }] }),
+		{
+			speechEdges: [
+				{ source: 'talk', side: 'out', cut: 0, at: 1, clean: true, level: -60, voice: -10, move: 0 }
+			]
+		}
+	);
+	expect(cutList.words).toEqual([]);
+	expect(
+		cutList.diagnostics.some((d) => d.message.includes('stretch') && d.message.includes('left out'))
+	).toBe(true);
+});

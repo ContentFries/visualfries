@@ -85,7 +85,7 @@ describe('speech at an edit point', () => {
 
 	it('says how far a point inside a ringing end must move', () => {
 		const edge = measureEdge(take, 0, 1.2, 'out')!;
-		expect(edge).toMatchObject({ clean: false, move: 0.3 });
+		expect(edge).toMatchObject({ clean: false, move: 0.3, trim: 0.7 });
 		expect(edge.level).toBeGreaterThan(-30);
 	});
 
@@ -233,7 +233,7 @@ describe.skipIf(!hasFfmpeg)('edit-point warnings from the decoded sound', () => 
 		]);
 		expect(edits(program.diagnostics)).toEqual([
 			'cuts[3]: cut 4: "out" of cut 4 cuts through "delta" (1.90–2.20 s).',
-			'cuts[0].out: cut 1: the voice is still sounding where the cut\'s sound stops (1.20 s of "talk"); move "out" 0.30 s later.',
+			'cuts[0].out: cut 1: the voice is still sounding where the cut\'s sound stops (1.20 s of "talk"); move "out" 0.30 s later or trim "out" 0.70 s earlier.',
 			'cuts[1].in: cut 2: the voice has already started where the cut\'s sound starts (2.07 s of "talk"); move "in" 0.07 s earlier.'
 		]);
 		// The words do not change: the sound only decides the warnings.

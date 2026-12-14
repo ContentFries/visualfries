@@ -26,4 +26,10 @@ export declare function checkExport(exportAs: string | undefined, excerpt: strin
 export declare function checkResultLines(program: {
     segments: CheckSegment[];
 }, programMode: boolean, results: CheckResult[]): string[];
+/** A human summary only. Keep the saved program and --json diagnostics intact. */
+export declare function consoleDiagnostics<T extends {
+    level: string;
+    message: string;
+    field: string;
+}>(items: T[]): T[];
 export {};

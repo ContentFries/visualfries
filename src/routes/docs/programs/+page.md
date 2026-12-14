@@ -75,6 +75,14 @@ reel/
 }
 ```
 
+## Reviewing speech at cuts
+
+Run `visualfries check project.vf.json` and listen to each join. Treat nearby pauses as candidates.
+Extending a cut can bring back a rejected take. Trimming it can remove words you meant to keep.
+If a word is missing from captions, check the source transcript against the recording first.
+The first measurement reads the audio. Later runs reuse cached edit points.
+Use `visualfries program project.vf.json --json` for every numeric anchor and diagnostic.
+
 ## The cut list
 
 `cuts` lists ranges of raw footage in order: `{ "source": "talk", "in": "today we fix", "out": "the slow export" }`.

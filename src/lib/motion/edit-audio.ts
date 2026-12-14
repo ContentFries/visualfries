@@ -43,7 +43,7 @@ const FLOOR = -55;
 /** Without this many dB between the voice and the floor the voice cannot be told from noise. */
 const MIN_RANGE = 12;
 /** Bump when the measure changes, so cached results are measured again. */
-const VERSION = 2;
+const VERSION = 3;
 
 /** dBFS of the RMS of mono samples over [a, a + length), clamped to the stretch. */
 function meter(samples: Float32Array) {
@@ -61,7 +61,7 @@ function meter(samples: Float32Array) {
 	};
 }
 
-export type EdgeMeasure = Pick<SpeechEdge, 'voice' | 'level' | 'clean' | 'move'>;
+export type EdgeMeasure = Pick<SpeechEdge, 'voice' | 'level' | 'clean' | 'move' | 'trim'>;
 
 /**
  * How the voice sounds at source second `t` of mono `samples` decoded from `start` at `rate`:
@@ -121,7 +121,26 @@ export function measureEdge(
 		raw === null
 			? null
 			: Math.round((Math.max(1, Math.ceil((raw - STEP) * fps - 1e-6)) / fps) * 1000) / 1000;
-	return { voice: round(voice), level: round(level), clean: false, move };
+	// A later out-point may bring back a rejected take. Offer a measured shortening
+	// as well, testing the actual project frames, not a sub-frame gap.
+	const trim = quietFrame(t, -dir, start, end, fps, (p) => through(p) <= quiet);
+	return { voice: round(voice), level: round(level), clean: false, move, trim };
+}
+
+function quietFrame(
+	t: number,
+	dir: number,
+	start: number,
+	end: number,
+	fps: number,
+	quiet: (at: number) => boolean
+) {
+	for (let n = 1; n / fps <= end - start; n++) {
+		const p = t + (dir * n) / fps;
+		if (p - SIDE < start || p + SIDE > end) break;
+		if (quiet(p)) return n / fps;
+	}
+	return null;
 }
 
 /** The file a footage's sound comes from, or null without sound. */

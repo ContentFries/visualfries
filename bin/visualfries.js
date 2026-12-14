@@ -45,7 +45,7 @@ Usage:
   visualfries compose --video <video> --transcript <file> --output <out.mp4|frames-dir> [options]
   visualfries produce <production-plan.json> --output <out.mp4> [options]
   visualfries qa <scene.json> --output <dir> [options]
-  visualfries render <scene.json> --output <out.mp4|frames-dir> [options]
+  visualfries render <scene.json> --output <out.mp4|frames-dir> [options] (scene only, see .vf.json projects below)
   visualfries catalog [--component <TYPE>] [--capabilities] [--json]
   visualfries doctor [--json]
 
@@ -1840,7 +1840,9 @@ async function motionCheckCommand(args) {
 		);
 	const { loadMotionProject, checkMotionProject, describeMusicGrid, motionProgram } =
 		await motionModule();
-	const { checkExport, checkResultLines } = await import('../dist/motion/check-report.js');
+	const { checkExport, checkResultLines, consoleDiagnostics } = await import(
+		'../dist/motion/check-report.js'
+	);
 	const loaded = await loadMotionProject(file, {
 		transcript: readFlag(args, '--transcript'),
 		editPoints: true
@@ -1868,7 +1870,8 @@ async function motionCheckCommand(args) {
 		const { insertNotes } = await import('../dist/motion/inserts.js');
 		diagnostics.push(...insertNotes(program, loaded.project));
 	}
-	if (!json && diagnostics.length) printProgramDiagnostics(program, diagnostics, excerpt);
+	if (!json && diagnostics.length)
+		printProgramDiagnostics(program, consoleDiagnostics(diagnostics), excerpt);
 	const mix =
 		programMode && !diagnostics.some((d) => d.level === 'error')
 			? await checkProgramMix(program, loaded, json)
@@ -1953,7 +1956,8 @@ async function motionProgramCommand(args) {
 			console.log(
 				`segment ${seg.id}  frames ${seg.startFrame}–${seg.startFrame + seg.frames - 1}  ${seg.hash.slice(0, 12)}  ${seg.items.join(', ')}${seg.parts.length > 1 ? `  (${seg.parts.length} parts)` : ''}`
 			);
-		for (const d of program.diagnostics)
+		const { consoleDiagnostics } = await import('../dist/motion/check-report.js');
+		for (const d of consoleDiagnostics(program.diagnostics))
 			console.log(`${d.level.toUpperCase()} ${d.item ?? d.clip ?? '-'} ${d.field}: ${d.message}`);
 		// Clean plates already built (check and render build them and say the same).
 		for (const message of await cleanPlateWarnings(loaded))

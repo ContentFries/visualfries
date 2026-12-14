@@ -10,7 +10,7 @@ import type { MotionProject } from './project.js';
  */
 /** Sample rate the speech is measured at: mono, plenty for its loudness. */
 export declare const EDGE_RATE = 16000;
-export type EdgeMeasure = Pick<SpeechEdge, 'voice' | 'level' | 'clean' | 'move'>;
+export type EdgeMeasure = Pick<SpeechEdge, 'voice' | 'level' | 'clean' | 'move' | 'trim'>;
 /**
  * How the voice sounds at source second `t` of mono `samples` decoded from `start` at `rate`:
  * `out` is where a cut's sound stops, `in` where it starts.

@@ -113,6 +113,8 @@ export type SpeechEdge = {
     level: number;
     clean: boolean;
     move: number | null;
+    /** Distance in seconds to a quiet frame inside this take. */
+    trim?: number | null;
 };
 /** A block's declared events (moments of its clip, or clip seconds), as read from its source. */
 export type BlockEvents = {

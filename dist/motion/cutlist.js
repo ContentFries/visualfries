@@ -267,7 +267,7 @@ export function resolveCutList(project, inputs) {
     checkEdits(cuts, end, project, inputs, diagnostics);
     const heard = new Map();
     const words = programWords(project, cuts, end, inputs, diagnostics, heard);
-    speechEdgeWarnings(cuts, inputs, heard, diagnostics);
+    speechEdgeWarnings(cuts, inputs, heard, diagnostics, end, fps);
     return {
         mode: 'program',
         cuts,
@@ -287,12 +287,34 @@ export function programEnd(project, cutList) {
         (project.duration !== undefined ? Math.round(project.duration * project.fps) : null);
     return frames === null ? null : frames / project.fps;
 }
+const directions = {
+    in: { extend: 'earlier', trim: 'later', action: 'start' },
+    out: { extend: 'later', trim: 'earlier', action: 'end' }
+};
+function edgeAdvice(edge, which, duration) {
+    const d = directions[edge.side];
+    const options = [];
+    if (edge.move !== null)
+        options.push(`move ${which} ${edge.move.toFixed(2)} s ${d.extend}`);
+    if (edge.trim && edge.trim < duration - 0.001)
+        options.push(`trim ${which} ${edge.trim.toFixed(2)} s ${d.trim}`);
+    return options.length
+        ? options.join(' or ')
+        : `it goes on for more than a second: ${d.action} the cut in a pause`;
+}
+function editLabel(edit, count, at) {
+    if (edit === 0)
+        return `"in" of ${cutName(0)}`;
+    if (edit === count)
+        return `"out" of ${cutName(count - 1)}`;
+    return `the audio edit point at ${at.toFixed(2)} s`;
+}
 /**
  * One warning per measured edge where the voice runs through the point, with how far to move
  * it and the transcript's words there. The field to change is the cut's `in`/`out`, or the
  * `audio.split` that put the point there.
  */
-function speechEdgeWarnings(cuts, inputs, heard, diagnostics) {
+function speechEdgeWarnings(cuts, inputs, heard, diagnostics, end, fps) {
     const edges = (inputs.speechEdges ?? [])
         .filter((e) => !e.clean && cuts[e.cut]?.source === e.source)
         .sort((a, b) => a.cut - b.cut || (a.side === 'in' ? -1 : 1));
@@ -311,9 +333,7 @@ function speechEdgeWarnings(cuts, inputs, heard, diagnostics) {
         const what = edge.side === 'out'
             ? `the voice is still sounding where the cut's sound stops (${where})${said}`
             : `the voice has already started where the cut's sound starts (${where})${said}`;
-        const fix = edge.move === null
-            ? `it goes on for more than a second: ${edge.side === 'out' ? 'end' : 'start'} the cut in a pause`
-            : `move ${which} ${edge.move.toFixed(2)} s ${edge.side === 'out' ? 'later' : 'earlier'}`;
+        const fix = edgeAdvice(edge, which, soundEnd(cuts, i, end, fps) - cut.edit);
         diagnostics.push({
             level: 'warning',
             item: cut.id,
@@ -417,6 +437,15 @@ heard) {
         // point lies well inside the word: a quiet stop consonant mid-word measures clean.
         const measured = edgeOf(i, side === 'start' ? 'in' : 'out');
         if (measured) {
+            if (dropped) {
+                diagnostics.push({
+                    level: 'warning',
+                    item: cuts[i].id,
+                    field: `cuts[${i}]`,
+                    message: `${cutName(i)}: "${w.text}" is left out of the program transcript. Its timing crosses the ${side} of the audio range at ${at.toFixed(2)} s. Check the word against the recording.`
+                });
+                return;
+            }
             if (!measured.clean) {
                 (heard.get(measured) ?? heard.set(measured, []).get(measured)).push(w.text);
                 return;
@@ -425,11 +454,7 @@ heard) {
                 return;
         }
         const edit = side === 'start' ? i : i + 1;
-        const edge = edit === 0
-            ? `"in" of ${cutName(0)}`
-            : edit === cuts.length
-                ? `"out" of ${cutName(cuts.length - 1)}`
-                : `the audio edit point at ${at.toFixed(2)} s`;
+        const edge = editLabel(edit, cuts.length, at);
         const owner = Math.min(edit, cuts.length - 1);
         diagnostics.push({
             level: 'warning',

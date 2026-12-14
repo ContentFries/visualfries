@@ -525,16 +525,26 @@ export function programEnd(
 	return frames === null ? null : frames / project.fps;
 }
 
+const directions = {
+	in: { extend: 'earlier', trim: 'later', action: 'start' },
+	out: { extend: 'later', trim: 'earlier', action: 'end' }
+};
+
 function edgeAdvice(edge: SpeechEdge, which: string, duration: number) {
-	const out = edge.side === 'out';
+	const d = directions[edge.side];
 	const options: string[] = [];
-	if (edge.move !== null)
-		options.push(`move ${which} ${edge.move.toFixed(2)} s ${out ? 'later' : 'earlier'}`);
+	if (edge.move !== null) options.push(`move ${which} ${edge.move.toFixed(2)} s ${d.extend}`);
 	if (edge.trim && edge.trim < duration - 0.001)
-		options.push(`trim ${which} ${edge.trim.toFixed(2)} s ${out ? 'earlier' : 'later'}`);
+		options.push(`trim ${which} ${edge.trim.toFixed(2)} s ${d.trim}`);
 	return options.length
 		? options.join(' or ')
-		: `it goes on for more than a second: ${out ? 'end' : 'start'} the cut in a pause`;
+		: `it goes on for more than a second: ${d.action} the cut in a pause`;
+}
+
+function editLabel(edit: number, count: number, at: number) {
+	if (edit === 0) return `"in" of ${cutName(0)}`;
+	if (edit === count) return `"out" of ${cutName(count - 1)}`;
+	return `the audio edit point at ${at.toFixed(2)} s`;
 }
 
 /**
@@ -700,29 +710,24 @@ function programWords(
 		// Where the sound was measured it decides (a warning of its own, with the word), unless the
 		// point lies well inside the word: a quiet stop consonant mid-word measures clean.
 		const measured = edgeOf(i, side === 'start' ? 'in' : 'out');
-		if (measured && !dropped) {
+		if (measured) {
+			if (dropped) {
+				diagnostics.push({
+					level: 'warning',
+					item: cuts[i].id,
+					field: `cuts[${i}]`,
+					message: `${cutName(i)}: "${w.text}" is left out of the program transcript. Its timing crosses the ${side} of the audio range at ${at.toFixed(2)} s. Check the word against the recording.`
+				});
+				return;
+			}
 			if (!measured.clean) {
 				(heard.get(measured) ?? heard.set(measured, []).get(measured)!).push(w.text);
 				return;
 			}
 			if (!(w.start + shift < at - INSIDE_WORD && w.end + shift > at + INSIDE_WORD)) return;
 		}
-		if (measured && dropped) {
-			diagnostics.push({
-				level: 'warning',
-				item: cuts[i].id,
-				field: `cuts[${i}]`,
-				message: `${cutName(i)}: "${w.text}" is left out of the program transcript. Its timing crosses the ${side} of the audio range at ${at.toFixed(2)} s. Check the word against the recording.`
-			});
-			return;
-		}
 		const edit = side === 'start' ? i : i + 1;
-		const edge =
-			edit === 0
-				? `"in" of ${cutName(0)}`
-				: edit === cuts.length
-					? `"out" of ${cutName(cuts.length - 1)}`
-					: `the audio edit point at ${at.toFixed(2)} s`;
+		const edge = editLabel(edit, cuts.length, at);
 		const owner = Math.min(edit, cuts.length - 1);
 		diagnostics.push({
 			level: 'warning',

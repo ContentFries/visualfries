@@ -397,7 +397,7 @@ it.each([
 	}
 );
 
-it('keeps a word spanning a continuous source with a gain change without reporting a loss', () => {
+it.each([true, false])('keeps continuous speech across a gain change (clean = %s)', (clean) => {
 	const json = fixture();
 	json.cuts = [
 		{ source: 'talk', in: 0, out: 1 },
@@ -416,15 +416,91 @@ it('keeps a word spanning a continuous source with a gain change without reporti
 					cut: 0,
 					side: 'out',
 					at: 1,
-					clean: true,
+					clean,
 					level: -60,
 					voice: -10,
 					move: 0
 				},
-				{ source: 'talk', cut: 1, side: 'in', at: 1, clean: true, level: -60, voice: -10, move: 0 }
+				{ source: 'talk', cut: 1, side: 'in', at: 1, clean, level: -60, voice: -10, move: 0 }
 			]
 		}
 	);
 	expect(cutList.words?.map((w) => w.text)).toEqual(['whole']);
 	expect(cutList.diagnostics.filter((d) => d.level === 'warning')).toEqual([]);
+});
+
+const quiet = { source: 'talk', cut: 0, clean: true, level: -60, voice: -10, move: 0 };
+function singleTake(from: number, to: number | string, fps = 30) {
+	return {
+		...fixture(),
+		shots: undefined,
+		clips: [],
+		sfx: undefined,
+		fps,
+		cuts: [{ source: 'talk', in: from, out: to }]
+	};
+}
+
+it('does not warn about a discarded syllable in the rounding of a phrase end', () => {
+	const { cutList } = resolve(
+		singleTake(0, 'slow export'),
+		parseTranscriptWords({
+			words: [
+				{ text: 'slow', startMs: 1600, endMs: 1950 },
+				{ text: 'export', startMs: 2000, endMs: 2370 },
+				{ text: 'uh', startMs: 2370, endMs: 3000 }
+			]
+		}),
+		{ speechEdges: [{ ...quiet, side: 'out', at: 2.4 }] }
+	);
+	expect(cutList.cuts[0].srcOut).toBe(72);
+	expect(cutList.words?.map((w) => w.text)).toEqual(['slow', 'export']);
+	expect(cutList.diagnostics.filter((d) => d.level !== 'info')).toEqual([]);
+});
+
+it.each([
+	[30, 30, 0],
+	[60, 30, 0],
+	[30, 100, 0],
+	[60, 150, 2]
+])(
+	'at %i fps, %i ms of discarded speech at quiet edges gets %i warnings',
+	(fps, overlap, expected) => {
+		const { cutList } = resolve(
+			singleTake(1, 2, fps),
+			parseTranscriptWords({
+				words: [
+					{ text: 'before', startMs: 500, endMs: 1000 + overlap },
+					{ text: 'after', startMs: 2000 - overlap, endMs: 2400 }
+				]
+			}),
+			{
+				speechEdges: [
+					{ ...quiet, side: 'in', at: 1 },
+					{ ...quiet, side: 'out', at: 2 }
+				]
+			}
+		);
+		expect(cutList.words).toEqual([]);
+		const warnings = cutList.diagnostics.filter((d) => d.level !== 'info');
+		expect(warnings).toHaveLength(expected);
+		for (const warning of warnings) expect(warning.message).toContain('left out');
+	}
+);
+
+it('names the rejected word in a single voice warning with both directions', () => {
+	const { cutList } = resolve(
+		singleTake(0, 1),
+		parseTranscriptWords({ words: [{ text: 'Then', startMs: 920, endMs: 1400 }] }),
+		{
+			speechEdges: [
+				{ ...quiet, side: 'out', at: 1, clean: false, level: -20, move: 1.08, trim: 0.1 }
+			]
+		}
+	);
+	const warnings = cutList.diagnostics.filter((d) => d.level !== 'info');
+	expect(warnings).toHaveLength(1);
+	expect(warnings[0].message).toContain('in "Then"');
+	expect(warnings[0].message).toContain('move "out" 1.08 s later or trim "out" 0.10 s earlier');
+	expect(warnings[0].message).not.toContain('left out');
 });

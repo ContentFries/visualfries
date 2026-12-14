@@ -45,11 +45,11 @@ Usage:
   visualfries compose --video <video> --transcript <file> --output <out.mp4|frames-dir> [options]
   visualfries produce <production-plan.json> --output <out.mp4> [options]
   visualfries qa <scene.json> --output <dir> [options]
-  visualfries render <scene.json> --output <out.mp4|frames-dir> [scene only, see .vf.json projects below]
+  visualfries render <scene.json> --output <out.mp4|frames-dir> [options] (scene only, see .vf.json projects below)
   visualfries catalog [--component <TYPE>] [--capabilities] [--json]
   visualfries doctor [--json]
 
-Motion projects (<project>.vf.json, including a project prepared from a CF3 finishing kit):
+Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
   visualfries clips <project.vf.json> [--clip <id>] [--json]
   visualfries check <project.vf.json> [--clip <id>]... [--format <WxH>] [--determinism] [--export inserts] [--excerpt <id>] [--json]
                     with "cuts" or "shots", --format checks the program in another frame size

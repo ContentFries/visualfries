@@ -129,7 +129,7 @@ export type SpeechEdge = {
 	level: number;
 	clean: boolean;
 	move: number | null;
-	/** Distance in seconds to a quiet frame inside this take. */
+	/** Seconds toward the interior to a quiet frame. Check that the take is long enough. */
 	trim?: number | null;
 };
 
@@ -195,6 +195,8 @@ export const micro = (seconds: number) => Math.round(seconds * 1e6) / 1e6;
  * stand against a clean measurement (transcripts time edges up to about 0.08 s off).
  */
 const INSIDE_WORD = 0.1;
+// A timestamp stretched over a pause can hide an entire short utterance at the boundary.
+const STRETCHED_WORD = 2;
 
 /** Default anti-click crossfade at every audio edit point, seconds. */
 export const DEFAULT_CROSSFADE = 0.01;
@@ -534,18 +536,19 @@ function edgeAdvice(edge: SpeechEdge, which: string, duration: number) {
 	const d = directions[edge.side];
 	const options: string[] = [];
 	if (edge.move !== null) options.push(`move ${which} ${edge.move.toFixed(2)} s ${d.extend}`);
-	if (edge.trim && edge.trim < duration - 0.001)
-		options.push(`trim ${which} ${edge.trim.toFixed(2)} s ${d.trim}`);
+	const trim = edge.trim;
+	const canTrim = trim && trim < duration - 0.001;
+	if (canTrim) options.push(`trim ${which} ${trim.toFixed(2)} s ${d.trim}`);
 	return options.length
-		? options.join(' or ')
+		? options.join(' or ') + (canTrim ? '. Listen for words a trim could remove' : '')
 		: `it goes on for more than a second: ${d.action} the cut in a pause`;
 }
 
 /** A gain change at consecutive frames does not remove any source time. */
-function continuousWord(cuts: ResolvedCut[], edit: number) {
+function continuousSource(cuts: ResolvedCut[], edit: number) {
 	const left = cuts[edit - 1];
 	const right = cuts[edit];
-	if (!left || !right || left.hold) return false;
+	if (!left || !right || left.hold || left.mute || right.mute) return false;
 	return left.source === right.source && left.srcOut === right.srcIn;
 }
 
@@ -573,6 +576,7 @@ function speechEdgeWarnings(
 		.sort((a, b) => a.cut - b.cut || (a.side === 'in' ? -1 : 1));
 	for (const edge of edges) {
 		const i = edge.cut;
+		if (continuousSource(cuts, edge.side === 'in' ? i : i + 1)) continue;
 		const cut = cuts[i];
 		const split = edge.side === 'in' ? cut.split : (cuts[i + 1]?.split ?? 0);
 		const held = edge.side === 'out' && cut.hold > 0;
@@ -716,25 +720,27 @@ function programWords(
 		at: number,
 		w: MotionWord,
 		shift: number,
-		dropped: boolean
+		omittedSeconds: number
 	) => {
 		const edit = side === 'start' ? i : i + 1;
-		if (continuousWord(cuts, edit)) return;
+		if (continuousSource(cuts, edit)) return;
 		// Where the sound was measured it decides (a warning of its own, with the word), unless the
 		// point lies well inside the word: a quiet stop consonant mid-word measures clean.
 		const measured = edgeOf(i, side === 'start' ? 'in' : 'out');
 		if (measured) {
-			if (dropped) {
+			if (!measured.clean) {
+				(heard.get(measured) ?? heard.set(measured, []).get(measured)!).push(w.text);
+				return;
+			}
+			if (omittedSeconds > 0) {
+				// A rounded phrase anchor often catches a few milliseconds of the next word.
+				if (micro(omittedSeconds) <= INSIDE_WORD && w.end - w.start <= STRETCHED_WORD) return;
 				diagnostics.push({
 					level: 'warning',
 					item: cuts[i].id,
 					field: `cuts[${i}]`,
 					message: `${cutName(i)}: "${w.text}" is left out of the program transcript. Its timing crosses the ${side} of the audio range at ${at.toFixed(2)} s. Check the word against the recording.`
 				});
-				return;
-			}
-			if (!measured.clean) {
-				(heard.get(measured) ?? heard.set(measured, []).get(measured)!).push(w.text);
 				return;
 			}
 			if (!(w.start + shift < at - INSIDE_WORD && w.end + shift > at + INSIDE_WORD)) return;
@@ -745,7 +751,7 @@ function programWords(
 			level: 'warning',
 			item: cuts[owner].id,
 			field: `cuts[${owner}]`,
-			message: `${cutName(owner)}: ${edge} cuts through "${w.text}" (${(w.start + shift).toFixed(2)}–${(w.end + shift).toFixed(2)} s)${dropped ? '; only part of it is heard, and it is left out of the program transcript' : ''}.`
+			message: `${cutName(owner)}: ${edge} cuts through "${w.text}" (${(w.start + shift).toFixed(2)}–${(w.end + shift).toFixed(2)} s)${omittedSeconds ? '; only part of it is heard, and it is left out of the program transcript' : ''}.`
 		});
 	};
 	cuts.forEach((cut, i) => {
@@ -760,12 +766,13 @@ function programWords(
 			const mid = (wStart + wEnd) / 2;
 			if (mid < from || mid >= to) {
 				// Mostly outside this cut's sound, but a part longer than the slack is heard.
-				if (Math.min(wEnd, to) - Math.max(wStart, from) > slack)
-					cutThrough(i, mid < from ? 'start' : 'end', mid < from ? from : to, w, shift, true);
+				const overlap = Math.min(wEnd, to) - Math.max(wStart, from);
+				if (overlap > slack)
+					cutThrough(i, mid < from ? 'start' : 'end', mid < from ? from : to, w, shift, overlap);
 				continue;
 			}
-			if (wStart < from - slack) cutThrough(i, 'start', from, w, shift, false);
-			if (wEnd > to + slack) cutThrough(i, 'end', to, w, shift, false);
+			if (wStart < from - slack) cutThrough(i, 'start', from, w, shift, 0);
+			if (wEnd > to + slack) cutThrough(i, 'end', to, w, shift, 0);
 			out.push({
 				...w,
 				id: `w${out.length}`,

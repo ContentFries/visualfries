@@ -75,16 +75,10 @@ reel/
 }
 ```
 
-## Finishing a CF3 edit
+## Reviewing speech at cuts
 
-Open the approved CF3 finishing kit and follow its README. Use `node cf3-finish.mjs prepare` with
-the cut map, a fresh output directory and all original recordings, including separate microphone
-files. Edit the resulting `final.vf.json`. Its frame rate and cuts preserve what the creator approved.
-Use shots and clips for graphics. A hold, transition on a cut or J/L edit changes the approved timing
-or sound. Agree on a new edit before making that change.
-
-Run the kit's `verify` command, then `visualfries check`. Review the joins by ear. A detected
-pause on either side is a candidate. Moving an edge outwards can bring back a rejected take.
+Run `visualfries check` and listen to each join. Treat nearby pauses as candidates.
+Extending a cut can bring back a rejected take. Trimming it can remove words you meant to keep.
 If a word is missing from captions, check the source transcript against the recording first.
 The first measurement reads the audio. Later runs reuse cached edit points.
 Use `visualfries program project.vf.json --json` for every numeric anchor and diagnostic.

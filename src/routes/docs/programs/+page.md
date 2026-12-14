@@ -77,7 +77,7 @@ reel/
 
 ## Reviewing speech at cuts
 
-Run `visualfries check` and listen to each join. Treat nearby pauses as candidates.
+Run `visualfries check project.vf.json` and listen to each join. Treat nearby pauses as candidates.
 Extending a cut can bring back a rejected take. Trimming it can remove words you meant to keep.
 If a word is missing from captions, check the source transcript against the recording first.
 The first measurement reads the audio. Later runs reuse cached edit points.

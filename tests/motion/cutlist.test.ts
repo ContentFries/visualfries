@@ -504,3 +504,42 @@ it('names the rejected word in a single voice warning with both directions', () 
 	expect(warnings[0].message).toContain('move "out" 1.08 s later or trim "out" 0.10 s earlier');
 	expect(warnings[0].message).not.toContain('left out');
 });
+
+it.each([
+	{ side: 'in' as const, cut: 1, split: 0.032, at: 5.032 },
+	{ side: 'out' as const, cut: 0, split: -0.032, at: 1.068 }
+])(
+	'checks the displayed trim of a short $side split after rounding',
+	({ side, cut, split, at }) => {
+		const json = fixture();
+		json.fps = 30;
+		json.cuts = [
+			{ source: 'talk', in: 1, out: 1.1 },
+			{ source: 'talk', in: 5, out: 5.1, audio: { split } }
+		];
+		json.shots = undefined;
+		json.sfx = undefined;
+		json.clips = [];
+		const { cutList } = resolve(json, [], {
+			speechEdges: [
+				{
+					source: 'talk',
+					side,
+					cut,
+					at,
+					clean: false,
+					level: -20,
+					voice: -10,
+					move: null,
+					trim: 2 / 30
+				}
+			]
+		});
+		expect(errors(cutList.diagnostics)).toEqual([]);
+		const message = cutList.diagnostics.find(
+			(d) => d.level === 'warning' && d.field === 'cuts[1].audio.split'
+		)?.message;
+		expect(message).toContain('voice');
+		expect(message).not.toContain('trim "audio.split"');
+	}
+);

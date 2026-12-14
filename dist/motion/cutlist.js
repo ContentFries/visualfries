@@ -298,10 +298,12 @@ function edgeAdvice(edge, which, duration) {
     const options = [];
     if (edge.move !== null)
         options.push(`move ${which} ${edge.move.toFixed(2)} s ${d.extend}`);
-    const trim = edge.trim;
-    const canTrim = trim && trim < duration - 0.001;
+    const trim = edge.trim ?? 0;
+    const shown = trim.toFixed(2);
+    // The rounded instruction must also fit before the neighbouring edit.
+    const canTrim = Number(shown) > 0 && Math.max(trim, Number(shown)) < duration - 0.001;
     if (canTrim)
-        options.push(`trim ${which} ${trim.toFixed(2)} s ${d.trim}`);
+        options.push(`trim ${which} ${shown} s ${d.trim}`);
     return options.length
         ? options.join(' or ') + (canTrim ? '. Listen for words a trim could remove' : '')
         : `it goes on for more than a second: ${d.action} the cut in a pause`;

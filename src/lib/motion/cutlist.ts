@@ -541,6 +541,14 @@ function edgeAdvice(edge: SpeechEdge, which: string, duration: number) {
 		: `it goes on for more than a second: ${d.action} the cut in a pause`;
 }
 
+/** A gain change at consecutive frames does not remove any source time. */
+function continuousWord(cuts: ResolvedCut[], edit: number) {
+	const left = cuts[edit - 1];
+	const right = cuts[edit];
+	if (!left || !right || left.hold) return false;
+	return left.source === right.source && left.srcOut === right.srcIn;
+}
+
 function editLabel(edit: number, count: number, at: number) {
 	if (edit === 0) return `"in" of ${cutName(0)}`;
 	if (edit === count) return `"out" of ${cutName(count - 1)}`;
@@ -568,11 +576,11 @@ function speechEdgeWarnings(
 		const cut = cuts[i];
 		const split = edge.side === 'in' ? cut.split : (cuts[i + 1]?.split ?? 0);
 		const held = edge.side === 'out' && cut.hold > 0;
-		const field =
-			split && !held
-				? `cuts[${edge.side === 'in' ? i : i + 1}].audio.split`
-				: `cuts[${i}].${edge.side}`;
-		const which = field.endsWith('split') ? '"audio.split"' : `"${edge.side}"`;
+		const splitEdit = split && !held;
+		const field = splitEdit
+			? `cuts[${edge.side === 'in' ? i : i + 1}].audio.split`
+			: `cuts[${i}].${edge.side}`;
+		const which = splitEdit ? '"audio.split"' : `"${edge.side}"`;
 		const words = [...new Set(heard.get(edge) ?? [])];
 		const said = words.length ? ` in "${words.join(' ')}"` : '';
 		const where = `${edge.at.toFixed(2)} s of "${edge.source}"`;
@@ -580,7 +588,10 @@ function speechEdgeWarnings(
 			edge.side === 'out'
 				? `the voice is still sounding where the cut's sound stops (${where})${said}`
 				: `the voice has already started where the cut's sound starts (${where})${said}`;
-		const fix = edgeAdvice(edge, which, soundEnd(cuts, i, end, fps) - cut.edit);
+		// A J or L cut can give a short picture more sound than it has frames.
+		const sound = soundEnd(cuts, i, end, fps) - cut.edit;
+		const picture = (cut.srcOut - cut.srcIn) / fps;
+		const fix = edgeAdvice(edge, which, splitEdit ? sound : Math.min(sound, picture));
 		diagnostics.push({
 			level: 'warning',
 			item: cut.id,
@@ -707,6 +718,8 @@ function programWords(
 		shift: number,
 		dropped: boolean
 	) => {
+		const edit = side === 'start' ? i : i + 1;
+		if (continuousWord(cuts, edit)) return;
 		// Where the sound was measured it decides (a warning of its own, with the word), unless the
 		// point lies well inside the word: a quiet stop consonant mid-word measures clean.
 		const measured = edgeOf(i, side === 'start' ? 'in' : 'out');
@@ -726,7 +739,6 @@ function programWords(
 			}
 			if (!(w.start + shift < at - INSIDE_WORD && w.end + shift > at + INSIDE_WORD)) return;
 		}
-		const edit = side === 'start' ? i : i + 1;
 		const edge = editLabel(edit, cuts.length, at);
 		const owner = Math.min(edit, cuts.length - 1);
 		diagnostics.push({

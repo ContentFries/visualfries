@@ -367,3 +367,64 @@ it('reports a lost caption even when a stretched word crosses a measured pause',
 		cutList.diagnostics.some((d) => d.message.includes('stretch') && d.message.includes('left out'))
 	).toBe(true);
 });
+
+it.each([
+	{ side: 'out' as const, split: -1, cut: 1, at: 5.5, firstOut: 3, secondOut: 5.5 },
+	{ side: 'in' as const, split: 1, cut: 0, at: 1, firstOut: 1.5, secondOut: 8 }
+])(
+	'keeps the short picture when suggesting a trim of $side',
+	({ side, split, cut, at, firstOut, secondOut }) => {
+		const json = fixture();
+		json.fps = 30;
+		json.cuts = [
+			{ source: 'talk', in: 1, out: firstOut },
+			{ source: 'talk', in: 5, out: secondOut, audio: { split } }
+		];
+		json.shots = undefined;
+		json.clips = [];
+		json.sfx = undefined;
+		const { cutList } = resolve(json, [], {
+			speechEdges: [
+				{ source: 'talk', cut, side, at, clean: false, level: -20, voice: -10, move: 0.25, trim: 1 }
+			]
+		});
+		expect(errors(cutList.diagnostics)).toEqual([]);
+		const message = cutList.diagnostics.find(
+			(d) => d.level === 'warning' && d.field === 'cuts[' + cut + '].' + side
+		)?.message;
+		expect(message).toContain('move "');
+		expect(message).not.toContain('trim "');
+	}
+);
+
+it('keeps a word spanning a continuous source with a gain change without reporting a loss', () => {
+	const json = fixture();
+	json.cuts = [
+		{ source: 'talk', in: 0, out: 1 },
+		{ source: 'talk', in: 1, out: 2, audio: { gain: -1 } }
+	];
+	json.shots = undefined;
+	json.clips = [];
+	json.sfx = undefined;
+	const { cutList } = resolve(
+		json,
+		parseTranscriptWords({ words: [{ text: 'whole', startMs: 950, endMs: 1250 }] }),
+		{
+			speechEdges: [
+				{
+					source: 'talk',
+					cut: 0,
+					side: 'out',
+					at: 1,
+					clean: true,
+					level: -60,
+					voice: -10,
+					move: 0
+				},
+				{ source: 'talk', cut: 1, side: 'in', at: 1, clean: true, level: -60, voice: -10, move: 0 }
+			]
+		}
+	);
+	expect(cutList.words?.map((w) => w.text)).toEqual(['whole']);
+	expect(cutList.diagnostics.filter((d) => d.level === 'warning')).toEqual([]);
+});

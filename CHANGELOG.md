@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.17.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.17.0...visualfries-v0.17.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* surface missing caption words and quieter trim options on long cuts ([#170](https://github.com/ContentFries/visualfries/issues/170)) ([f79801d](https://github.com/ContentFries/visualfries/commit/f79801dad26b69c947b7f9524444ba4e60729cf8))
+
 ## [0.17.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.16.0...visualfries-v0.17.0) (2026-12-11)
 
 

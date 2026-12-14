@@ -222,7 +222,8 @@ export function resolveLocalPredecodedExtractionPlan(
 	) {
 		if (typeof sourceEndSec === 'number' && sourceEndSec <= sourceStartSec) {
 			return {
-				sourceStartSec: Math.max(0, sourceEndSec - 1 / fps),
+				// The last frame before the source end, on the frame grid like every run.
+				sourceStartSec: Math.max(0, Math.ceil(sourceEndSec * fps - 1e-6) - 1) / fps,
 				extractFrameCount: 1,
 				outputFrameCount,
 				sourceEndLimited: true
@@ -247,14 +248,29 @@ export function resolveLocalPredecodedExtractionPlan(
 
 // ffmpeg reads the source before the page loads, so nothing else bounds it: a source that
 // never answers would hang the render. ffmpeg prints nothing while it seeks, so the limit is
-// on the whole call, not on silence.
+// on the whole call, not on silence. It resolves with the first match of each of `find` among
+// the lines of ffmpeg's log, wherever they come in it.
 const runFfmpeg = async (
 	args: string[],
-	input: { label: string; timeoutMs: number }
-): Promise<void> => {
+	input: { label: string; timeoutMs: number; find?: RegExp[] }
+): Promise<(RegExpExecArray | undefined)[]> => {
 	const ffmpegPath = process.env.FFMPEG_PATH || 'ffmpeg';
 	const tag = `[visualfries deterministic media][${input.label}]`;
-	await new Promise<void>((resolve, reject) => {
+	const find = input.find ?? [];
+	const found: (RegExpExecArray | undefined)[] = find.map(() => undefined);
+	let partLine = '';
+	const scan = (text: string) => {
+		const lines = (partLine + text).split(/[\r\n]/);
+		partLine = (lines.pop() ?? '').slice(-4000);
+		for (const line of lines) {
+			// eslint-disable-next-line no-control-regex
+			const plain = line.replace(/\u001b\[[\d;]*m/g, '');
+			find.forEach((pattern, index) => {
+				found[index] ??= pattern.exec(plain) ?? undefined;
+			});
+		}
+	};
+	return new Promise<(RegExpExecArray | undefined)[]>((resolve, reject) => {
 		const child = spawn(ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
 		let stderr = '';
 		let timedOut = false;
@@ -266,7 +282,9 @@ const runFfmpeg = async (
 					}, input.timeoutMs)
 				: undefined;
 		child.stderr?.on('data', (chunk) => {
-			stderr = (stderr + String(chunk)).slice(-4000);
+			const text = String(chunk);
+			if (find.length > 0) scan(text);
+			stderr = (stderr + text).slice(-4000);
 		});
 		child.on('error', (error) => {
 			clearTimeout(timer);
@@ -274,7 +292,10 @@ const runFfmpeg = async (
 		});
 		child.on('close', (code) => {
 			clearTimeout(timer);
-			if (code === 0) return resolve();
+			if (code === 0) {
+				scan('\n');
+				return resolve(found);
+			}
 			reject(
 				new Error(
 					timedOut
@@ -300,55 +321,182 @@ const listFrameFiles = async (
 	return files;
 };
 
-const extractFrameSequence = async (options: {
+// How far before a run's first frame its seek aims, tried in order. A fast seek with
+// `-noaccurate_seek` lands on a key picture at or before the seek time in most files, and the
+// run passes on every picture from there, however long before its first frame the picture it
+// holds there began. Some land later than asked (on the key picture after a stretch with no
+// pictures, or with B-frames); such a run is tried again from further back, and at last from
+// the start of the source.
+const SEEK_MARGINS_SEC = [2, 10, 60];
+
+// The containers whose timestamps a seek can trust. Any other source (MPEG-TS, MPEG-PS, HLS,
+// FLV, GIF...) may jump in time, which ffmpeg evens out only when it reads the source from its
+// start, as a render of the whole clip does, so a run reads it from there too.
+const SEEKABLE_FORMATS = /^(mov,mp4,m4a,3gp,3g2,mj2|matroska,webm)$/;
+
+// Seeks are whole seconds: a run read from second S counts source time t as t - S, so with the
+// whole number of frames per second a scene has, every picture falls on the frame it falls on
+// in a run from the start.
+const seekSecondsToTry = (firstFrame: number, fps: number): number[] => {
+	const seconds = SEEK_MARGINS_SEC.map((margin) =>
+		Math.max(0, Math.floor(firstFrame / fps - margin))
+	);
+	return [...new Set([...seconds, 0])];
+};
+
+const frameQualityArgs = (extension: LocalDeterministicFrameExtension, jpegQualityScale: number) =>
+	extension === 'jpg'
+		? ['-q:v', String(jpegQualityScale), '-pix_fmt', 'yuvj420p']
+		: ['-compression_level', '3'];
+
+type FrameSequenceOptions = {
 	inputPath: string;
 	outputDir: string;
+	/** On the frame grid: the time of the run's first frame index. */
 	sourceStartSec: number;
 	expectedFrameCount: number;
 	fps: number;
 	extension: LocalDeterministicFrameExtension;
 	jpegQualityScale: number;
-	seekMode?: 'fast' | 'accurate';
-	label?: string;
+	label: string;
 	timeoutMs: number;
-}): Promise<string[]> => {
+};
+
+/** The first picture a run decoded: its timestamp in the time base the filters got it in. */
+type FirstPicture = { pts: bigint; timeBaseNum: bigint; timeBaseDen: bigint };
+
+const SHOWINFO = String.raw`^\[Parsed_showinfo_\d+ @ 0x[\da-f]+\] `;
+const SHOWINFO_TIME_BASE = new RegExp(`${SHOWINFO}config in time_base: (\\d+)/(\\d+)`);
+const SHOWINFO_FIRST_PICTURE = new RegExp(`${SHOWINFO}n:\\s*0 pts:\\s*(-?\\d+) `);
+
+// One ffmpeg run from second `seekSec`. The fps filter puts every picture on the frame it rounds
+// to, as in a run from the start of the source: `start_time=0` keeps its grid on the seek
+// second, and it fills the frames before the first picture it gets with that one.
+// `eof_action=pass` gives the last picture of a source the frame it rounds to.
+// - `sequence`: file n is the picture of the run's n-th frame; the trim drops the frames before
+//   the run's first.
+// - `held`: file 1 is the last frame the source has, the one a render of the whole clip holds
+//   past the end of the source.
+// `-reinit_filter 0` keeps the filters, and so the frame count of the fps filter, through a
+// change of picture size or pixel format in the source; the scale gives every picture the size
+// of the first, with square pixels. A second branch logs the first picture, to tell where the
+// seek landed.
+const readRun = async (
+	options: FrameSequenceOptions,
+	seekSec: number,
+	mode: 'sequence' | 'held'
+): Promise<{ frames: string[]; firstPicture?: FirstPicture }> => {
+	await fs.rm(options.outputDir, { recursive: true, force: true });
 	await fs.mkdir(options.outputDir, { recursive: true });
-	const outputPattern = path.join(options.outputDir, `%d.${options.extension}`);
-	const seekMode = options.seekMode ?? 'fast';
-	const paddedDurationSec = options.expectedFrameCount / options.fps + 0.5 / options.fps;
-	const args = ['-y'];
-
-	if (seekMode === 'fast') {
-		args.push('-ss', options.sourceStartSec.toFixed(6));
-	}
-	args.push('-i', options.inputPath);
-	if (seekMode === 'accurate') {
-		args.push('-ss', options.sourceStartSec.toFixed(6));
-	}
-	args.push(
-		'-t',
-		paddedDurationSec.toFixed(6),
-		'-vf',
-		`fps=${options.fps}:round=near:start_time=0`,
-		'-frames:v',
-		String(options.expectedFrameCount),
-		'-vsync',
-		'cfr',
-		'-start_number',
-		'1'
+	const firstFrame = Math.round(options.sourceStartSec * options.fps) - seekSec * options.fps;
+	const grid = `fps=${options.fps}:round=near:start_time=0:eof_action=pass`;
+	const output =
+		mode === 'sequence'
+			? [
+					'-frames:v',
+					String(options.expectedFrameCount),
+					'-start_number',
+					'1',
+					...frameQualityArgs(options.extension, options.jpegQualityScale),
+					path.join(options.outputDir, `%d.${options.extension}`)
+				]
+			: [
+					'-update',
+					'1',
+					...frameQualityArgs(options.extension, options.jpegQualityScale),
+					path.join(options.outputDir, `1.${options.extension}`)
+				];
+	const [timeBase, firstPicture] = await runFfmpeg(
+		[
+			'-y',
+			'-nostats',
+			'-loglevel',
+			'info',
+			...(seekSec > 0 ? ['-noaccurate_seek', '-ss', String(seekSec)] : []),
+			'-reinit_filter',
+			'0',
+			'-i',
+			options.inputPath,
+			'-vf',
+			`scale=iw:ih,setsar=1,split[run][probe];[probe]trim=end_frame=1,showinfo,nullsink;[run]${
+				mode === 'sequence' ? `${grid},trim=start_frame=${firstFrame}` : grid
+			}`,
+			'-fps_mode',
+			'passthrough',
+			...output
+		],
+		{
+			label: mode === 'sequence' ? options.label : `${options.label}:held-picture`,
+			timeoutMs: options.timeoutMs,
+			find: [SHOWINFO_TIME_BASE, SHOWINFO_FIRST_PICTURE]
+		}
 	);
-	if (options.extension === 'jpg') {
-		args.push('-q:v', String(options.jpegQualityScale), '-pix_fmt', 'yuvj420p');
-	} else {
-		args.push('-compression_level', '3');
-	}
-	args.push(outputPattern);
+	return {
+		frames: await listFrameFiles(options.outputDir, options.extension),
+		firstPicture:
+			timeBase && firstPicture
+				? {
+						pts: BigInt(firstPicture[1]),
+						timeBaseNum: BigInt(timeBase[1]),
+						timeBaseDen: BigInt(timeBase[2])
+					}
+				: undefined
+	};
+};
 
-	await runFfmpeg(args, {
-		label: options.label ?? 'extract-frame-sequence',
-		timeoutMs: options.timeoutMs
-	});
-	return listFrameFiles(options.outputDir, options.extension);
+// The demuxer ffmpeg opens the source with, as its log names it, without decoding a picture.
+const sourceFormat = async (options: FrameSequenceOptions): Promise<string | undefined> => {
+	const [input] = await runFfmpeg(
+		['-nostats', '-loglevel', 'info', '-i', options.inputPath, '-frames:v', '0', '-f', 'null', '-'],
+		{
+			label: `${options.label}:format`,
+			timeoutMs: options.timeoutMs,
+			find: [/^Input #0, (.+?), from /]
+		}
+	);
+	return input?.[1];
+};
+
+// Whether a run from second `seekSec` got the picture its first frame holds: its first picture
+// rounds to that frame or one before it (a tie rounds to the later frame). The arithmetic is on
+// the integer timestamp. A seek second that is no whole number of time base ticks moves every
+// timestamp off the one a run from the start gets, so such a run does not count.
+const landedInTime = (
+	picture: FirstPicture | undefined,
+	seekSec: number,
+	firstFrame: number,
+	fps: number
+): boolean => {
+	if (!picture || picture.timeBaseNum <= 0n || picture.timeBaseDen <= 0n) return false;
+	if ((BigInt(seekSec) * picture.timeBaseDen) % picture.timeBaseNum !== 0n) return false;
+	const runFirstFrame = BigInt(firstFrame - seekSec * fps);
+	return (
+		2n * picture.pts * picture.timeBaseNum * BigInt(fps) <
+		(2n * runFirstFrame + 1n) * picture.timeBaseDen
+	);
+};
+
+// The run's frames, read from the latest seek that lands no later than the picture its first
+// frame holds. A run that starts after the last picture of the source gets no frame from the fps
+// filter, while a render of the whole clip holds that picture there. When a seek past the end
+// gets no picture at all, the next try reads from the start.
+const readFrames = async (options: FrameSequenceOptions): Promise<string[]> => {
+	const firstFrame = Math.round(options.sourceStartSec * options.fps);
+	let seeks = seekSecondsToTry(firstFrame, options.fps);
+	if (seeks[0] > 0) {
+		const format = await sourceFormat(options);
+		if (!format || !SEEKABLE_FORMATS.test(format)) seeks = [0];
+	}
+	for (let i = 0; i < seeks.length; i += 1) {
+		const seekSec = seeks[i];
+		const run = await readRun(options, seekSec, 'sequence');
+		if (seekSec > 0 && !landedInTime(run.firstPicture, seekSec, firstFrame, options.fps)) continue;
+		if (run.frames.length > 0) return run.frames;
+		const held = await readRun(options, seekSec, 'held');
+		if (held.frames.length > 0 || seekSec === 0) return held.frames;
+		i = seeks.length - 2;
+	}
+	return [];
 };
 
 const padTrailingFrames = async (
@@ -413,7 +561,6 @@ const resolveSourceInput = (media: LocalDeterministicMediaComponent): string => 
 	return sourceInput;
 };
 
-// A fast seek can come back short near the end of a source; the accurate seek is the retry.
 const extractComponentFrames = async (
 	target: MediaFramesTarget,
 	context: FrameExtractionContext,
@@ -422,26 +569,18 @@ const extractComponentFrames = async (
 	const outputDir = path.join(context.predecodedRoot, target.folder);
 	await fs.rm(outputDir, { recursive: true, force: true });
 	await fs.mkdir(outputDir, { recursive: true });
-	const extract = (seekMode: 'fast' | 'accurate', label: string) =>
-		extractFrameSequence({
-			inputPath: resolveSourceInput(target.media),
-			outputDir,
-			sourceStartSec: plan.sourceStartSec,
-			expectedFrameCount: plan.extractFrameCount,
-			fps: context.fps,
-			extension: context.frameExtension,
-			jpegQualityScale: context.jpegQualityScale,
-			seekMode,
-			label: `${target.media.id}:${label}`,
-			timeoutMs: context.timeoutMs
-		});
-
-	let frames = await extract('fast', 'fast');
-	if (frames.length < plan.extractFrameCount) {
-		for (const framePath of frames) await fs.rm(framePath, { force: true });
-		frames = await extract('accurate', 'accurate-retry');
-	}
-	return { outputDir, frames };
+	const options: FrameSequenceOptions = {
+		inputPath: resolveSourceInput(target.media),
+		outputDir,
+		sourceStartSec: plan.sourceStartSec,
+		expectedFrameCount: plan.extractFrameCount,
+		fps: context.fps,
+		extension: context.frameExtension,
+		jpegQualityScale: context.jpegQualityScale,
+		label: target.media.id,
+		timeoutMs: context.timeoutMs
+	};
+	return { outputDir, frames: await readFrames(options) };
 };
 
 // The frame indices the page asks a component for at the given scene times, by the arithmetic
@@ -465,17 +604,13 @@ const frameUrlIn = (context: FrameExtractionContext, run: FrameRun, frameIndex: 
 	return `${context.publicBasePath}/predecoded/${run.folder}/${fileNumber}.${context.frameExtension}`;
 };
 
-// Where in the source the picture of a frame index lies, by the numbering of the window run:
-// toLocalDeterministicFrameIndex rounds the distance between the two starts to whole frames,
-// and the part of a frame it drops is added back here.
-const sourceTimeOfFrameIndex = (
-	media: LocalDeterministicMediaComponent,
-	frameIndex: number,
-	fps: number
-): number => {
-	const startsApart = media.sourceStartAt * fps - media.timelineStartAt * fps;
-	return Math.max(0, (frameIndex + startsApart - Math.round(startsApart)) / fps);
-};
+// Where a run starts in the source: on the frame of its first index. The page asks for frame
+// index i at source time i / fps (mediaFrameIndexAtSceneTime), so every run seeks on that grid.
+// A seek between two frames drops the source frame just before it, and the fps filter fills
+// the run's first file with the next one: a chunk would then start on another picture than a
+// render of the whole scene has there, and repeat it on its second frame.
+const sourceTimeOfFrameIndex = (frameIndex: number, fps: number): number =>
+	Math.max(0, frameIndex / fps);
 
 const extractRun = async (
 	media: LocalDeterministicMediaComponent,
@@ -506,23 +641,24 @@ const extractRun = async (
 	return run;
 };
 
-// The component's frames in the frame window, extracted and keyed as they have always been:
-// the frames of the window under toLocalDeterministicFrameIndex, and the first and the last
-// file also under the two indices around them. Renders that worked keep exactly the pictures
-// they had this way. One of them is a repeated first picture: for a source start between two
-// frames the page asks for the frame before the first one of the window, and the slack
-// answers with the first file.
+// The component's frames in the frame window, keyed as they have always been: the frames of
+// the window under toLocalDeterministicFrameIndex, and the first and the last file also under
+// the two indices around them. The page's own index can lie one frame off these keys (it puts
+// the two starts on their frames one by one); a frame it draws there gets its own run.
 const windowRun = (
 	media: LocalDeterministicMediaComponent,
 	window: LocalDeterministicActiveWindow,
 	folder: string,
 	fps: number
-): FrameRun => ({
-	folder,
-	firstIndex: toLocalDeterministicFrameIndex(media, window.activeStartFrame, fps),
-	frameCount: window.activeEndFrame - window.activeStartFrame,
-	sourceStartSec: window.sourceStartSec
-});
+): FrameRun => {
+	const firstIndex = toLocalDeterministicFrameIndex(media, window.activeStartFrame, fps);
+	return {
+		folder,
+		firstIndex,
+		frameCount: window.activeEndFrame - window.activeStartFrame,
+		sourceStartSec: sourceTimeOfFrameIndex(firstIndex, fps)
+	};
+};
 
 const assignWindowFrames = (
 	manifest: LocalDeterministicFrameManifest,
@@ -543,37 +679,33 @@ const assignWindowFrames = (
 	assignBoundaryFrames(manifest, media.id, lastIndex, frameUrlIn(context, run, lastIndex));
 };
 
-// A run for the drawn frames the manifest has no file for, from the first to the last of them.
-// Next to a window run its frames are counted from that run, so the two number the source the
-// same way whichever side the window's rounding fell to.
-const runForMissingFrames = (
-	media: LocalDeterministicMediaComponent,
-	missing: number[],
-	folder: string,
-	fps: number,
-	window?: FrameRun
-): FrameRun | null => {
-	if (missing.length === 0) return null;
-	const sorted = [...missing].sort((a, b) => a - b);
-	return {
-		folder,
-		firstIndex: sorted[0],
-		frameCount: sorted[sorted.length - 1] - sorted[0] + 1,
-		sourceStartSec: window
-			? Math.max(0, window.sourceStartSec + (sorted[0] - window.firstIndex) / fps)
-			: sourceTimeOfFrameIndex(media, sorted[0], fps)
-	};
+// Runs for the drawn frames no run holds. Frames up to a second apart share a run, which
+// extracts the frames between them too; farther ones get runs of their own.
+const runsForMissingFrames = (missing: number[], folder: string, fps: number): FrameRun[] => {
+	const sorted = [...new Set(missing)].sort((a, b) => a - b);
+	const groups: number[][] = [];
+	for (const frameIndex of sorted) {
+		const group = groups[groups.length - 1];
+		if (group && frameIndex - group[group.length - 1] <= fps) group.push(frameIndex);
+		else groups.push([frameIndex]);
+	}
+	return groups.map((group, position) => ({
+		folder: position === 0 ? folder : `${folder}-${position + 1}`,
+		firstIndex: group[0],
+		frameCount: group[group.length - 1] - group[0] + 1,
+		sourceStartSec: sourceTimeOfFrameIndex(group[0], fps)
+	}));
 };
 
 // Prepares the frames of one component and returns how many it extracted for drawn frames.
 //
 // 1. The component's frames in the frame window, as always (windowRun).
-// 2. The frames the page asks for, by the arithmetic of the runtime, that are still missing.
-//    A drawn frame gets its picture from a second run. A frame the page only looks at takes
-//    its file from a run that holds it, and the first file otherwise.
+// 2. The frames the page asks for, by the arithmetic of the runtime, that no run holds.
+//    A drawn frame gets its picture from a second run, also where the slack around the window
+//    keyed it already. A frame the page only looks at keeps a file it has, and otherwise takes
+//    one from a run that holds it, or the first file.
 //
-// A frame that has a file keeps it. A component the page never shows gets no extraction, and
-// its source is not even looked at.
+// A component the page never shows gets no extraction, and its source is not even looked at.
 const prepareMediaFrames = async (
 	target: MediaFramesTarget,
 	context: FrameExtractionContext,
@@ -592,27 +724,30 @@ const prepareMediaFrames = async (
 		);
 		assignWindowFrames(manifest, media, context, runs[0]);
 	}
-	const missing = runForMissingFrames(
-		media,
-		asked.rendered.filter((frameIndex) => !(String(frameIndex) in frames)),
+	const heldBy = (frameIndex: number) => runs.find((run) => runHolds(run, frameIndex));
+	const missing = runsForMissingFrames(
+		asked.rendered.filter((frameIndex) => !heldBy(frameIndex)),
 		runs.length ? `${folder}-outside` : folder,
-		context.fps,
-		runs[0]
+		context.fps
 	);
-	if (missing) runs.push(await extractRun(media, context, missing));
+	for (const run of missing) runs.push(await extractRun(media, context, run));
 	const framesPrepared = runs.reduce((sum, run) => sum + run.frameCount, 0);
 	if (runs.length === 0) {
 		// Only looked at, never drawn: the first picture of the clip stands for all of it.
 		const firstIndex = Math.round(media.sourceStartAt * context.fps);
-		const sourceStartSec = media.sourceStartAt;
+		const sourceStartSec = sourceTimeOfFrameIndex(firstIndex, context.fps);
 		runs.push(
 			await extractRun(media, context, { folder, firstIndex, frameCount: 1, sourceStartSec })
 		);
 	}
 
-	for (const frameIndex of askedFrames) {
-		const run = runs.find((candidate) => runHolds(candidate, frameIndex)) ?? runs[0];
-		frames[String(frameIndex)] ??= frameUrlIn(context, run, frameIndex);
+	// A drawn frame shows its own picture, also where the slack around the window gave its key
+	// a neighbour's file.
+	for (const frameIndex of asked.rendered) {
+		frames[String(frameIndex)] = frameUrlIn(context, heldBy(frameIndex) ?? runs[0], frameIndex);
+	}
+	for (const frameIndex of asked.other) {
+		frames[String(frameIndex)] ??= frameUrlIn(context, heldBy(frameIndex) ?? runs[0], frameIndex);
 	}
 	return framesPrepared;
 };

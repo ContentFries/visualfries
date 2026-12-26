@@ -700,7 +700,9 @@ const hide = (img: HTMLImageElement) => (img.style.display = 'none');
 
 function clipError(id: string, error: unknown): Error {
 	const message = (error as Error)?.message ?? String(error);
-	return new Error(message.startsWith(`Clip "${id}"`) ? message : `Clip "${id}": ${message}`);
+	return new Error(message.startsWith(`Clip "${id}"`) ? message : `Clip "${id}": ${message}`, {
+		cause: error
+	});
 }
 
 const endOf = (s: { startFrame: number; frames: number }) => s.startFrame + s.frames;

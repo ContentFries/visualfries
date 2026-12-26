@@ -1,8 +1,7 @@
-import { footageAt, programFootageAt, type FootageMap } from './footage-map.js';
-
 /**
  * The decisions of the live player (`live-player.ts`, `live-footage.ts`), apart from the page:
- * the program clock, how a proxy video follows it, holds and the next source before a cut.
+ * the program clock, how a proxy video follows it, and how the sound starts and holds it.
+ * Which footage is needed, loaded ahead and waited for: `live-supply.ts`.
  */
 
 /** Program seconds on a `performance.now()` timeline; the sound pulls it back when it wanders. */
@@ -193,37 +192,6 @@ export function smoothDrift(previous: number | null, sample: number, weight = 0.
 }
 
 /**
- * True when `source` holds its frame at program frame `f`: the next program frame shows the same
- * source frame (a cut with a hold, a source that ran out), so its video stands still.
- */
-export function heldAt(map: FootageMap | null, source: string, f: number): boolean {
-	if (!map) return false;
-	const now = footageAt(map, f).find((v) => v.source === source);
-	if (!now) return false;
-	if (now.held) return true;
-	const next = footageAt(map, f + 1).find((v) => v.source === source && v.owner === now.owner);
-	return f + 1 < map.frames && !!next && next.frame === now.frame;
-}
-
-/** Frames ahead the player looks for the next source, to seek its video before the cut. */
-export const LOOKAHEAD = 25;
-
-/** The next other source the picture cuts to within `ahead` frames of `f`, and its first frame. */
-export function nextSource(
-	map: FootageMap | null,
-	f: number,
-	ahead = LOOKAHEAD
-): { source: string; frame: number } | null {
-	const now = map ? programFootageAt(map, f) : null;
-	if (!map || !now) return null;
-	for (let k = 1; k <= ahead && f + k < map.frames; k++) {
-		const next = programFootageAt(map, f + k);
-		if (next && next.source !== now.source) return { source: next.source, frame: next.frame };
-	}
-	return null;
-}
-
-/**
  * How the stage (`w`×`h`) sits in a host box: scaled to fit it whole, centred. A host without a
  * height takes the stage's aspect (`height` is then what the host should be).
  */
@@ -314,9 +282,40 @@ export function pictureCut(
 }
 
 /**
+ * Whether a block can copy its frame `ask` from the video of the picture on the stage, which
+ * wanted the same frame when it asked. Paused: once the video stands on it. Playing, the picture
+ * has moved on when the video was late: then the frame the picture shows now, so the block stays
+ * with the picture and needs no video of its own. `gone` once the picture shows other footage.
+ */
+export function copyState(
+	video: VideoState | null,
+	ask: { source: string; frame: number },
+	picture: { source: string; frame: number } | null,
+	fps: number,
+	playing: boolean
+): 'ready' | 'wait' | 'failed' | 'gone' {
+	if (picture?.source !== ask.source) return 'gone';
+	if (!playing && picture.frame !== ask.frame) return 'gone';
+	if (!video) return 'wait';
+	const want = { frame: picture.frame, programFrame: 0, held: true };
+	const now = proxySettled(video, want, 0, fps, false);
+	const near = Math.abs(video.currentTime - wantedTime(want, 0, fps, false)) <= RESYNC;
+	const decoded = !video.seeking && video.readyState >= 2;
+	return now === 'wait' && playing && near && decoded ? 'ready' : now;
+}
+
+/**
+ * How far the sound must get from where it was put before it runs (seconds): after `play()`
+ * Chromium's `currentTime` creeps some 30 ms in the first tenth of a second.
+ */
+export const SOUND_RUNS = 0.035;
+
+/**
  * What the clock does about the sound: runs `free` without it (none, paused, ended, refused),
  * `hold`s at the sound's time while it buffers (so the picture cannot run on to the end without
- * it), and `follow`s it while it plays (`jump`: where to set the clock, see `audioCorrection`).
+ * it) or does not run yet from where it was `placed` (see `SOUND_RUNS`: the clock would run ahead
+ * and be set back, over a cut too), and `follow`s it while it plays (`jump`: where to set the
+ * clock, see `audioCorrection`).
  */
 export type SoundStep =
 	| { kind: 'free' }
@@ -326,10 +325,12 @@ export type SoundStep =
 export function soundStep(
 	playing: boolean,
 	sound: { paused: boolean; readyState: number; currentTime: number } | null,
-	clock: number
+	clock: number,
+	placed: number | null = null
 ): SoundStep {
 	if (!playing || !sound || sound.paused) return { kind: 'free' };
-	if (sound.readyState < 3) return { kind: 'hold', time: sound.currentTime };
+	const runs = placed === null || Math.abs(sound.currentTime - placed) >= SOUND_RUNS;
+	if (sound.readyState < 3 || !runs) return { kind: 'hold', time: sound.currentTime };
 	return {
 		kind: 'follow',
 		jump: audioCorrection(clock, sound.currentTime),
@@ -340,17 +341,49 @@ export function soundStep(
 /**
  * Tokens for starting playback, which waits for the sound: `begin` takes one, `cancel` (pause,
  * destroy) makes every token taken so far stale, so a start that comes back late does nothing.
+ * `finish` says whether the token still counts, and ends the start when it does.
  */
 export function createStarts() {
 	let n = 0;
+	let pending = false;
 	return {
-		begin: () => ++n,
+		/** A start is under way. */
+		get pending() {
+			return pending;
+		},
+		begin() {
+			pending = true;
+			return ++n;
+		},
 		cancel() {
+			pending = false;
 			n++;
 		},
-		current: (token: number) => token === n
+		finish(token: number) {
+			if (token !== n) return false;
+			pending = false;
+			return true;
+		}
 	};
 }
+
+/** Whether the sound (`duration` seconds, NaN while unknown) still has something at `t`. */
+export const soundsAt = (duration: number, t: number) =>
+	!Number.isFinite(duration) || t < duration - AUDIO_SLACK;
+
+/** How long to wait before asking for a sound the browser refused again (ms). */
+export const SOUND_RETRY_MS = 1000;
+
+/** A frame a block asked for that a jump or a cut since then has made useless: not an error. */
+export class Superseded extends Error {
+	constructor() {
+		super('The picture moved on before this footage frame was drawn.');
+	}
+}
+
+/** Whether `error` is a `Superseded` ask, or a clip's error around one (`cause`). */
+export const isSuperseded = (error: unknown) =>
+	error instanceof Superseded || (error as Error | null)?.cause instanceof Superseded;
 
 /**
  * Runs jobs one after another (one video seeked and drawn per job, so a later job cannot move
@@ -400,7 +433,7 @@ export function createWaits(
 	schedule: (fn: () => void) => number,
 	cancel: (id: number) => void,
 	now: () => number,
-	timeout = 5000
+	timeout = 15_000
 ) {
 	const pending = new Map<number, () => void>();
 	let ended = false;

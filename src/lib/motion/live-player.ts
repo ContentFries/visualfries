@@ -14,10 +14,14 @@ import {
 	createStarts,
 	fitStage,
 	frameAt,
-	nextSource,
+	isSuperseded,
+	RESYNC,
 	skippedFrames,
+	SOUND_RETRY_MS,
+	soundsAt,
 	soundStep
 } from './live-sync.js';
+import { createGrace, footageStretches, sameStretches } from './live-supply.js';
 import type { ResolvedBrand } from './brand.js';
 import type { StageSegment } from './segments.js';
 import type { StageFont } from './stage.js';
@@ -63,17 +67,25 @@ export type ProgramPlayer = {
 	readonly size: [number, number];
 	/** Program seconds now. */
 	readonly time: number;
+	/** Someone pressed play: also while it waits (see `waiting`). */
 	readonly playing: boolean;
+	/**
+	 * Playback stands still, the sound too, until footage or sound it needs has loaded; it goes on
+	 * by itself. A video that failed to load keeps it waiting. False once paused.
+	 */
+	readonly waiting: boolean;
 	play(): Promise<void>;
 	pause(): void;
 	/**
 	 * Seeks to program second `t`; resolves with the milliseconds until the picture shows it (at
 	 * once after `destroy`), rejects when a proxy fails to load or does not show the frame within
-	 * 5 s. The player stays usable either way: play, pause and seek again as before.
+	 * 15 s. The player stays usable either way: play, pause and seek again as before.
 	 */
 	seek(t: number): Promise<number>;
 	/** Calls `fn` for every frame drawn, and once more when playback stops at the end. */
 	onFrame(fn: (f: PlayerFrame) => void): () => void;
+	/** Calls `fn` whenever `waiting` changes. */
+	onWaiting(fn: (waiting: boolean) => void): () => void;
 	/** Draws another revision of the same program on the same proxies, at the same time. */
 	update(program: StageSegment | LiveProgram): Promise<void>;
 	stats: PlayerStats;
@@ -132,6 +144,9 @@ function mountStage(host: HTMLElement, seg: StageSegment, css: string) {
 	};
 }
 
+/** Real milliseconds: a host that plays faster scales `performance.now`, not this. */
+const wall = () => Date.now();
+
 /**
  * Plays a resolved program in real time in the page: the same scene `render` draws (shots,
  * clips, behind layer, transitions), with time set once per animation frame from one clock and
@@ -162,7 +177,8 @@ export async function createProgramPlayer(
 		audio.src = opts.audio!;
 	}
 	const mounted = mountStage(host, seg, opts.css ?? '');
-	const footage = createLiveFootage(opts.footage, fps, clock.at, seg.footageMap, host);
+	let stretches = footageStretches(seg, frames);
+	const footage = createLiveFootage(opts.footage, fps, clock.at, stretches, host);
 	const stats: PlayerStats = Object.assign(footage.stats, {
 		audioCorrections: 0,
 		audio: [] as PlayerStats['audio']
@@ -180,15 +196,36 @@ export async function createProgramPlayer(
 	const starts = createStarts();
 	let destroyed = false;
 
+	/** Playback waits for the footage of `frame`: the clock and the sound stand still. */
+	let hold: { frame: number } | null = null;
+	const footageGrace = createGrace();
+	const soundGrace = createGrace();
+	/** When the browser last refused to play the sound (`wall`), null when it did not. */
+	let refusedAt: number | null = null;
+	/** Where the sound was put last, null once it runs from there (see `soundStep`). */
+	let placed: number | null = null;
+	let waiting = false;
+	const waitingListeners = new Set<(waiting: boolean) => void>();
+	const going = () => clock.playing || waiting;
+
+	/** Tells the host when the player starts or stops waiting (`soundLate`: for the sound). */
+	function report(soundLate: boolean) {
+		const now = soundGrace.exceeded(soundLate ? 'late' : 'there', wall()) || !!hold;
+		if (now === waiting) return;
+		waiting = now;
+		for (const fn of waitingListeners) fn(now);
+	}
+
 	/**
 	 * While the sound plays, the clock follows it; while it buffers, the clock waits for it (see
 	 * `soundStep`). True while it waits, so the footage stands still too.
 	 */
 	function followSound(perf: number) {
 		const t = clock.at(perf);
-		const step = soundStep(clock.playing, audio, t);
+		const step = soundStep(clock.playing, audio, t, placed);
 		if (step.kind === 'hold') clock.set(step.time, perf);
 		if (step.kind !== 'follow') return step.kind === 'hold';
+		placed = null;
 		if (perf - sampled > 250) {
 			sampled = perf;
 			stats.audio.push({ at: t, offset: t - step.sound });
@@ -207,33 +244,74 @@ export async function createProgramPlayer(
 		return true;
 	}
 
-	/** Seeks the footage to the next source before the picture cuts to it. */
-	function prerollNext(f: number) {
-		const next = nextSource(seg.footageMap, f);
-		if (!next) return;
-		footage.preroll('a', next.source, next.frame);
-		if (seg.transitions.length) footage.preroll('b', next.source, next.frame);
-	}
-
-	function drawFrame(f: number, t: number, perf: number) {
+	/** `jump`: the frame does not follow from the one before (a seek, another revision). */
+	function drawFrame(f: number, t: number, perf: number, jump = false) {
 		const start = performance.now();
+		footage.drawing(jump);
 		scene.seek(f);
-		drawing = scene.draw(f).catch((e) => console.error(e));
+		drawing = scene.draw(f).catch((e) => {
+			if (!destroyed && !isSuperseded(e)) console.error(e);
+		});
 		const work = performance.now() - start;
 		const skipped = skippedFrames(clock.playing, shown, f);
 		shown = f;
-		if (clock.playing) prerollNext(f);
 		for (const fn of listeners) fn({ frame: f, time: t, work, skipped, perf });
 	}
 
-	function render(perf: number) {
-		const waiting = followSound(perf);
+	/** Whether the clock left the picture behind: nothing drawn yet, or no frames for a while. */
+	const leftBehind = (f: number) => f < shown || shown < 0 || f - shown > RESYNC * fps;
+
+	/**
+	 * Whether playback must wait for footage before it draws frame `f`. A cut to footage that is
+	 * not there is not drawn: the last good picture stays, at its time.
+	 */
+	function mustWait(f: number, t: number, perf: number) {
+		if (leftBehind(f)) drawFrame(f, t, perf, true);
+		if (!footageGrace.exceeded(footage.supply(f), wall())) return false;
+		startHold(sameStretches(stretches, shown, f) ? shown : f);
+		clock.set(Math.min(t, (shown + 1) / fps - 0.001), perf);
+		return true;
+	}
+
+	function startHold(frame: number) {
+		hold = { frame };
+		starts.cancel();
+		footageGrace.reset();
+		clock.pause(performance.now());
+		audio?.pause();
+	}
+
+	/** While playback waits: gets the footage of its frame ready and goes on once it is. */
+	function standBy(frame: number, perf: number) {
+		if (frame === shown) footage.tick(clock.at(perf), frame, false, true);
+		else footage.stand(frame);
+		if (!starts.pending && footage.ready(frame)) {
+			// On from the frame it waited for: from before the cut, the old source would show again.
+			if (frame !== shown) clock.set(frame / fps + 0.001, perf);
+			void start();
+		}
+		footage.ahead(frame);
+	}
+
+	/** Draws the frame the clock is on and plays the footage; false when it must wait for it. */
+	function playOn(perf: number) {
+		const soundLate = followSound(perf);
 		// Listeners hear the end once more, so they see the player stopped.
 		const ended = stopAtEnd(perf);
 		const t = clock.at(perf);
 		const f = frameAt(t, fps, frames);
+		const runs = clock.playing && !soundLate;
+		if (runs && mustWait(f, t, perf)) return standBy(hold!.frame, perf);
 		if (f !== shown || ended) drawFrame(f, t, perf);
-		footage.tick(t, f, clock.playing && !waiting);
+		footage.tick(t, f, runs);
+		footage.ahead(f);
+		if (runs) retrySound(t);
+	}
+
+	function render(perf: number) {
+		if (hold) standBy(hold.frame, perf);
+		else playOn(perf);
+		report(starts.pending || soundStep(clock.playing, audio, 0, placed).kind === 'hold');
 	}
 
 	function loop(perf: number) {
@@ -242,42 +320,86 @@ export async function createProgramPlayer(
 	}
 	raf = requestAnimationFrame(loop);
 
+	function placeSound(to: HTMLAudioElement, t: number) {
+		to.currentTime = t;
+		placed = t;
+	}
+
 	/** Starts the sound at `t`; resolves with where it plays, or null when it does not. */
 	async function startSound(t: number) {
-		if (!audio) return null;
-		audio.currentTime = t;
+		refusedAt = null;
+		if (!audio || !soundsAt(audio.duration, t)) return null;
+		placeSound(audio, t);
 		await audio.play().catch(() => {});
 		return audio.paused ? null : audio.currentTime;
 	}
 
+	/** Asks again now and then for a sound the browser refused; the clock then follows it. */
+	function retrySound(t: number) {
+		if (refusedAt === null || wall() - refusedAt < SOUND_RETRY_MS) return;
+		refusedAt = wall();
+		if (!audio || audio.error || !soundsAt(audio.duration, t)) return;
+		placeSound(audio, t);
+		audio.play().then(
+			() => (refusedAt = null),
+			() => {}
+		);
+	}
+
 	/**
-	 * Plays once the sound does (or without it when it cannot). A pause or destroy while the sound
-	 * starts cancels it; a seek meanwhile moves where it starts.
+	 * Runs the clock once the sound plays (or without it when it cannot). A pause or destroy while
+	 * the sound starts cancels it; a seek meanwhile moves where it starts.
 	 */
-	async function play() {
-		if (clock.playing || destroyed) return;
+	async function start() {
 		const token = starts.begin();
-		const perf = performance.now();
-		// From the start again once at the end.
-		if (clock.at(perf) >= duration - 1 / fps) clock.set(0, perf);
-		const sound = await startSound(clock.at(perf));
-		if (!starts.current(token)) return;
+		const sound = await startSound(clock.at(performance.now()));
+		if (!starts.finish(token)) return;
+		// A seek since then may have moved to footage that is not there.
+		if (hold && !footage.ready(hold.frame)) return audio?.pause();
+		hold = null;
+		if (audio && sound === null) refusedAt = wall();
 		const now = performance.now();
 		clock.set(sound ?? clock.at(now), now);
 		clock.play(now);
 	}
 
+	async function play() {
+		if (going() || destroyed) return;
+		const perf = performance.now();
+		// From the start again once at the end.
+		if (clock.at(perf) >= duration - 1 / fps) clock.set(0, perf);
+		redraw(perf);
+		if (footage.supply(shown) !== 'missing') return start();
+		// Asked for while the click still counts, so the browser lets it start after the wait.
+		audio?.play().catch(() => {});
+		startHold(shown);
+		report(false);
+	}
+
 	function pause() {
 		starts.cancel();
+		hold = null;
+		refusedAt = null;
 		clock.pause(performance.now());
 		audio?.pause();
+		report(false);
+	}
+
+	/** Draws the frame the clock was set to; a playback that waits now waits for that one. */
+	function redraw(perf: number) {
+		const t = clock.at(perf);
+		const f = frameAt(t, fps, frames);
+		if (f !== shown) drawFrame(f, t, perf, true);
+		if (hold) hold = { frame: f };
+		footageGrace.reset();
+		render(perf);
 	}
 
 	async function seek(t: number) {
 		const start = performance.now();
 		clock.set(Math.max(0, Math.min(duration - 1 / fps, t)), start);
-		if (audio) audio.currentTime = clock.at(start);
-		render(start);
+		if (audio) placeSound(audio, clock.at(start));
+		redraw(start);
 		// The videos jump too, playing as well: `tick` alone would only let them catch up.
 		footage.align(clock.at(start));
 		await Promise.all([footage.settled(), drawing]);
@@ -291,14 +413,15 @@ export async function createProgramPlayer(
 		if (fresh.fps !== fps || fresh.startFrame + fresh.frames !== frames)
 			throw new Error('update() takes the same program at the same length; mount a new player.');
 		const old = scene;
-		footage.reset(fresh.footageMap);
+		stretches = footageStretches(fresh, frames);
+		footage.reset(stretches);
 		const made = createProgramScene(mounted.stage, fresh, blocks, animatable, footage);
 		old.destroy();
 		seg = fresh;
 		scene = made;
 		await Promise.all(made.ready);
 		shown = -1;
-		render(performance.now());
+		redraw(performance.now());
 	}
 
 	return {
@@ -310,7 +433,10 @@ export async function createProgramPlayer(
 			return clock.at(performance.now());
 		},
 		get playing() {
-			return clock.playing;
+			return going();
+		},
+		get waiting() {
+			return waiting;
 		},
 		play,
 		pause,
@@ -319,14 +445,18 @@ export async function createProgramPlayer(
 			listeners.add(fn);
 			return () => listeners.delete(fn);
 		},
+		onWaiting(fn) {
+			waitingListeners.add(fn);
+			return () => waitingListeners.delete(fn);
+		},
 		update,
 		stats,
 		destroy() {
 			destroyed = true;
-			starts.cancel();
+			waitingListeners.clear();
 			cancelAnimationFrame(raf);
 			listeners.clear();
-			audio?.pause();
+			pause();
 			audio?.removeAttribute('src');
 			scene.destroy();
 			footage.destroy();

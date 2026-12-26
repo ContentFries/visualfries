@@ -412,7 +412,9 @@ function show(img, url) {
 const hide = (img) => (img.style.display = 'none');
 function clipError(id, error) {
     const message = error?.message ?? String(error);
-    return new Error(message.startsWith(`Clip "${id}"`) ? message : `Clip "${id}": ${message}`);
+    return new Error(message.startsWith(`Clip "${id}"`) ? message : `Clip "${id}": ${message}`, {
+        cause: error
+    });
 }
 const endOf = (s) => s.startFrame + s.frames;
 const px = (v) => Math.round(v * 100) / 100;

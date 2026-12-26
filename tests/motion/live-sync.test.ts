@@ -1,6 +1,5 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { FootageMap } from '../../src/lib/motion/footage-map.js';
 import {
 	audioCorrection,
 	createLiveClock,
@@ -10,8 +9,10 @@ import {
 	followClock,
 	frameAt,
 	frameDrift,
-	heldAt,
-	nextSource,
+	copyState,
+	isSuperseded,
+	soundsAt,
+	Superseded,
 	offsetMoved,
 	plateDraw,
 	presentedDrift,
@@ -31,16 +32,6 @@ import {
 } from '../../src/lib/motion/live-sync.js';
 
 const fps = 25;
-// mont 0–49 from its frame 0; talk 50–99 from its frame 75; mont is 40 frames long.
-const map: FootageMap = {
-	frames: 100,
-	totals: { mont: 40, talk: 500 },
-	spans: [
-		{ owner: 'c1', kind: 'cut', source: 'mont', startFrame: 0, frames: 50, srcIn: 0 },
-		{ owner: 'c2', kind: 'cut', source: 'talk', startFrame: 50, frames: 50, srcIn: 75, last: 110 }
-	],
-	windows: []
-};
 
 describe('live clock', () => {
 	it('runs on the performance timeline while playing and stands still paused', () => {
@@ -142,26 +133,6 @@ describe('drift', () => {
 	});
 });
 
-describe('holds and the next source', () => {
-	it('holds a source that ran out, and the last frame of a cut with a hold', () => {
-		expect(heldAt(map, 'mont', 10)).toBe(false);
-		expect(heldAt(map, 'mont', 39)).toBe(true);
-		expect(heldAt(map, 'mont', 45)).toBe(true);
-		expect(heldAt(map, 'talk', 60)).toBe(false);
-		expect(heldAt(map, 'talk', 85)).toBe(true);
-		expect(heldAt(map, 'talk', 10)).toBe(false);
-		expect(heldAt(null, 'talk', 10)).toBe(false);
-	});
-
-	it('finds the source the picture cuts to within the look-ahead', () => {
-		expect(nextSource(map, 10)).toBeNull();
-		expect(nextSource(map, 30)).toEqual({ source: 'talk', frame: 75 });
-		expect(nextSource(map, 30, 10)).toBeNull();
-		expect(nextSource(map, 80)).toBeNull();
-		expect(nextSource(null, 30)).toBeNull();
-	});
-});
-
 describe('fitStage', () => {
 	it('fits the stage whole and centres it', () => {
 		expect(fitStage(960, 960, 1920, 1080)).toEqual({ scale: 0.5, x: 0, y: 210, height: 960 });
@@ -244,6 +215,10 @@ describe('the player clock', () => {
 		expect(soundStep(true, sound(), 2.3)).toEqual({ kind: 'follow', jump: 2, sound: 2 });
 		// Buffering: the clock holds at the sound, so it cannot run on to the end without it.
 		expect(soundStep(true, sound({ readyState: 2 }), 2.3)).toEqual({ kind: 'hold', time: 2 });
+		// Put at 2 and not heard yet: it holds there too, until the sound runs.
+		expect(soundStep(true, sound(), 2.03, 2)).toEqual({ kind: 'hold', time: 2 });
+		expect(soundStep(true, sound({ currentTime: 2.03 }), 2.03, 2).kind).toBe('hold');
+		expect(soundStep(true, sound({ currentTime: 2.04 }), 2.03, 2).kind).toBe('follow');
 		expect(soundStep(false, sound(), 2.3)).toEqual({ kind: 'free' });
 		expect(soundStep(true, null, 2.3)).toEqual({ kind: 'free' });
 		expect(soundStep(true, sound({ paused: true }), 2.3)).toEqual({ kind: 'free' });
@@ -251,16 +226,25 @@ describe('the player clock', () => {
 
 	it('makes a start that comes back after a pause stale', () => {
 		const starts = createStarts();
+		expect(starts.pending).toBe(false);
 		const first = starts.begin();
-		expect(starts.current(first)).toBe(true);
+		expect(starts.pending).toBe(true);
 		starts.cancel();
-		expect(starts.current(first)).toBe(false);
-		const second = starts.begin();
-		expect(starts.current(second)).toBe(true);
+		expect(starts.pending).toBe(false);
+		expect(starts.finish(first)).toBe(false);
 		// A second play while the first waits: only the newest start counts.
-		expect(starts.current(first)).toBe(false);
-		expect(starts.current(starts.begin())).toBe(true);
-		expect(starts.current(second)).toBe(false);
+		const second = starts.begin();
+		const third = starts.begin();
+		expect(starts.finish(second)).toBe(false);
+		expect(starts.pending).toBe(true);
+		expect(starts.finish(third)).toBe(true);
+		expect(starts.pending).toBe(false);
+	});
+
+	it('knows whether the sound has anything left at a time', () => {
+		expect(soundsAt(NaN, 5)).toBe(true);
+		expect(soundsAt(10, 5)).toBe(true);
+		expect(soundsAt(10, 10)).toBe(false);
 	});
 
 	it('counts the frames passed over while playing', () => {
@@ -396,6 +380,37 @@ describe('block footage from the proxies', () => {
 		expect(pictureCut('talk', 'subject', true)).toBe('subject');
 		expect(() => pictureCut('talk', 'subject', false)).toThrow(/no matte/);
 		expect(() => pictureCut('talk', 'clean', true)).toThrow(/no clean plates/);
+	});
+
+	it('copies the frame of the picture that wants it too, or follows the picture on', () => {
+		const at = (frame: number, over = {}) => ({
+			seeking: false,
+			readyState: 4,
+			currentTime: (frame + 0.5) / fps,
+			failed: false,
+			...over
+		});
+		const ask = { source: 'talk', frame: 100 };
+		const pic = (frame: number, source = 'talk') => ({ source, frame });
+		expect(copyState(at(100), ask, pic(100), fps, false)).toBe('ready');
+		expect(copyState(at(98), ask, pic(100), fps, false)).toBe('wait');
+		expect(copyState(null, ask, pic(100), fps, false)).toBe('wait');
+		// Paused on another frame since: the block has asked for that one.
+		expect(copyState(at(100), ask, pic(101), fps, false)).toBe('gone');
+		// Playing, a late video shows the picture's frame, not the one asked for.
+		expect(copyState(at(103), ask, pic(104), fps, true)).toBe('ready');
+		expect(copyState(at(103, { seeking: true }), ask, pic(104), fps, true)).toBe('wait');
+		expect(copyState(at(60), ask, pic(104), fps, true)).toBe('wait');
+		expect(copyState(at(104), ask, pic(104, 'broll'), fps, true)).toBe('gone');
+		expect(copyState(at(104), ask, null, fps, true)).toBe('gone');
+		expect(copyState(at(100, { failed: true }), ask, pic(100), fps, true)).toBe('failed');
+	});
+
+	it('knows an ask a jump made useless, also inside a clip error', () => {
+		expect(isSuperseded(new Superseded())).toBe(true);
+		expect(isSuperseded(new Error('Clip "x"', { cause: new Superseded() }))).toBe(true);
+		expect(isSuperseded(new Error('no'))).toBe(false);
+		expect(isSuperseded(null)).toBe(false);
 	});
 });
 

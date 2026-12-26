@@ -164,6 +164,16 @@ describe('the footage to load ahead', () => {
 		expect(nextFootage(stretches, 450, 500)).toEqual([]);
 	});
 
+	it('finds the jump after a held frame, though the footage lines up with the one before', () => {
+		const held = mapOf([
+			['talk', 0, 100, 0, 24],
+			['talk', 100, 100, 100]
+		]);
+		expect(nextFootage(footageStretches(staged(held), 200), 50, 500)).toEqual([
+			{ source: 'talk', frame: 100, left: 99, beside: false }
+		]);
+	});
+
 	it('knows a source that is still on screen when its next stretch starts', () => {
 		const jump = mapOf([
 			['talk', 0, 100, 0],

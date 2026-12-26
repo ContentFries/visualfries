@@ -98,6 +98,12 @@ function letLoad(video, on) {
     if (video.preload !== preload)
         video.preload = preload;
 }
+/** Loads a failed video again, where it stood. */
+function reload(video) {
+    const time = video.currentTime;
+    video.load();
+    video.currentTime = time;
+}
 /** Real milliseconds: a host that plays faster scales `performance.now`, not this. */
 const wall = () => Date.now();
 const loadError = (p) => new Error(`The live proxy of footage "${p.source}" failed to load: ${p.video.error?.message || `media error ${p.video.error?.code}`}.`);
@@ -183,6 +189,7 @@ export function createLiveFootage(sources, fps, clockAt, stretches, parent) {
             live,
             queue: createQueue(),
             usedAt: wall(),
+            spare: false,
             seq: 0,
             want: null,
             drift: null,
@@ -201,6 +208,9 @@ export function createLiveFootage(sources, fps, clockAt, stretches, parent) {
         players.push(made);
         return made;
     }
+    function loadAhead(kind, source, time) {
+        return Object.assign(load(kind, source, time), { spare: true });
+    }
     function unload({ video }) {
         video.pause();
         video.removeAttribute('src');
@@ -214,10 +224,13 @@ export function createLiveFootage(sources, fps, clockAt, stretches, parent) {
         if (stats.drift.length < MAX_SAMPLES)
             stats.drift.push({ at: t, drift: sample, source: p.source });
     }
-    /** Something needs `p` now: it loads on, and stays. */
+    /** Something needs `p` now: it loads on, and stays. One that failed ahead gets another try. */
     function use(p) {
         letLoad(p.video, true);
         p.usedAt = wall();
+        if (p.spare && p.video.error)
+            reload(p.video);
+        p.spare = false;
     }
     const onScreen = () => players.filter((p) => p.kind === 'screen');
     /** The videos that show these source frames, loaded when there is none (see `assignVideos`). */
@@ -408,7 +421,7 @@ export function createLiveFootage(sources, fps, clockAt, stretches, parent) {
         const { kind, source, time } = next;
         const free = players.find((p) => p.kind === kind && p.source === source && !inUse.includes(p));
         if (!free)
-            return mayLoad ? load(kind, source, time) : null;
+            return mayLoad ? loadAhead(kind, source, time) : null;
         letLoad(free.video, mayLoad);
         if (!mayLoad && !holds(free, time))
             return null;

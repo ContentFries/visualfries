@@ -136,6 +136,11 @@ function endOf(stretches: Stretch[], from: Stretch): number {
 	return end;
 }
 
+/** Whether `next` just goes on from `before`: not after a hold, which leaves its video behind. */
+const playsOnInto = (before: Stretch, next: Stretch) =>
+	before.offset === next.offset &&
+	sourceFrame(next, next.from) - sourceFrame(before, next.from) <= 1;
+
 /** Source frames left to play after program frame `f`. */
 const framesLeft = (stretches: Stretch[], s: Stretch, f: number) =>
 	Math.max(0, Math.min(endOf(stretches, s) - 1 - f, s.last - sourceFrame(s, f)));
@@ -178,7 +183,7 @@ export function nextFootage(stretches: Stretch[], f: number, ahead: number): Nex
 		const others = stretches.filter(
 			(o) => o !== s && o.source === s.source && o.from <= s.from && o.until >= s.from
 		);
-		if (found.has(s.source) || others.some((o) => o.offset === s.offset)) continue;
+		if (found.has(s.source) || others.some((o) => playsOnInto(o, s))) continue;
 		found.set(s.source, {
 			source: s.source,
 			frame: sourceFrame(s, s.from),

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { createReadStream } from 'node:fs';
+import { createReadStream, existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -15,7 +15,10 @@ import { writeLivePreview } from '../../src/lib/motion/live-node.js';
 // The live player in a browser, its proxies from a server as slow as a bad link: playback waits
 // for footage that is not there, never shows the source before it, and a fast link never waits.
 
-const hasChromium = !!findChromium();
+// Chrome where it is installed: the plain Chromium beside it on CI plays no H.264 and AAC.
+const CHROME = '/usr/bin/google-chrome';
+const chrome = existsSync(CHROME) ? CHROME : findChromium();
+const hasChromium = !!chrome;
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 
 const W = 320;
@@ -57,8 +60,11 @@ const FAST: Link = { bytesPerSecond: Infinity, latency: 2 };
 const PAGE =
 	'<!doctype html><script type="module">import { createPlayer } from "./player.js"; window.createPlayer = createPlayer;</script>';
 
-/** Serves `dir` with byte ranges; what all requests send together keeps to `link`. */
-function serve(dir: string, link: () => Link) {
+/**
+ * Serves `dir` with byte ranges; what all requests send together keeps to `link`. Refuses the
+ * files that are `down`.
+ */
+function serve(dir: string, link: () => Link, down: (file: string) => boolean) {
 	const types: Record<string, string> = {
 		'.js': 'text/javascript',
 		'.json': 'application/json',
@@ -73,6 +79,7 @@ function serve(dir: string, link: () => Link) {
 		const file = path.join(dir, url);
 		const size = (await fs.stat(file).catch(() => null))?.size;
 		if (size === undefined) return res.writeHead(404).end();
+		if (down(file)) return res.writeHead(503).end();
 		await wait(link().latency);
 		const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? '');
 		const start = range ? Number(range[1]) : 0;
@@ -221,6 +228,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 	let browser: Browser;
 	let page: Page;
 	let link = FAST;
+	/** The source whose proxy the server refuses, and how often it did. */
+	let outage: { source: Source | null; refused: number } = { source: null, refused: 0 };
 
 	beforeAll(async () => {
 		dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-waits-'));
@@ -239,10 +248,18 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 		await writePreview('early', 'offset={0.9}');
 		await shorten('early', 'talk', 15.7);
 		await writePreview('long', '', LONG_CUTS);
-		server = await serve(dir, () => link);
+		server = await serve(
+			dir,
+			() => link,
+			(file) => {
+				const down = !!outage.source && path.basename(file).startsWith(outage.source);
+				outage.refused += +down;
+				return down;
+			}
+		);
 		const { chromium } = await import('playwright');
 		browser = await chromium.launch({
-			executablePath: findChromium(),
+			executablePath: chrome,
 			args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio']
 		});
 	}, 120_000);
@@ -260,6 +277,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 	});
 	afterEach(async () => {
 		await page.close();
+		outage = { source: null, refused: 0 };
 	});
 
 	/** Writes a program's live preview with the block's `<Footage program>` drawn with `props`. */
@@ -385,6 +403,15 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 		await start(FAST, 'early');
 		const { waits } = await when('ended', 30_000);
 		expect(waits).toEqual([]);
+	}, 60_000);
+
+	it('tries a video that failed while it loaded ahead again at its cut', async () => {
+		outage = { source: 'city', refused: 0 };
+		await start(FAST);
+		await expect.poll(() => outage.refused, { timeout: 20_000 }).toBeGreaterThan(0);
+		outage.source = null;
+		const { samples } = await when('ended', 30_000);
+		expect(samples.some((s) => s.picture === 'city')).toBe(true);
 	}, 60_000);
 
 	it('waits for a block that needs a video of its own, and gets to the end', async () => {

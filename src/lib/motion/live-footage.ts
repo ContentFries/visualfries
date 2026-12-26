@@ -69,6 +69,8 @@ type Player = {
 	queue: ReturnType<typeof createQueue>;
 	/** Wall time something last needed it (see `KEEP_MS`). */
 	usedAt: number;
+	/** Loaded ahead, and nothing has needed it yet. */
+	spare: boolean;
 	live: LiveSource;
 	/** Counts presented video frames (requestVideoFrameCallback), so pictures redraw only then. */
 	seq: number;
@@ -237,6 +239,13 @@ function letLoad(video: HTMLVideoElement, on: boolean) {
 	if (video.preload !== preload) video.preload = preload;
 }
 
+/** Loads a failed video again, where it stood. */
+function reload(video: HTMLVideoElement) {
+	const time = video.currentTime;
+	video.load();
+	video.currentTime = time;
+}
+
 /** Real milliseconds: a host that plays faster scales `performance.now`, not this. */
 const wall = () => Date.now();
 
@@ -353,6 +362,7 @@ export function createLiveFootage(
 			live,
 			queue: createQueue(),
 			usedAt: wall(),
+			spare: false,
 			seq: 0,
 			want: null,
 			drift: null,
@@ -371,6 +381,10 @@ export function createLiveFootage(
 		return made;
 	}
 
+	function loadAhead(kind: Player['kind'], source: string, time: number): Player {
+		return Object.assign(load(kind, source, time), { spare: true });
+	}
+
 	function unload({ video }: Player) {
 		video.pause();
 		video.removeAttribute('src');
@@ -386,10 +400,12 @@ export function createLiveFootage(
 			stats.drift.push({ at: t, drift: sample, source: p.source });
 	}
 
-	/** Something needs `p` now: it loads on, and stays. */
+	/** Something needs `p` now: it loads on, and stays. One that failed ahead gets another try. */
 	function use(p: Player) {
 		letLoad(p.video, true);
 		p.usedAt = wall();
+		if (p.spare && p.video.error) reload(p.video);
+		p.spare = false;
 	}
 
 	const onScreen = () => players.filter((p) => p.kind === 'screen');
@@ -611,7 +627,7 @@ export function createLiveFootage(
 	function prepare(next: Preload, inUse: Player[], mayLoad: boolean): Player | null {
 		const { kind, source, time } = next;
 		const free = players.find((p) => p.kind === kind && p.source === source && !inUse.includes(p));
-		if (!free) return mayLoad ? load(kind, source, time) : null;
+		if (!free) return mayLoad ? loadAhead(kind, source, time) : null;
 		letLoad(free.video, mayLoad);
 		if (!mayLoad && !holds(free, time)) return null;
 		seekTo(free, time);

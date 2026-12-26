@@ -8,8 +8,13 @@ import {
 	createGrace,
 	footageStretches,
 	GRACE_MS,
+	hasRoom,
+	inside,
+	MAX_AHEAD,
 	needsAt,
 	nextFootage,
+	preloads,
+	ROOM,
 	sameStretches,
 	stocked,
 	supplyOf,
@@ -173,6 +178,47 @@ describe('the footage to load ahead', () => {
 	});
 });
 
+describe('the videos to load ahead', () => {
+	const next = (source: string, frame: number, beside = false) => ({
+		source,
+		frame,
+		left: 50,
+		beside
+	});
+	const using = (source: string, end: number, kind: 'screen' | 'block' = 'screen') => ({
+		kind,
+		source,
+		buffered: [[0, end]] as [number, number][]
+	});
+	const names = (list: ReturnType<typeof preloads>) =>
+		list.map((p) => `${p.kind} ${p.source} ${Math.floor(p.time * fps)}`);
+
+	it('takes the nearest two, never more', () => {
+		const coming = ['a', 'b', 'c', 'd'].map((source, i) => next(source, i * 10));
+		expect(MAX_AHEAD).toBe(2);
+		expect(names(preloads(coming, [], null, fps))).toEqual(['screen a 0', 'screen b 10']);
+		expect(preloads(coming, [], -20, fps)).toHaveLength(2);
+	});
+
+	it('needs none where the video on screen can jump there', () => {
+		const inUse = [using('talk', 10)];
+		expect(preloads([next('talk', 200)], inUse, null, fps)).toEqual([]);
+		expect(names(preloads([next('talk', 300)], inUse, null, fps))).toEqual(['screen talk 300']);
+		expect(names(preloads([next('talk', 200, true)], inUse, null, fps))).toHaveLength(1);
+	});
+
+	it('takes one for a block as far off the picture as the block is now', () => {
+		const inUse = [using('talk', 10), using('talk', 10, 'block')];
+		expect(names(preloads([next('broll', 200)], inUse, -20, fps))).toEqual([
+			'screen broll 200',
+			'block broll 180'
+		]);
+		expect(names(preloads([next('broll', 5)], inUse, -20, fps))[1]).toBe('block broll 0');
+		// The block's own video of the source seeks there itself.
+		expect(names(preloads([next('talk', 300)], inUse, -20, fps))).toEqual(['screen talk 300']);
+	});
+});
+
 describe('which video shows what', () => {
 	const video = (source: string, time: number, onScreen = false) => ({ source, time, onScreen });
 
@@ -272,6 +318,25 @@ describe('whether footage is there', () => {
 		expect(stocked(slow(9, { readyState: 1 }), want(500), fps)).toBe(false);
 		expect(stocked(slow(9, { failed: true }), want(500), fps)).toBe(false);
 		expect(stocked(slow(9, { currentTime: 4 }), want(500), fps)).toBe(false);
+	});
+
+	it('leaves the link to the next videos only with plenty buffered, and until it runs low', () => {
+		const loaded = (seconds: number, over = {}) => video({ buffered: [[0, 5 + seconds]], ...over });
+		const want = (left: number) => ({ time: 5, left });
+		expect(hasRoom(loaded(ROOM.start + 0.1), want(500), false, fps)).toBe(true);
+		// The browser thinks it can play through: not with others on the same link.
+		expect(hasRoom(loaded(ROOM.start - 0.5), want(500), false, fps)).toBe(false);
+		expect(hasRoom(loaded(ROOM.start - 0.5), want(500), true, fps)).toBe(true);
+		expect(hasRoom(loaded(ROOM.stop - 0.5), want(500), true, fps)).toBe(false);
+		expect(hasRoom(loaded(1), want(20), false, fps)).toBe(true);
+		expect(hasRoom(loaded(1, { idle: true }), want(500), false, fps)).toBe(true);
+		expect(hasRoom(loaded(9, { failed: true }), want(500), false, fps)).toBe(false);
+	});
+
+	it('keeps a time inside a proxy that ends before its source', () => {
+		expect(inside({ duration: 19.6 }, 19.64, fps)).toBeCloseTo(19.58);
+		expect(inside({ duration: Infinity }, 19.64, fps)).toBe(19.64);
+		expect(inside({ duration: 19.6 }, -1, fps)).toBe(0);
 	});
 
 	it('measures what is buffered from a time on', () => {

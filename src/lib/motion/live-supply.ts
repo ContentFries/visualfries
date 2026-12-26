@@ -189,6 +189,43 @@ export function nextFootage(stretches: Stretch[], f: number, ahead: number): Nex
 	return [...found.values()];
 }
 
+/** A video to load ahead: for the picture, or for blocks that draw other frames than it does. */
+export type Preload = {
+	kind: 'screen' | 'block';
+	source: string;
+	/** The source second it stands on. */
+	time: number;
+	left: number;
+};
+
+/**
+ * The videos to load ahead for the `coming` footage, nearest first and at most `MAX_AHEAD`: none
+ * where one `inUse` can just jump. `lead` is how many source frames blocks now draw ahead of the
+ * picture (null: none do): they will want the coming footage that far off too.
+ */
+export function preloads(
+	coming: NextFootage[],
+	inUse: { kind: Preload['kind']; source: string; buffered: [number, number][] }[],
+	lead: number | null,
+	fps: number
+): Preload[] {
+	const all = coming.flatMap(({ source, frame, left, beside }): Preload[] => {
+		const using = (kind: Preload['kind']) =>
+			inUse.find((v) => v.kind === kind && v.source === source);
+		const now = using('screen');
+		const jumps = !!now && !beside && bufferedAfter(now.buffered, (frame + 0.5) / fps) !== null;
+		const block = lead !== null && !using('block');
+		// For the picture just inside the frame: the video starts with it at the cut.
+		return [
+			...(jumps ? [] : [{ kind: 'screen' as const, source, time: (frame + 0.02) / fps, left }]),
+			...(block
+				? [{ kind: 'block' as const, source, time: Math.max(0.5, frame + lead + 0.5) / fps, left }]
+				: [])
+		];
+	});
+	return all.slice(0, MAX_AHEAD);
+}
+
 /** A loaded video of a source, as `assignVideos` picks from: where it stands, and if it shows. */
 export type LoadedVideo = { source: string; time: number; onScreen: boolean };
 
@@ -269,7 +306,7 @@ function covers(
 export type Supply = 'there' | 'late' | 'missing';
 
 /** `time` inside the video: a proxy a little shorter than its source has nothing after its end. */
-const inside = (video: VideoSupply, time: number, fps: number) =>
+export const inside = (video: Pick<VideoSupply, 'duration'>, time: number, fps: number) =>
 	Math.max(0, Math.min(time, video.duration - 0.5 / fps));
 
 const atEnd = (video: VideoSupply, fps: number) => video.currentTime >= video.duration - 1 / fps;
@@ -305,6 +342,28 @@ export function stocked(
 
 const enough = (video: VideoSupply) =>
 	video.readyState === 4 || (video.readyState === 3 && video.idle);
+
+/**
+ * Seconds of what plays now that must be buffered before the next videos may load (`start`), and
+ * below which they stop again (`stop`): they share its link, so on a slow one they would drain it.
+ */
+export const ROOM = { start: 4, stop: 2 };
+
+/**
+ * Whether a video that plays now leaves the link to the next ones (`loading`: they load already):
+ * it has enough buffered (see `ROOM`), or all that is left to play, or the browser loads no more.
+ */
+export function hasRoom(
+	video: VideoSupply,
+	want: Pick<VideoNeed, 'time' | 'left'>,
+	loading: boolean,
+	fps: number
+): boolean {
+	if (video.failed) return false;
+	if (video.idle && video.readyState >= 3) return true;
+	const seconds = loading ? ROOM.stop : ROOM.start;
+	return covers(video, inside(video, want.time, fps), want.left, seconds, fps);
+}
 
 const WORST: Supply[] = ['missing', 'late', 'there'];
 

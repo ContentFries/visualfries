@@ -198,10 +198,16 @@ export function copyState(video, ask, picture, fps, playing) {
     const decoded = !video.seeking && video.readyState >= 2;
     return now === 'wait' && playing && near && decoded ? 'ready' : now;
 }
-export function soundStep(playing, sound, clock) {
+/**
+ * How far the sound must get from where it was put before it runs (seconds): after `play()`
+ * Chromium's `currentTime` creeps some 30 ms in the first tenth of a second.
+ */
+export const SOUND_RUNS = 0.035;
+export function soundStep(playing, sound, clock, placed = null) {
     if (!playing || !sound || sound.paused)
         return { kind: 'free' };
-    if (sound.readyState < 3)
+    const runs = placed === null || Math.abs(sound.currentTime - placed) >= SOUND_RUNS;
+    if (sound.readyState < 3 || !runs)
         return { kind: 'hold', time: sound.currentTime };
     return {
         kind: 'follow',

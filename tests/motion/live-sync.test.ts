@@ -215,6 +215,10 @@ describe('the player clock', () => {
 		expect(soundStep(true, sound(), 2.3)).toEqual({ kind: 'follow', jump: 2, sound: 2 });
 		// Buffering: the clock holds at the sound, so it cannot run on to the end without it.
 		expect(soundStep(true, sound({ readyState: 2 }), 2.3)).toEqual({ kind: 'hold', time: 2 });
+		// Put at 2 and not heard yet: it holds there too, until the sound runs.
+		expect(soundStep(true, sound(), 2.03, 2)).toEqual({ kind: 'hold', time: 2 });
+		expect(soundStep(true, sound({ currentTime: 2.03 }), 2.03, 2).kind).toBe('hold');
+		expect(soundStep(true, sound({ currentTime: 2.04 }), 2.03, 2).kind).toBe('follow');
 		expect(soundStep(false, sound(), 2.3)).toEqual({ kind: 'free' });
 		expect(soundStep(true, null, 2.3)).toEqual({ kind: 'free' });
 		expect(soundStep(true, sound({ paused: true }), 2.3)).toEqual({ kind: 'free' });

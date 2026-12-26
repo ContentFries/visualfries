@@ -56,6 +56,24 @@ export declare const MAX_AHEAD = 2;
  * from a transition's side b into the picture).
  */
 export declare function nextFootage(stretches: Stretch[], f: number, ahead: number): NextFootage[];
+/** A video to load ahead: for the picture, or for blocks that draw other frames than it does. */
+export type Preload = {
+    kind: 'screen' | 'block';
+    source: string;
+    /** The source second it stands on. */
+    time: number;
+    left: number;
+};
+/**
+ * The videos to load ahead for the `coming` footage, nearest first and at most `MAX_AHEAD`: none
+ * where one `inUse` can just jump. `lead` is how many source frames blocks now draw ahead of the
+ * picture (null: none do): they will want the coming footage that far off too.
+ */
+export declare function preloads(coming: NextFootage[], inUse: {
+    kind: Preload['kind'];
+    source: string;
+    buffered: [number, number][];
+}[], lead: number | null, fps: number): Preload[];
 /** A loaded video of a source, as `assignVideos` picks from: where it stands, and if it shows. */
 export type LoadedVideo = {
     source: string;
@@ -98,6 +116,8 @@ export type VideoNeed = {
  * that it would run out within the grace a late video gets.
  */
 export type Supply = 'there' | 'late' | 'missing';
+/** `time` inside the video: a proxy a little shorter than its source has nothing after its end. */
+export declare const inside: (video: Pick<VideoSupply, "duration">, time: number, fps: number) => number;
 export declare function supplyOf(video: VideoSupply, want: VideoNeed, fps: number): Supply;
 /** Seconds buffered past the frame wanted before playback goes on, so it does not stutter. */
 export declare const HEADROOM = 1;
@@ -107,6 +127,19 @@ export declare const HEADROOM = 1;
  * browser saying it can play through, or that it loads no more by itself, will do too.
  */
 export declare function stocked(video: VideoSupply, want: Pick<VideoNeed, 'time' | 'left'>, fps: number): boolean;
+/**
+ * Seconds of what plays now that must be buffered before the next videos may load (`start`), and
+ * below which they stop again (`stop`): they share its link, so on a slow one they would drain it.
+ */
+export declare const ROOM: {
+    start: number;
+    stop: number;
+};
+/**
+ * Whether a video that plays now leaves the link to the next ones (`loading`: they load already):
+ * it has enough buffered (see `ROOM`), or all that is left to play, or the browser loads no more.
+ */
+export declare function hasRoom(video: VideoSupply, want: Pick<VideoNeed, 'time' | 'left'>, loading: boolean, fps: number): boolean;
 /** The worst of several supplies; `there` for none. */
 export declare const worstSupply: (supplies: Supply[]) => Supply;
 /** How long footage may be `late` before playback waits for it (ms): a seek in loaded data. */

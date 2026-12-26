@@ -305,9 +305,17 @@ export function copyState(
 }
 
 /**
+ * How far the sound must get from where it was put before it runs (seconds): after `play()`
+ * Chromium's `currentTime` creeps some 30 ms in the first tenth of a second.
+ */
+export const SOUND_RUNS = 0.035;
+
+/**
  * What the clock does about the sound: runs `free` without it (none, paused, ended, refused),
  * `hold`s at the sound's time while it buffers (so the picture cannot run on to the end without
- * it), and `follow`s it while it plays (`jump`: where to set the clock, see `audioCorrection`).
+ * it) or does not run yet from where it was `placed` (see `SOUND_RUNS`: the clock would run ahead
+ * and be set back, over a cut too), and `follow`s it while it plays (`jump`: where to set the
+ * clock, see `audioCorrection`).
  */
 export type SoundStep =
 	| { kind: 'free' }
@@ -317,10 +325,12 @@ export type SoundStep =
 export function soundStep(
 	playing: boolean,
 	sound: { paused: boolean; readyState: number; currentTime: number } | null,
-	clock: number
+	clock: number,
+	placed: number | null = null
 ): SoundStep {
 	if (!playing || !sound || sound.paused) return { kind: 'free' };
-	if (sound.readyState < 3) return { kind: 'hold', time: sound.currentTime };
+	const runs = placed === null || Math.abs(sound.currentTime - placed) >= SOUND_RUNS;
+	if (sound.readyState < 3 || !runs) return { kind: 'hold', time: sound.currentTime };
 	return {
 		kind: 'follow',
 		jump: audioCorrection(clock, sound.currentTime),

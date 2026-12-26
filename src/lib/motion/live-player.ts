@@ -202,6 +202,8 @@ export async function createProgramPlayer(
 	const soundGrace = createGrace();
 	/** When the browser last refused to play the sound (`wall`), null when it did not. */
 	let refusedAt: number | null = null;
+	/** Where the sound was put last, null once it runs from there (see `soundStep`). */
+	let placed: number | null = null;
 	let waiting = false;
 	const waitingListeners = new Set<(waiting: boolean) => void>();
 	const going = () => clock.playing || waiting;
@@ -220,9 +222,10 @@ export async function createProgramPlayer(
 	 */
 	function followSound(perf: number) {
 		const t = clock.at(perf);
-		const step = soundStep(clock.playing, audio, t);
+		const step = soundStep(clock.playing, audio, t, placed);
 		if (step.kind === 'hold') clock.set(step.time, perf);
 		if (step.kind !== 'follow') return step.kind === 'hold';
+		placed = null;
 		if (perf - sampled > 250) {
 			sampled = perf;
 			stats.audio.push({ at: t, offset: t - step.sound });
@@ -246,7 +249,9 @@ export async function createProgramPlayer(
 		const start = performance.now();
 		footage.drawing(jump);
 		scene.seek(f);
-		drawing = scene.draw(f).catch((e) => void (isSuperseded(e) || console.error(e)));
+		drawing = scene.draw(f).catch((e) => {
+			if (!destroyed && !isSuperseded(e)) console.error(e);
+		});
 		const work = performance.now() - start;
 		const skipped = skippedFrames(clock.playing, shown, f);
 		shown = f;
@@ -280,7 +285,11 @@ export async function createProgramPlayer(
 	function standBy(frame: number, perf: number) {
 		if (frame === shown) footage.tick(clock.at(perf), frame, false, true);
 		else footage.stand(frame);
-		if (!starts.pending && footage.ready(frame)) void start();
+		if (!starts.pending && footage.ready(frame)) {
+			// On from the frame it waited for: from before the cut, the old source would show again.
+			if (frame !== shown) clock.set(frame / fps + 0.001, perf);
+			void start();
+		}
 		footage.ahead(frame);
 	}
 
@@ -302,7 +311,7 @@ export async function createProgramPlayer(
 	function render(perf: number) {
 		if (hold) standBy(hold.frame, perf);
 		else playOn(perf);
-		report(starts.pending || soundStep(clock.playing, audio, 0).kind === 'hold');
+		report(starts.pending || soundStep(clock.playing, audio, 0, placed).kind === 'hold');
 	}
 
 	function loop(perf: number) {
@@ -311,11 +320,16 @@ export async function createProgramPlayer(
 	}
 	raf = requestAnimationFrame(loop);
 
+	function placeSound(to: HTMLAudioElement, t: number) {
+		to.currentTime = t;
+		placed = t;
+	}
+
 	/** Starts the sound at `t`; resolves with where it plays, or null when it does not. */
 	async function startSound(t: number) {
 		refusedAt = null;
 		if (!audio || !soundsAt(audio.duration, t)) return null;
-		audio.currentTime = t;
+		placeSound(audio, t);
 		await audio.play().catch(() => {});
 		return audio.paused ? null : audio.currentTime;
 	}
@@ -325,7 +339,7 @@ export async function createProgramPlayer(
 		if (refusedAt === null || wall() - refusedAt < SOUND_RETRY_MS) return;
 		refusedAt = wall();
 		if (!audio || audio.error || !soundsAt(audio.duration, t)) return;
-		audio.currentTime = t;
+		placeSound(audio, t);
 		audio.play().then(
 			() => (refusedAt = null),
 			() => {}
@@ -384,7 +398,7 @@ export async function createProgramPlayer(
 	async function seek(t: number) {
 		const start = performance.now();
 		clock.set(Math.max(0, Math.min(duration - 1 / fps, t)), start);
-		if (audio) audio.currentTime = clock.at(start);
+		if (audio) placeSound(audio, clock.at(start));
 		redraw(start);
 		// The videos jump too, playing as well: `tick` alone would only let them catch up.
 		footage.align(clock.at(start));

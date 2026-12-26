@@ -160,9 +160,16 @@ export declare function copyState(video: VideoState | null, ask: {
     frame: number;
 } | null, fps: number, playing: boolean): 'ready' | 'wait' | 'failed' | 'gone';
 /**
+ * How far the sound must get from where it was put before it runs (seconds): after `play()`
+ * Chromium's `currentTime` creeps some 30 ms in the first tenth of a second.
+ */
+export declare const SOUND_RUNS = 0.035;
+/**
  * What the clock does about the sound: runs `free` without it (none, paused, ended, refused),
  * `hold`s at the sound's time while it buffers (so the picture cannot run on to the end without
- * it), and `follow`s it while it plays (`jump`: where to set the clock, see `audioCorrection`).
+ * it) or does not run yet from where it was `placed` (see `SOUND_RUNS`: the clock would run ahead
+ * and be set back, over a cut too), and `follow`s it while it plays (`jump`: where to set the
+ * clock, see `audioCorrection`).
  */
 export type SoundStep = {
     kind: 'free';
@@ -178,7 +185,7 @@ export declare function soundStep(playing: boolean, sound: {
     paused: boolean;
     readyState: number;
     currentTime: number;
-} | null, clock: number): SoundStep;
+} | null, clock: number, placed?: number | null): SoundStep;
 /**
  * Tokens for starting playback, which waits for the sound: `begin` takes one, `cancel` (pause,
  * destroy) makes every token taken so far stale, so a start that comes back late does nothing.

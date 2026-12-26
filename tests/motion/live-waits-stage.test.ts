@@ -24,8 +24,10 @@ const H = 180;
 const SOURCES = { talk: '0xc01010', broll: '0x10a010', city: '0x1010c0' };
 type Source = keyof typeof SOURCES;
 
+type Cut = { source: Source; in: number; out: number; transition?: object };
+
 /** Program seconds a source is on screen; talk has a jump cut at 1.6. */
-const CUTS: { source: Source; in: number; out: number; transition?: object }[] = [
+const CUTS: Cut[] = [
 	{ source: 'talk', in: 1, out: 2.6 },
 	{ source: 'talk', in: 4, out: 5.4 },
 	{ source: 'broll', in: 8, out: 9.6 },
@@ -34,12 +36,21 @@ const CUTS: { source: Source; in: number; out: number; transition?: object }[] =
 ];
 const JUMP = 1.6;
 const DURATION = 7.8;
+/** A long shot, with the next two sources to load meanwhile. */
+const LONG_SHOT = 5;
+const LONG_CUTS: Cut[] = [
+	{ source: 'talk', in: 1, out: 1 + LONG_SHOT },
+	{ source: 'broll', in: 8, out: 9.6 },
+	{ source: 'city', in: 6, out: 7.6 }
+];
 
 type Link = { bytesPerSecond: number; latency: number };
 /** Slower than the proxies play (about 4 Mb/s): it has to stop for them. */
 const SLOW: Link = { bytesPerSecond: 350_000, latency: 250 };
 /** Fast enough for the picture, but not for a block that needs videos of its own as well. */
 const FAIR: Link = { bytesPerSecond: 1_250_000, latency: 250 };
+/** Twice what one proxy needs, so not enough for the next two to load beside it at will. */
+const DOUBLE: Link = { bytesPerSecond: 1_000_000, latency: 100 };
 const FAST: Link = { bytesPerSecond: Infinity, latency: 2 };
 
 /** The page: the preview's bundle, as a host imports it. */
@@ -101,6 +112,8 @@ type Sample = {
 	picture: string | null;
 	/** The same for the block that draws the footage itself (`<Footage program>`). */
 	block: string | null;
+	/** The sources of the videos in the page. */
+	videos: string[];
 };
 
 type CreatePlayer = (host: HTMLElement, manifest: object, base: string) => Promise<ProgramPlayer>;
@@ -152,7 +165,8 @@ async function openPlayer() {
 			sound: audios[0].currentTime,
 			soundPaused: audios[0].paused,
 			picture: colour(host.querySelector('[data-side=a] .vf-plate canvas:not(.vf-backdrop)')),
-			block: colour(host.querySelector('.pip canvas'))
+			block: colour(host.querySelector('.pip canvas')),
+			videos: Array.from(host.querySelectorAll('video'), (v) => /talk|broll|city/.exec(v.src)![0])
 		});
 	};
 	requestAnimationFrame(sample);
@@ -221,6 +235,10 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 		await writePreview('live', '');
 		// 0.8 s behind the picture: frames the picture's own video does not show.
 		await writePreview('echo', 'offset={-0.8}');
+		// 0.9 s ahead of the picture, past the end of a proxy that ends before its source.
+		await writePreview('early', 'offset={0.9}');
+		await shorten('early', 'talk', 15.7);
+		await writePreview('long', '', LONG_CUTS);
 		server = await serve(dir, () => link);
 		const { chromium } = await import('playwright');
 		browser = await chromium.launch({
@@ -244,8 +262,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 		await page.close();
 	});
 
-	/** Writes the program's live preview with the block's `<Footage program>` drawn with `props`. */
-	async function writePreview(name: string, props: string) {
+	/** Writes a program's live preview with the block's `<Footage program>` drawn with `props`. */
+	async function writePreview(name: string, props: string, cuts = CUTS) {
 		await fs.writeFile(
 			path.join(dir, `${name}.svelte`),
 			`<script>import { Footage } from 'visualfries/motion';</script>
@@ -257,12 +275,29 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 			footage: Object.fromEntries(
 				Object.keys(SOURCES).map((source) => [source, { src: `${source}.mp4` }])
 			),
-			cuts: CUTS,
-			clips: [{ id: 'pip', block: `${name}.svelte`, from: 0.4, until: 7 }]
+			cuts,
+			clips: [{ id: 'pip', block: `${name}.svelte`, from: 0.4, until: 7.6 }]
 		};
 		const file = path.join(dir, `${name}.vf.json`);
 		await fs.writeFile(file, JSON.stringify(project));
 		await writeLivePreview(await loadMotionProject(file), { output: path.join(dir, name) });
+	}
+
+	/** Cuts the proxy of `source` in a preview to `seconds`. */
+	async function shorten(preview: string, source: Source, seconds: number) {
+		const files = await fs.readdir(path.join(dir, preview), { recursive: true });
+		const proxy = path.join(
+			dir,
+			preview,
+			files.find((f) => f.endsWith('.mp4') && path.basename(f).startsWith(source))!
+		);
+		const short = path.join(dir, `short-${source}.mp4`);
+		const args = ['-y', '-loglevel', 'error', '-i', proxy, '-t', String(seconds), '-c', 'copy'];
+		const made = spawnSync('ffmpeg', [...args, '-movflags', '+faststart', short]);
+		if (made.status !== 0) throw new Error(String(made.stderr));
+		// Not written over: the preview's file may be a hard link to the cached proxy.
+		await fs.rm(proxy);
+		await fs.rename(short, proxy);
 	}
 
 	/** Opens the player of `preview` over `on`, stands it on its first frame and presses play. */
@@ -281,11 +316,12 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 	/** Resolves with the samples and waits so far once `until` is true in the page. */
 	async function when(until: 'ended' | 'waiting', timeout: number) {
 		await page.waitForFunction(
-			([what, duration]) => {
+			(what) => {
 				const { player } = (window as unknown as { lab: Lab }).lab;
-				return what === 'waiting' ? player.waiting : !player.playing && player.time > duration;
+				if (what === 'waiting') return player.waiting;
+				return !player.playing && player.time > player.duration - 0.1;
 			},
-			[until, DURATION - 0.1] as const,
+			until,
 			{ timeout }
 		);
 		return seen();
@@ -329,6 +365,26 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('live player on a slow and a fast li
 		const lag = around.map((s) => s.time - s.wall / 1000);
 		expect(spread(lag)).toBeLessThan(0.1);
 		expect(longest(played, wrong('picture'))).toBeLessThan(150);
+		// One video per source on screen and at most two ahead; none kept for the side of the
+		// transition that is over.
+		expect(Math.max(...samples.map((s) => s.videos.length))).toBeLessThanOrEqual(4);
+		const wiped = samples.filter((s) => s.time > 5 && s.time < 6);
+		expect(wiped.length).toBeGreaterThan(0);
+		expect(wiped.every((s) => s.videos.filter((v) => v === 'city').length === 1)).toBe(true);
+	}, 60_000);
+
+	it('does not let the next videos drain the one that plays', async () => {
+		await start(DOUBLE, 'long');
+		const { samples } = await when('ended', 60_000);
+		const inShot = samples.filter((s) => s.waiting && s.time > 0.1 && s.time < LONG_SHOT - 0.1);
+		expect(inShot.map((s) => s.time)).toEqual([]);
+		expect(new Set(samples.map((s) => s.videos.length)).size).toBeGreaterThan(1);
+	}, 90_000);
+
+	it('never waits on a fast link for a block ahead of the picture, past a proxy’s end too', async () => {
+		await start(FAST, 'early');
+		const { waits } = await when('ended', 30_000);
+		expect(waits).toEqual([]);
 	}, 60_000);
 
 	it('waits for a block that needs a video of its own, and gets to the end', async () => {

@@ -325,6 +325,26 @@ describe('live player: waiting for footage', () => {
 		p.destroy();
 	});
 
+	it('never goes back over the cut while the sound is slow to move again', async () => {
+		brollMissing();
+		const { p, waits, drawn, audio } = await playing(3.8);
+		await pass(500, audio);
+		Object.assign(there, loaded);
+		await pass(32);
+		const before = drawn.length;
+		// `play()` has resolved, but nothing is heard yet.
+		audio.started();
+		await pass(150);
+		expect(audio.currentTime).toBeGreaterThanOrEqual(4);
+		expect(p.time).toBeCloseTo(4, 2);
+		await pass(300, audio);
+		const after = drawn.slice(before);
+		expect(after[0]).toBe(100);
+		expect(after).toEqual([...after].sort((a, b) => a - b));
+		expect(waits).toEqual([true, false]);
+		p.destroy();
+	});
+
 	it('goes on without sound the same way', async () => {
 		brollMissing();
 		const { p, waits } = await playing(3.8, false);
@@ -501,7 +521,7 @@ describe('live player: waiting for the sound', () => {
 		expect(waits).toEqual([true]);
 		expect(p.playing).toBe(true);
 		audio.readyState = 4;
-		await pass(32, audio);
+		await pass(64, audio);
 		expect(waits).toEqual([true, false]);
 		p.destroy();
 	});
@@ -512,7 +532,7 @@ describe('live player: waiting for the sound', () => {
 		await pass(400);
 		expect([p.playing, p.waiting]).toEqual([true, true]);
 		FakeAudio.last.started();
-		await pass(32);
+		await pass(64, FakeAudio.last);
 		expect([p.playing, p.waiting]).toEqual([true, false]);
 		p.destroy();
 	});
@@ -578,7 +598,14 @@ describe('live player: what blocks draw', () => {
 		await flush();
 		expect(errors).toHaveBeenCalledTimes(1);
 		expect(footage.drawing).toHaveBeenLastCalledWith(true);
-		errors.mockRestore();
+		// A frame still being drawn when the player goes.
+		let fail = (_e: Error) => {};
+		scene.draw.mockImplementationOnce(() => new Promise<void>((_, no) => (fail = no)));
+		void p.seek(3);
 		p.destroy();
+		fail(new Error('Clip "x": no canvas'));
+		await flush();
+		expect(errors).toHaveBeenCalledTimes(1);
+		errors.mockRestore();
 	});
 });

@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.17.1...visualfries-v0.18.0) (2026-12-26)
+
+
+### Features
+
+* **motion:** the live player waits for footage that has not loaded, and loads the next ahead ([#172](https://github.com/ContentFries/visualfries/issues/172)) ([b8f99e8](https://github.com/ContentFries/visualfries/commit/b8f99e8c09c60098d9793f1d2cd5e3a93eefc5b2))
+
 ## [0.17.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.17.0...visualfries-v0.17.1) (2026-12-14)
 
 

@@ -1,7 +1,7 @@
-import { type FootageMap } from './footage-map.js';
 /**
  * The decisions of the live player (`live-player.ts`, `live-footage.ts`), apart from the page:
- * the program clock, how a proxy video follows it, holds and the next source before a cut.
+ * the program clock, how a proxy video follows it, and how the sound starts and holds it.
+ * Which footage is needed, loaded ahead and waited for: `live-supply.ts`.
  */
 /** Program seconds on a `performance.now()` timeline; the sound pulls it back when it wanders. */
 export type LiveClock = {
@@ -99,18 +99,6 @@ export declare function presentedDrift(mediaTime: number, clockAtDisplay: number
 /** Smooths drift samples: about the last eight frames count. */
 export declare function smoothDrift(previous: number | null, sample: number, weight?: number): number;
 /**
- * True when `source` holds its frame at program frame `f`: the next program frame shows the same
- * source frame (a cut with a hold, a source that ran out), so its video stands still.
- */
-export declare function heldAt(map: FootageMap | null, source: string, f: number): boolean;
-/** Frames ahead the player looks for the next source, to seek its video before the cut. */
-export declare const LOOKAHEAD = 25;
-/** The next other source the picture cuts to within `ahead` frames of `f`, and its first frame. */
-export declare function nextSource(map: FootageMap | null, f: number, ahead?: number): {
-    source: string;
-    frame: number;
-} | null;
-/**
  * How the stage (`w`×`h`) sits in a host box: scaled to fit it whole, centred. A host without a
  * height takes the stage's aspect (`height` is then what the host should be).
  */
@@ -159,6 +147,19 @@ export declare function plateDraw(size: [number, number], shownHeight: string, l
  */
 export declare function pictureCut(source: string, layer: 'plate' | 'subject' | 'clean', packed: boolean): 'plate' | 'subject';
 /**
+ * Whether a block can copy its frame `ask` from the video of the picture on the stage, which
+ * wanted the same frame when it asked. Paused: once the video stands on it. Playing, the picture
+ * has moved on when the video was late: then the frame the picture shows now, so the block stays
+ * with the picture and needs no video of its own. `gone` once the picture shows other footage.
+ */
+export declare function copyState(video: VideoState | null, ask: {
+    source: string;
+    frame: number;
+}, picture: {
+    source: string;
+    frame: number;
+} | null, fps: number, playing: boolean): 'ready' | 'wait' | 'failed' | 'gone';
+/**
  * What the clock does about the sound: runs `free` without it (none, paused, ended, refused),
  * `hold`s at the sound's time while it buffers (so the picture cannot run on to the end without
  * it), and `follow`s it while it plays (`jump`: where to set the clock, see `audioCorrection`).
@@ -181,12 +182,25 @@ export declare function soundStep(playing: boolean, sound: {
 /**
  * Tokens for starting playback, which waits for the sound: `begin` takes one, `cancel` (pause,
  * destroy) makes every token taken so far stale, so a start that comes back late does nothing.
+ * `finish` says whether the token still counts, and ends the start when it does.
  */
 export declare function createStarts(): {
-    begin: () => number;
+    /** A start is under way. */
+    readonly pending: boolean;
+    begin(): number;
     cancel(): void;
-    current: (token: number) => boolean;
+    finish(token: number): boolean;
 };
+/** Whether the sound (`duration` seconds, NaN while unknown) still has something at `t`. */
+export declare const soundsAt: (duration: number, t: number) => boolean;
+/** How long to wait before asking for a sound the browser refused again (ms). */
+export declare const SOUND_RETRY_MS = 1000;
+/** A frame a block asked for that a jump or a cut since then has made useless: not an error. */
+export declare class Superseded extends Error {
+    constructor();
+}
+/** Whether `error` is a `Superseded` ask, or a clip's error around one (`cause`). */
+export declare const isSuperseded: (error: unknown) => boolean;
 /**
  * Runs jobs one after another (one video seeked and drawn per job, so a later job cannot move
  * the video under an earlier one). A job that fails does not stop the ones after it.

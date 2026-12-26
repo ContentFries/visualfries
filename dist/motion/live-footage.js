@@ -1,4 +1,6 @@
-import { alignTo, createQueue, createWaits, drawnAlready, followClock, frameDrift, heldAt, offsetMoved, pictureCut, plateDraw, proxySettled, recentDrift, smoothDrift } from './live-sync.js';
+import { alignTo, copyState, createQueue, createWaits, drawnAlready, followClock, frameDrift, offsetMoved, pictureCut, plateDraw, proxySettled, recentDrift, smoothDrift, Superseded } from './live-sync.js';
+import { AHEAD_SECONDS, assignVideos, bufferedAfter, GRACE_MS, MAX_AHEAD, needsAt, nextFootage, stocked, supplyOf, surplus, worstSupply } from './live-supply.js';
+const NOT_DRAWN = { seq: -1, video: null, source: null, look: '' };
 const VERT = `attribute vec2 p;varying vec2 uv;
 void main(){uv=vec2((p.x+1.)*.5,(1.-p.y)*.5);gl_Position=vec4(p,0.,1.);}`;
 /**
@@ -80,6 +82,15 @@ const videoState = (video) => ({
     currentTime: video.currentTime,
     failed: !!video.error
 });
+const ranges = (t) => Array.from({ length: t.length }, (_, i) => [t.start(i), t.end(i)]);
+const videoSupply = (video) => ({
+    ...videoState(video),
+    buffered: ranges(video.buffered),
+    duration: Number.isFinite(video.duration) ? video.duration : Infinity,
+    idle: video.networkState === video.NETWORK_IDLE
+});
+/** Real milliseconds: a host that plays faster scales `performance.now`, not this. */
+const wall = () => Date.now();
 const loadError = (p) => new Error(`The live proxy of footage "${p.source}" failed to load: ${p.video.error?.message || `media error ${p.video.error?.code}`}.`);
 /** A copy of a video frame (`sourceWidth` of it) at `size`, so later frames cannot change it. */
 function snapshot(image, sourceWidth, sourceHeight, size) {
@@ -117,27 +128,30 @@ const apply = (p, step, stats) => STEPS[step.kind](p, step, stats);
 const MAX_SAMPLES = 15_000;
 /**
  * Footage pictures for `createProgramScene` that play proxy videos instead of loading extracted
- * frames: one video per side and source, kept on the program clock (`tick`), drawn into canvases
- * the scene places, turns and filters like its `<img>` pictures. The subject comes from the
- * packed matte through WebGL. The videos sit hidden in `parent`.
+ * frames: a video per source on screen, kept on the program clock (`tick`), drawn into canvases
+ * the scene places, turns and filters like its `<img>` pictures. A source has a second video
+ * where a transition shows two stretches of it, and while a jump to a part not loaded comes up.
+ * The subject comes from the packed matte through WebGL. The videos sit hidden in `parent`.
+ * `stretches` says which footage the program shows when (`footageStretches`).
  */
-export function createLiveFootage(sources, fps, clockAt, map, parent) {
+export function createLiveFootage(sources, fps, clockAt, stretches, parent) {
     const holder = document.createElement('div');
     holder.style.cssText =
         'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none';
     parent.appendChild(holder);
-    const players = new Map();
+    let players = [];
     let pics = new Map();
+    let asks = [];
+    /** Counts jumps: an ask from before the last one is `Superseded`. */
+    let jumps = 0;
     const stats = { resyncs: 0, drift: [], stalls: 0 };
     let playing = false;
-    const waits = createWaits(requestAnimationFrame, cancelAnimationFrame, () => performance.now());
+    const waits = createWaits(requestAnimationFrame, cancelAnimationFrame, wall);
     /** Draws the subject of a packed frame for `picture` (made on first use). */
     let matte = null;
-    function player(side, source) {
-        const key = `${side}:${source}`;
-        const p = players.get(key);
-        if (p)
-            return p;
+    const timeOf = (frame) => (frame + 0.5) / fps;
+    /** Loads a video of `source` from second `time` on: sought before it has loaded anything. */
+    function load(kind, source, time) {
         const live = sources[source];
         if (!live)
             throw new Error(`No live proxy for footage "${source}".`);
@@ -147,13 +161,15 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
         video.playsInline = true;
         video.preload = 'auto';
         video.src = live.url;
+        video.currentTime = time;
         holder.appendChild(video);
         const made = {
             video,
             source,
-            side,
+            kind,
             live,
             queue: createQueue(),
+            usedAt: wall(),
             seq: 0,
             want: null,
             drift: null,
@@ -169,8 +185,14 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
             video.requestVideoFrameCallback(onFrame);
         };
         video.requestVideoFrameCallback(onFrame);
-        players.set(key, made);
+        players.push(made);
         return made;
+    }
+    function unload({ video }) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        video.remove();
     }
     /** A drift sample of `p` at `now` (ms), `t` the clock when its frame shows. */
     function measured(p, sample, now, t) {
@@ -179,15 +201,40 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
         if (stats.drift.length < MAX_SAMPLES)
             stats.drift.push({ at: t, drift: sample, source: p.source });
     }
+    const onScreen = () => players.filter((p) => p.kind === 'screen');
+    /** The videos that show these source frames, loaded when there is none (see `assignVideos`). */
+    function videosFor(wants) {
+        const loaded = onScreen();
+        const at = wants.map((w) => ({ source: w.source, time: timeOf(w.frame) }));
+        const picked = assignVideos(at, loaded.map((p) => ({ source: p.source, time: p.video.currentTime, onScreen: !!p.want })));
+        const made = new Map();
+        return at.map((w, i) => {
+            const key = `${w.source}:${w.time}`;
+            const p = loaded[picked[i] ?? -1] ?? made.get(key) ?? load('screen', w.source, w.time);
+            made.set(key, p);
+            p.usedAt = wall();
+            return p;
+        });
+    }
+    /** What the stage shows at program frame `frame`, with the videos that show it. */
+    function needed(frame) {
+        const needs = needsAt(stretches, frame).filter((n) => sources[n.source]);
+        const videos = videosFor(needs);
+        return needs.map((need, i) => ({ need, time: timeOf(need.frame), player: videos[i] }));
+    }
     const visible = (pic) => !!pic.want && pic.el.style.display !== 'none';
-    /** What the scene wants of each player at program frame `frame`. */
+    const shownPics = () => [...pics.values()].filter(visible);
+    /** What the scene wants of each video at program frame `frame`. */
     function wants(frame) {
         const wanted = new Map();
-        for (const pic of [...pics.values()].filter(visible)) {
-            const { source, frame: srcFrame } = pic.want;
-            const held = heldAt(map, source, frame);
-            wanted.set(player(pic.side, source), { frame: srcFrame, programFrame: frame, held });
-        }
+        const needs = needsAt(stretches, frame);
+        const shown = shownPics();
+        videosFor(shown.map((pic) => pic.want)).forEach((p, i) => {
+            const pic = shown[i];
+            const held = needs.some((n) => n.side === pic.side && n.held);
+            pic.player = p;
+            wanted.set(p, { frame: pic.want.frame, programFrame: frame, held });
+        });
         return wanted;
     }
     /** Keeps one player on the clock at `t`, or pauses it when nothing on screen wants it. */
@@ -210,20 +257,33 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
     function follow(t, frame) {
         const wanted = wants(frame);
         const now = performance.now();
-        for (const p of players.values())
+        for (const p of onScreen())
             steer(p, wanted.get(p) ?? null, t, now);
     }
     function paintPicture(pic) {
-        const p = player(pic.side, pic.want.source);
+        const p = pic.player;
         if (p.video.readyState < 2)
             return;
         const look = `${pic.look.dim} ${pic.look.blur} ${pic.look.edge} ${pic.el.style.height}`;
         if (drawnAlready(pic.drawn, p.seq, p.video, look))
             return;
         pic.paint(p.video, p.live, pic.look);
-        pic.drawn = { seq: p.seq, video: p.video, look };
+        pic.drawn = { seq: p.seq, video: p.video, source: p.source, look };
+        pic.el.style.visibility = '';
     }
-    const paint = () => [...pics.values()].filter(visible).forEach(paintPicture);
+    /** Hides a picture that has shown another source than wanted for longer than the grace. */
+    function hideOther(pic) {
+        const { source } = pic.drawn;
+        if (source === null || source === pic.want.source || wall() - pic.since < GRACE_MS)
+            return;
+        pic.el.style.visibility = 'hidden';
+        pic.drawn = NOT_DRAWN;
+    }
+    /** Seeks a paused video to `time` unless it stands on that frame or is on its way there. */
+    function seekTo({ video }, time) {
+        if (Math.abs(video.currentTime - time) * fps > 0.51)
+            video.currentTime = time;
+    }
     /** Whether `p`'s video shows source frame `frame` (see `proxySettled`). */
     const shows = (p, frame) => proxySettled(videoState(p.video), { frame, programFrame: 0, held: true }, 0, fps, false);
     function makeMatte() {
@@ -241,28 +301,112 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
         matte.paint(video, live, { dim: 0, blur: 0 });
         return snapshot(matte.el, live.size[0], live.size[1], live.size);
     }
+    /** Polls `state` until it is `ready`; rejects when the footage failed or the ask is `gone`. */
+    const settle = (state, player, what) => waits.until(() => {
+        const now = state();
+        if (now === 'failed')
+            return loadError(player());
+        return now === 'gone' ? new Superseded() : now === 'ready';
+    }, what);
+    /** Source frame `frame` copied from the video of the picture `pic`, which wants it too. */
+    async function fromScreen(pic, source, frame, cut) {
+        const jump = jumps;
+        const video = () => (pic.player?.source === source ? pic.player : null);
+        const state = () => {
+            if (jump !== jumps)
+                return 'gone';
+            const p = video();
+            return copyState(p && videoState(p.video), { source, frame }, visible(pic) ? pic.want : null, fps, playing);
+        };
+        await settle(state, () => pic.player, `Frame ${frame} of footage "${source}"`);
+        return draw(pic.player, cut);
+    }
     /**
-     * Source frame `frame` of `source` for a block: copied from a video on screen that shows it,
-     * else from side `g`, seeked to it. Asks of `g` take turns (seek, wait, copy), so each gets
-     * its own frame.
+     * Source frame `frame` copied from a video only blocks use, sought to it. Its asks take turns
+     * (seek, wait, copy), so each gets its own frame.
+     */
+    async function fromBlockVideo(source, frame, cut) {
+        const own = players.find((x) => x.kind === 'block' && x.source === source);
+        const p = own ?? load('block', source, timeOf(frame));
+        const ask = { player: p, frame, state: 'waiting' };
+        const jump = jumps;
+        asks.push(ask);
+        p.usedAt = wall();
+        const state = () => {
+            p.usedAt = wall();
+            return jump === jumps ? shows(p, frame) : 'gone';
+        };
+        try {
+            return await p.queue.run(async () => {
+                if (jump === jumps)
+                    seekTo(p, timeOf(frame));
+                await settle(state, () => p, `Frame ${frame} of footage "${source}"`);
+                ask.state = 'drawn';
+                return draw(p, cut);
+            });
+        }
+        finally {
+            if (ask.state === 'waiting')
+                ask.state = 'gave up';
+        }
+    }
+    /**
+     * Source frame `frame` of `source` for a block: from a video that shows it already, else from
+     * the picture on the stage when it is on that frame too, else from a video of the blocks' own.
      */
     async function picture(source, frame, layer) {
         const cut = pictureCut(source, layer, sources[source]?.packed ?? false);
-        const shown = ['a', 'b'].map((side) => players.get(`${side}:${source}`));
-        const ready = shown.find((p) => p?.want && shows(p, frame) === 'ready');
-        if (ready)
-            return draw(ready, cut);
-        const p = player('g', source);
-        return p.queue.run(async () => {
-            const time = (frame + 0.5) / fps;
-            if (Math.abs(p.video.currentTime - time) * fps > 0.5)
-                p.video.currentTime = time;
-            await waits.until(() => {
-                const now = shows(p, frame);
-                return now === 'failed' ? loadError(p) : now === 'ready';
-            }, `Frame ${frame} of footage "${source}"`);
-            return draw(p, cut);
+        const there = onScreen().find((p) => p.source === source && shows(p, frame) === 'ready');
+        if (there)
+            return draw(there, cut);
+        const same = shownPics().find((x) => x.want.source === source && x.want.frame === frame);
+        return same ? fromScreen(same, source, frame, cut) : fromBlockVideo(source, frame, cut);
+    }
+    /** Whether the footage of an ask has loaded. Merely late does not count: the block catches up. */
+    const askLoaded = ({ player: p, frame, state }) => state === 'drawn' ||
+        shows(p, frame) === 'ready' ||
+        bufferedAfter(ranges(p.video.buffered), timeOf(frame)) !== null;
+    const askStocked = (ask) => {
+        const { video } = ask.player;
+        const want = { time: video.currentTime, left: Infinity };
+        return ask.state !== 'waiting' && askLoaded(ask) && stocked(videoSupply(video), want, fps);
+    };
+    const isStocked = ({ need, time, player }) => stocked(videoSupply(player.video), { time, left: need.left }, fps);
+    const screenSupply = (frame) => needed(frame).map(({ need, time, player }) => supplyOf(videoSupply(player.video), { ...need, time }, fps));
+    /** Whether `next` needs a video loaded ahead: not when one `inUse` can just jump to it. */
+    function needsVideo(next, inUse) {
+        const now = inUse.find((p) => p.source === next.source);
+        if (!now || next.beside)
+            return true;
+        return bufferedAfter(ranges(now.video.buffered), timeOf(next.frame)) === null;
+    }
+    /**
+     * Stands a video of `next` that is not `inUse` on its first frame, loaded when there is none;
+     * null when that has to load and may not yet.
+     */
+    function prepare(next, inUse, mayLoad) {
+        // Just inside the frame, so the video starts with it when the picture cuts to it.
+        const time = (next.frame + 0.02) / fps;
+        const free = onScreen().find((p) => p.source === next.source && !inUse.includes(p));
+        const inside = !!free && bufferedAfter(ranges(free.video.buffered), time) !== null;
+        if (!inside && !mayLoad)
+            return null;
+        const p = free ?? load('screen', next.source, time);
+        seekTo(p, time);
+        p.usedAt = wall();
+        return p;
+    }
+    /** Unloads the videos nothing needs (see `surplus`). */
+    function unloadSurplus(coming) {
+        const old = players.filter(({ video, source, usedAt }) => {
+            const loading = video.networkState === video.NETWORK_LOADING;
+            const unused = wall() - usedAt;
+            return surplus({ source, time: video.currentTime, loading, unused }, coming, fps);
         });
+        if (!old.length)
+            return;
+        players = players.filter((p) => !old.includes(p));
+        old.forEach(unload);
     }
     return {
         stats,
@@ -275,8 +419,10 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
                 side,
                 layer,
                 want: null,
+                since: 0,
+                player: null,
                 look: { dim: 0, blur: 0 },
-                drawn: { seq: -1, video: null, look: '' },
+                drawn: NOT_DRAWN,
                 paint: layer === 'subject' ? subjectPainter(el) : platePainter(el)
             };
             pics.set(el, pic);
@@ -285,26 +431,57 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
         show(el, source, _frames, frame, _layer, look) {
             const pic = pics.get(el);
             el.style.display = '';
+            if (pic.want?.source !== source)
+                pic.since = wall();
             pic.want = { source, frame };
             // Motion blur is left out of the preview (see `FootagePictures.live`).
             pic.look = look ?? { dim: 0, blur: 0 };
             return null;
         },
-        tick(t, frame, isPlaying) {
+        tick(t, frame, isPlaying, waiting = false) {
             playing = isPlaying;
             follow(t, frame);
-            paint();
+            shownPics().forEach(paintPicture);
+            if (waiting)
+                shownPics().forEach(hideOther);
         },
-        preroll(side, source, frame) {
-            const p = player(side, source);
-            if (p.want || p.video.seeking)
-                return;
-            const target = (frame + 0.02) / fps;
-            if (Math.abs(p.video.currentTime - target) > 0.5 / fps)
-                p.video.currentTime = target;
+        drawing(jump) {
+            asks = [];
+            if (jump)
+                jumps++;
+        },
+        supply(frame) {
+            const blocks = asks.map((ask) => (askLoaded(ask) ? 'there' : 'missing'));
+            return worstSupply([...screenSupply(frame), ...blocks]);
+        },
+        ready: (frame) => needed(frame).every(isStocked) && asks.every(askStocked),
+        stand(frame) {
+            playing = false;
+            const standing = needed(frame);
+            for (const p of onScreen())
+                if (!p.video.paused)
+                    p.video.pause();
+            for (const { player, time } of standing)
+                seekTo(player, time);
+        },
+        ahead(frame) {
+            const now = needed(frame);
+            const inUse = now.map((n) => n.player);
+            // What plays now loads first, then the next, then the one after.
+            let mayLoad = now.every(isStocked);
+            const coming = nextFootage(stretches, frame, AHEAD_SECONDS * fps);
+            const next = coming.filter((n) => sources[n.source] && needsVideo(n, inUse));
+            for (const n of next.slice(0, MAX_AHEAD)) {
+                const p = prepare(n, inUse, mayLoad);
+                const want = { time: timeOf(n.frame), left: n.left };
+                mayLoad &&= !!p && stocked(videoSupply(p.video), want, fps);
+            }
+            for (const { player } of asks)
+                player.usedAt = wall();
+            unloadSurplus(coming);
         },
         align(t) {
-            for (const p of players.values()) {
+            for (const p of onScreen()) {
                 if (!p.want)
                     continue;
                 const time = alignTo(p.video, p.want, t, fps, playing);
@@ -316,7 +493,7 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
             }
         },
         async settled() {
-            const active = [...players.values()].filter((p) => p.want);
+            const active = onScreen().filter((p) => p.want);
             await Promise.all(active.map((p) => waits.until(() => {
                 const now = proxySettled(videoState(p.video), p.want, clockAt(performance.now()), fps, playing);
                 return now === 'failed' ? loadError(p) : now === 'ready';
@@ -325,15 +502,11 @@ export function createLiveFootage(sources, fps, clockAt, map, parent) {
         picture,
         reset(next) {
             pics = new Map();
-            map = next;
+            stretches = next;
         },
         destroy() {
             waits.end();
-            for (const p of players.values()) {
-                p.video.pause();
-                p.video.removeAttribute('src');
-                p.video.load();
-            }
+            players.forEach(unload);
             holder.remove();
         }
     };

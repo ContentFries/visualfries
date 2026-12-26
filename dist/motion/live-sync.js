@@ -1,4 +1,8 @@
-import { footageAt, programFootageAt } from './footage-map.js';
+/**
+ * The decisions of the live player (`live-player.ts`, `live-footage.ts`), apart from the page:
+ * the program clock, how a proxy video follows it, and how the sound starts and holds it.
+ * Which footage is needed, loaded ahead and waited for: `live-supply.ts`.
+ */
 export function createLiveClock() {
     let base = 0;
     let t0 = 0;
@@ -116,35 +120,6 @@ export function smoothDrift(previous, sample, weight = 0.125) {
     return previous === null ? sample : previous + (sample - previous) * weight;
 }
 /**
- * True when `source` holds its frame at program frame `f`: the next program frame shows the same
- * source frame (a cut with a hold, a source that ran out), so its video stands still.
- */
-export function heldAt(map, source, f) {
-    if (!map)
-        return false;
-    const now = footageAt(map, f).find((v) => v.source === source);
-    if (!now)
-        return false;
-    if (now.held)
-        return true;
-    const next = footageAt(map, f + 1).find((v) => v.source === source && v.owner === now.owner);
-    return f + 1 < map.frames && !!next && next.frame === now.frame;
-}
-/** Frames ahead the player looks for the next source, to seek its video before the cut. */
-export const LOOKAHEAD = 25;
-/** The next other source the picture cuts to within `ahead` frames of `f`, and its first frame. */
-export function nextSource(map, f, ahead = LOOKAHEAD) {
-    const now = map ? programFootageAt(map, f) : null;
-    if (!map || !now)
-        return null;
-    for (let k = 1; k <= ahead && f + k < map.frames; k++) {
-        const next = programFootageAt(map, f + k);
-        if (next && next.source !== now.source)
-            return { source: next.source, frame: next.frame };
-    }
-    return null;
-}
-/**
  * How the stage (`w`×`h`) sits in a host box: scaled to fit it whole, centred. A host without a
  * height takes the stage's aspect (`height` is then what the host should be).
  */
@@ -204,6 +179,25 @@ export function pictureCut(source, layer, packed) {
         throw new Error(`Footage "${source}" has no matte in the live preview.`);
     return layer;
 }
+/**
+ * Whether a block can copy its frame `ask` from the video of the picture on the stage, which
+ * wanted the same frame when it asked. Paused: once the video stands on it. Playing, the picture
+ * has moved on when the video was late: then the frame the picture shows now, so the block stays
+ * with the picture and needs no video of its own. `gone` once the picture shows other footage.
+ */
+export function copyState(video, ask, picture, fps, playing) {
+    if (picture?.source !== ask.source)
+        return 'gone';
+    if (!playing && picture.frame !== ask.frame)
+        return 'gone';
+    if (!video)
+        return 'wait';
+    const want = { frame: picture.frame, programFrame: 0, held: true };
+    const now = proxySettled(video, want, 0, fps, false);
+    const near = Math.abs(video.currentTime - wantedTime(want, 0, fps, false)) <= RESYNC;
+    const decoded = !video.seeking && video.readyState >= 2;
+    return now === 'wait' && playing && near && decoded ? 'ready' : now;
+}
 export function soundStep(playing, sound, clock) {
     if (!playing || !sound || sound.paused)
         return { kind: 'free' };
@@ -218,17 +212,44 @@ export function soundStep(playing, sound, clock) {
 /**
  * Tokens for starting playback, which waits for the sound: `begin` takes one, `cancel` (pause,
  * destroy) makes every token taken so far stale, so a start that comes back late does nothing.
+ * `finish` says whether the token still counts, and ends the start when it does.
  */
 export function createStarts() {
     let n = 0;
+    let pending = false;
     return {
-        begin: () => ++n,
+        /** A start is under way. */
+        get pending() {
+            return pending;
+        },
+        begin() {
+            pending = true;
+            return ++n;
+        },
         cancel() {
+            pending = false;
             n++;
         },
-        current: (token) => token === n
+        finish(token) {
+            if (token !== n)
+                return false;
+            pending = false;
+            return true;
+        }
     };
 }
+/** Whether the sound (`duration` seconds, NaN while unknown) still has something at `t`. */
+export const soundsAt = (duration, t) => !Number.isFinite(duration) || t < duration - AUDIO_SLACK;
+/** How long to wait before asking for a sound the browser refused again (ms). */
+export const SOUND_RETRY_MS = 1000;
+/** A frame a block asked for that a jump or a cut since then has made useless: not an error. */
+export class Superseded extends Error {
+    constructor() {
+        super('The picture moved on before this footage frame was drawn.');
+    }
+}
+/** Whether `error` is a `Superseded` ask, or a clip's error around one (`cause`). */
+export const isSuperseded = (error) => error instanceof Superseded || error?.cause instanceof Superseded;
 /**
  * Runs jobs one after another (one video seeked and drawn per job, so a later job cannot move
  * the video under an earlier one). A job that fails does not stop the ones after it.
@@ -272,7 +293,7 @@ export function createPaintOrder() {
  * pending after `timeout` ms rejects (`what` names what it waited for): it never reports done
  * for what is not.
  */
-export function createWaits(schedule, cancel, now, timeout = 5000) {
+export function createWaits(schedule, cancel, now, timeout = 15_000) {
     const pending = new Map();
     let ended = false;
     let next = 0;

@@ -2161,8 +2161,24 @@ and motion blur is left out. It is a preview: the render stays the frame-exact o
 ```js
 const manifest = await (await fetch(url)).json();
 const { createPlayer } = await import(new URL(manifest.bundle, url).href);
-const player = await createPlayer(host, manifest, url); // play, pause, seek(t), onFrame, update, destroy
+// play, pause, seek(t), onFrame, onWaiting, update, destroy; time, playing, waiting
+const player = await createPlayer(host, manifest, url);
+player.onWaiting((waiting) => spinner.toggleAttribute('hidden', !waiting));
 ```
+
+On a slow link the player waits rather than show the wrong picture. When the footage a frame needs
+(the picture's, or a block's own `<Footage>`, `<Subject>` or `clip.picture()`) has not loaded, the
+clock and the sound stop together, and both go on by themselves once about a second of it is
+buffered. A seek inside loaded footage, such as a jump cut, gets 250 ms before playback stops for
+it. `player.waiting` is true meanwhile and `onWaiting(fn)` calls `fn` whenever it changes; `playing`
+stays true, and `pause()` ends the wait for good. A proxy that fails to load keeps the player
+waiting: how long to wait before telling the viewer is up to the page. `seek()` rejects when the
+picture is not there within 15 s.
+
+The player loads the videos of the next two cuts to other footage within 20 program seconds, each
+from the first frame the program needs, once what plays now has loaded; it unloads those the
+program is done with. A block that shows other frames than the picture on screen (`<Footage
+program offset>`), or footage in a program without a cut list, is not loaded ahead, only waited for.
 
 ### Inserts from a program
 

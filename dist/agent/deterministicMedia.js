@@ -183,6 +183,11 @@ const extractFrameSequence = async (options) => {
     const seekMode = options.seekMode ?? 'fast';
     const paddedDurationSec = options.expectedFrameCount / options.fps + 0.5 / options.fps;
     const args = ['-y'];
+    const filters = [`fps=${options.fps}:round=near:start_time=0`];
+    // A JPEG is always read with the BT.601 matrix; ffmpeg alone keeps the video's BT.709 values.
+    if (options.extension === 'jpg') {
+        filters.push('scale=in_color_matrix=auto:out_color_matrix=bt601:out_range=pc');
+    }
     if (seekMode === 'fast') {
         args.push('-ss', options.sourceStartSec.toFixed(6));
     }
@@ -190,7 +195,7 @@ const extractFrameSequence = async (options) => {
     if (seekMode === 'accurate') {
         args.push('-ss', options.sourceStartSec.toFixed(6));
     }
-    args.push('-t', paddedDurationSec.toFixed(6), '-vf', `fps=${options.fps}:round=near:start_time=0`, '-frames:v', String(options.expectedFrameCount), '-vsync', 'cfr', '-start_number', '1');
+    args.push('-t', paddedDurationSec.toFixed(6), '-vf', filters.join(','), '-frames:v', String(options.expectedFrameCount), '-fps_mode', 'cfr', '-start_number', '1');
     if (options.extension === 'jpg') {
         args.push('-q:v', String(options.jpegQualityScale), '-pix_fmt', 'yuvj420p');
     }

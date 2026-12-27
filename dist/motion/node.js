@@ -1423,7 +1423,18 @@ const probeFile = async (file) => ({
  * The probe of a footage's video or matte: the one shipped with the project for a URL (the URL
  * is then never probed), else the project's probe cache, made on first use.
  */
-const footageProbe = (dir, shipped, source) => shipped && isUrl(source) ? Promise.resolve(shipped) : cachedProbe(dir, source, probeFile);
+const footageProbe = async (dir, shipped, source) => shipped && isUrl(source) ? withColour(shipped, source) : cachedProbe(dir, source, probeFile);
+/**
+ * A probe shipped by an older version says nothing of the colours: they are read from the
+ * video's header. Without ffprobe the video counts as an untagged one.
+ */
+async function withColour(probe, source) {
+    if (probe.colour)
+        return probe;
+    const tags = ['-select_streams', 'v:0', '-show_entries', 'stream=color_transfer,color_space'];
+    const read = await ffprobeJson(source, tags).catch(() => null);
+    return { ...probe, colour: sourceColour(read?.streams?.[0] ?? {}) };
+}
 /**
  * Probes every footage video and matte of a project file and, with `write`, saves them beside it
  * as the probes it ships (`probeFileOf`). Run where the videos are files; the same project with

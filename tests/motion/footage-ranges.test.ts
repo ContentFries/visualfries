@@ -187,6 +187,32 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 			expect(frameNumber(fromUrl(url))).toBe(2 * projectFrame);
 		}
 	});
+
+	it('keeps the colours of a BT.709 video in its plates', async () => {
+		// Kept as BT.709 values, a JPEG of this green would read 2D D9 42.
+		const green = [0x20, 0xc0, 0x40];
+		run([
+			...['-f', 'lavfi', '-i', 'color=0x20C040:s=64x64:r=30:d=1'],
+			...['-vf', 'scale=out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709'],
+			...['-qp', '0', path.join(dir, 'green.mp4')]
+		]);
+		await write('green.vf.json', {
+			size: [64, 64],
+			fps: 30,
+			footage: { green: { src: 'green.mp4', margin: 0 } },
+			cuts: [{ source: 'green', in: 0, out: 0.5 }],
+			clips: [{ id: 'a', block: 'b.svelte', from: 0, until: 0.5 }]
+		});
+		const loaded = await loadMotionProject(path.join(dir, 'green.vf.json'));
+		await prepareFootage(loaded, loaded.resolved.clips);
+		const clip = loaded.resolved.clips[0];
+		const url = footageFrameAt(clip.footage!, clip.footageMap!, 'green', 3, 'plate').url;
+		const pixel = run([
+			...['-i', fromUrl(url), '-vf', 'scale=in_color_matrix=bt601,format=rgb24,crop=1:1:32:32'],
+			...['-f', 'rawvideo', 'pipe:1']
+		]);
+		expect(Math.max(...green.map((x, i) => Math.abs(x - pixel[i])))).toBeLessThanOrEqual(3);
+	});
 });
 
 describe('legacy footage cache key', () => {
@@ -194,7 +220,7 @@ describe('legacy footage cache key', () => {
 		// Values computed by the key; a change invalidates every cache. With a matte it was
 		// eb1add80b514 before ranges held masks, then adc9d2f7d5b7 and f9e5c656a73c; without one
 		// 3ac801e86780 and fa45a24795fe. Earlier seeks could hold a neighbouring frame, so none is
-		// reused.
+		// reused. 69eba1356816 and af0ba72bdb64 were plates with shifted colours.
 		const sizes: ([number, number] | null)[] = [
 			[1000, 1700000000000.5],
 			[200, 1700000000001]
@@ -207,7 +233,7 @@ describe('legacy footage cache key', () => {
 				fps: 30,
 				range: { first: 12, last: 345 }
 			})
-		).toBe('69eba1356816');
+		).toBe('327808148124');
 		expect(
 			footageCacheKey({
 				src: '/p/talk.mp4',
@@ -216,6 +242,6 @@ describe('legacy footage cache key', () => {
 				fps: 30,
 				range: { first: 0, last: 0 }
 			})
-		).toBe('af0ba72bdb64');
+		).toBe('6bec927b6abd');
 	});
 });

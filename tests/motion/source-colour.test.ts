@@ -11,7 +11,6 @@ import {
 	hdrToSdr,
 	hdrTransfer,
 	plateColours,
-	proxyColours,
 	sourceColour,
 	type HdrTransfer
 } from '../../src/lib/motion/source-colour.js';
@@ -53,12 +52,16 @@ async function flat(name: string, rgb: Rgb, matrix: string, tags: string, codec:
 	rgb.forEach((x, i) => pixel.writeUInt16LE(Math.round(x * 65535), i * 2));
 	await fs.writeFile(raw, Buffer.concat(Array(64 * 64 * 3).fill(pixel)));
 	const input = ['-f', 'rawvideo', '-pix_fmt', 'rgb48le', '-s', '64x64', '-r', '25', '-i', raw];
-	const vf = `scale=out_color_matrix=${matrix}:out_range=tv,format=${codec[1]}${tags && `,setparams=${tags}`}`;
+	const range = codec[1] === 'yuvj420p' ? 'pc' : 'tv';
+	const yuv = matrix === 'rgb' ? '' : `scale=out_color_matrix=${matrix}:out_range=${range},`;
+	const vf = `${yuv}format=${codec[1]}${tags && `,setparams=${tags}`}`;
 	await ffmpeg(['-y', ...input, '-vf', vf, '-c:v', codec[0], ...codec.slice(2), file]);
 	return file;
 }
 
 const H264 = ['libx264', 'yuv420p', '-qp', '0'];
+const FULL_RANGE = ['libx264', 'yuvj420p', '-qp', '0'];
+const RGB = ['qtrle', 'rgb24'];
 const HEVC = ['libx265', 'yuv420p10le', '-x265-params', 'lossless=1:log-level=error'];
 const near = (a: Rgb, b: Rgb) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
 
@@ -97,15 +100,23 @@ describe('standard range footage', () => {
 		expect(near(await plate(sd), GREEN)).toBeLessThanOrEqual(3);
 	});
 
-	it('keeps a tagged video’s matrix in its proxy and tags an untagged HD one', async () => {
-		const file = await flat('tagged.mp4', signal, 'bt709', 'colorspace=bt709', H264);
-		const made = await proxy(file);
-		expect(near(made.colour, GREEN)).toBeLessThanOrEqual(3);
-		expect(made.tags?.matrix).toBe('bt709');
-		const size: [number, number] = [540, 960];
-		expect(proxyColours({ width: 1080, height: 1920 }, null, size)).toContain('colorspace=bt709');
-		expect(proxyColours({ width: 640, height: 360 }, null, size)).not.toContain('setparams');
-	});
+	it.each([
+		['bt709', 'colorspace=bt709', H264],
+		['bt601', 'colorspace=smpte170m', H264],
+		['bt601', '', H264],
+		['bt709', 'colorspace=bt709:range=pc', FULL_RANGE],
+		['rgb', '', RGB]
+	])(
+		'gives a proxy the colours of a %s video tagged "%s", in BT.709',
+		async (matrix, tags, codec) => {
+			const file = await flat('proxied.mov', signal, matrix, tags, codec);
+			expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(3);
+			const made = await proxy(file);
+			// ffmpeg 7 rounds a matrix change by up to 5; a wrong matrix is 25 off.
+			expect(near(made.colour, GREEN)).toBeLessThanOrEqual(6);
+			expect(made.tags).toEqual({ transfer: 'bt709', matrix: 'bt709' });
+		}
+	);
 });
 
 describe('HDR footage', () => {

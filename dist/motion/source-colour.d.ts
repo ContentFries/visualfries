@@ -45,9 +45,8 @@ export declare function hdrTable(dir: string, video: ColouredVideo): Promise<str
  */
 export declare function plateColours(video: ColouredVideo, table: string | null): string;
 /**
- * Filters that scale frames to a proxy's `width`×`height` (limited range YUV) with the colours a
- * page shows. The video's own matrix is kept with its tags; HDR becomes BT.709; an untagged HD
- * video is tagged, as a page would read its small proxy as BT.601.
+ * Filters that scale frames to a proxy's `width`×`height` in limited range BT.709, tagged: a
+ * page would guess the matrix of an untagged picture this small as BT.601.
  */
 export declare function proxyColours(video: ColouredVideo, table: string | null, [width, height]: [number, number]): string;
 export {};

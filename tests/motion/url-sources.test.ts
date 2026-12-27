@@ -1,8 +1,11 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { ffmpeg, openFootageSource } from '../../src/lib/motion/node.js';
 import { parseMotionProject } from '../../src/lib/motion/timeline.js';
 import { resolveProgram } from '../../src/lib/motion/program.js';
 import { footageMap, intersectRanges } from '../../src/lib/motion/footage-map.js';
@@ -91,6 +94,31 @@ describe('the probe cache', () => {
 		expect(await readShippedProbes(project)).toEqual({});
 		await fs.writeFile(probeFileOf(project), JSON.stringify({ talk: { src: PROBE } }));
 		expect(await readShippedProbes(project)).toEqual({ talk: { src: PROBE } });
+	});
+});
+
+describe('a probe shipped by an older version', () => {
+	it('gets its colour tags from the header of the video', async () => {
+		const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'vf-old-probe-'));
+		const file = path.join(dir, 'hlg.mp4');
+		await ffmpeg([
+			...['-f', 'lavfi', '-i', 'color=gray:s=64x64:r=30:d=0.2', '-pix_fmt', 'yuv420p'],
+			...['-vf', 'setparams=colorspace=bt2020nc:color_trc=arib-std-b67', file]
+		]);
+		const server = createServer(async (_, res) => res.end(await fs.readFile(file)));
+		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+		try {
+			const src = `http://127.0.0.1:${(server.address() as AddressInfo).port}/hlg.mp4`;
+			const open = (shipped: SourceProbe) =>
+				openFootageSource('talk', { src }, dir, 30, { src: shipped });
+			const tags = { transfer: 'arib-std-b67', matrix: 'bt2020nc' };
+			expect((await open(PROBE)).info).toEqual({ ...PROBE, colour: tags });
+			// One that says it, even that there are none, is taken as it is.
+			expect((await open({ ...PROBE, colour: {} })).info.colour).toEqual({});
+		} finally {
+			server.close();
+			await fs.rm(dir, { recursive: true, force: true });
+		}
 	});
 });
 

@@ -80,7 +80,8 @@ describe('proxy encode', () => {
 		const args = proxyArgs({ ...spec, matte: null }, '/o.mp4');
 		expect(args.filter((a) => a === '-i')).toHaveLength(1);
 		expect(args[args.indexOf('-filter_complex') + 1]).toBe(
-			'[0:v]fps=25,scale=960:540:flags=bicubic,format=yuv420p,setsar=1[v]'
+			'[0:v]fps=25,scale=960:540:flags=bicubic:in_color_matrix=bt709:out_color_matrix=bt709:out_range=tv,' +
+				'format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv,setsar=1[v]'
 		);
 	});
 });

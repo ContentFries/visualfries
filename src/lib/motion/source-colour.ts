@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { removeOrphans } from './partials.js';
 
 /**
  * How the colours of a footage video become the colours a page draws. A page is standard dynamic
@@ -133,6 +134,7 @@ export async function hdrTable(dir: string, video: ColouredVideo): Promise<strin
 	const file = path.join(dir, `${transfer}-to-sdr-${CUBE_VERSION}.cube`);
 	if (existsSync(file)) return file;
 	await fs.mkdir(dir, { recursive: true });
+	await removeOrphans(dir, /\.tmp-(\d+)-/);
 	const tmp = `${file}.tmp-${process.pid}-${randomUUID()}`;
 	await fs.writeFile(tmp, hdrCube(transfer));
 	await fs.rename(tmp, file);
@@ -160,12 +162,11 @@ export function plateColours(video: ColouredVideo, table: string | null): string
 		: `scale=in_color_matrix=${sourceMatrix(video)}:${jpeg}`;
 }
 
-const TAG_BT709 = 'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709';
+const BT709 = 'color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv';
 
 /**
- * Filters that scale frames to a proxy's `width`×`height` (limited range YUV) with the colours a
- * page shows. The video's own matrix is kept with its tags; HDR becomes BT.709; an untagged HD
- * video is tagged, as a page would read its small proxy as BT.601.
+ * Filters that scale frames to a proxy's `width`×`height` in limited range BT.709, tagged: a
+ * page would guess the matrix of an untagged picture this small as BT.601.
  */
 export function proxyColours(
 	video: ColouredVideo,
@@ -173,11 +174,8 @@ export function proxyColours(
 	[width, height]: [number, number]
 ): string {
 	const size = `${width}:${height}:flags=bicubic`;
-	if (table)
-		return (
-			`${toneMap(video, table, `${size}:`)},` +
-			`scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,${TAG_BT709}:range=tv`
-		);
-	const untagged = !video.colour?.matrix && isHd(video);
-	return `scale=${size},format=yuv420p${untagged ? `,${TAG_BT709}` : ''}`;
+	const bt709 = `out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=${BT709}`;
+	return table
+		? `${toneMap(video, table, `${size}:`)},scale=${bt709}`
+		: `scale=${size}:in_color_matrix=${sourceMatrix(video)}:${bt709}`;
 }

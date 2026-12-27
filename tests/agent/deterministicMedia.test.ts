@@ -239,6 +239,40 @@ describe.skipIf(!hasFfmpeg)('frames prepared for a chunk from the middle of a sc
 		]);
 	}, 60_000);
 
+	it('keeps the colours of a BT.709 video in its JPEG frames', async () => {
+		// Kept as BT.709 values, a JPEG of this green would read 2D D9 42.
+		const file = path.join(dir, 'green.mp4');
+		const vf = 'scale=out_color_matrix=bt709,format=yuv420p,setparams=colorspace=bt709';
+		const made = spawnSync('ffmpeg', [
+			...['-f', 'lavfi', '-i', `color=0x20C040:s=64x64:r=${FPS}:d=1`],
+			...['-vf', vf, '-qp', '0', file]
+		]);
+		expect(made.status).toBe(0);
+		const { picture } = await prepare('green', {
+			layers: [
+				{
+					id: 'media',
+					components: [
+						clip('green', 0, 1, 0, { source: { url: pathToFileURL(file).href, startAt: 0 } })
+					]
+				}
+			],
+			fromFrame: 0,
+			toFrame: 5
+		});
+		const { stdout } = spawnSync(
+			'ffmpeg',
+			[
+				...['-v', 'error', '-i', 'pipe:0'],
+				...['-vf', 'scale=in_color_matrix=bt601,format=rgb24,crop=1:1:32:32'],
+				...['-f', 'rawvideo', 'pipe:1']
+			],
+			{ input: await picture('green', 2) }
+		);
+		const off = [0x20, 0xc0, 0x40].map((x, i) => Math.abs(x - stdout[i]));
+		expect(Math.max(...off)).toBeLessThanOrEqual(3);
+	}, 60_000);
+
 	it('extracts nothing for media that starts after the chunk, so its missing source does not fail the chunk', async () => {
 		const clips = chunkClips();
 		clips[4] = clip('starts-after', 96, 99, 3, { source: { url: MISSING_SOURCE, startAt: 3 } });

@@ -105,7 +105,10 @@ describe('a probe shipped by an older version', () => {
 			...['-f', 'lavfi', '-i', 'color=gray:s=64x64:r=30:d=0.2', '-pix_fmt', 'yuv420p'],
 			...['-vf', 'setparams=colorspace=bt2020nc:color_trc=arib-std-b67', file]
 		]);
-		const server = createServer(async (_, res) => res.end(await fs.readFile(file)));
+		const server = createServer(async (req, res) => {
+			if (req.url !== '/hlg.mp4') return res.writeHead(404).end();
+			res.end(await fs.readFile(file));
+		});
 		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 		try {
 			const src = `http://127.0.0.1:${(server.address() as AddressInfo).port}/hlg.mp4`;
@@ -115,6 +118,11 @@ describe('a probe shipped by an older version', () => {
 			expect((await open(PROBE)).info).toEqual({ ...PROBE, colour: tags });
 			// One that says it, even that there are none, is taken as it is.
 			expect((await open({ ...PROBE, colour: {} })).info.colour).toEqual({});
+			// Colours nobody can read are no reason to draw wrong ones.
+			const gone = src.replace('hlg', 'gone');
+			await expect(
+				openFootageSource('talk', { src: gone }, dir, 30, { src: PROBE })
+			).rejects.toThrow('visualfries probe');
 		} finally {
 			server.close();
 			await fs.rm(dir, { recursive: true, force: true });

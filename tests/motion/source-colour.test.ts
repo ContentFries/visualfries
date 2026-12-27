@@ -59,6 +59,8 @@ async function flat(name: string, rgb: Rgb, matrix: string, tags: string, codec:
 	return file;
 }
 
+/** `scale` tags the matrix it writes: this takes the tag off again. */
+const UNTAGGED = 'colorspace=unknown';
 const H264 = ['libx264', 'yuv420p', '-qp', '0'];
 const FULL_RANGE = ['libx264', 'yuvj420p', '-qp', '0'];
 const RGB = ['qtrle', 'rgb24'];
@@ -93,17 +95,18 @@ describe('standard range footage', () => {
 		expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(3);
 	});
 
-	it('reads an untagged video as players do: BT.709 from HD on, BT.601 below', async () => {
-		const hd = await flat('hd.mp4', signal, 'bt709', '', H264);
-		expect(near(await plate(hd, { width: 1080, height: 1920 }), GREEN)).toBeLessThanOrEqual(3);
-		const sd = await flat('sd.mp4', signal, 'bt601', '', H264);
-		expect(near(await plate(sd), GREEN)).toBeLessThanOrEqual(3);
+	it('reads an untagged video as Chrome does: BT.709 from 720 lines on, BT.601 below', async () => {
+		const hd = await flat('hd.mp4', signal, 'bt709', UNTAGGED, H264);
+		expect((await probeVideo(hd)).colour).toEqual({});
+		expect(near(await plate(hd, { width: 480, height: 854 }), GREEN)).toBeLessThanOrEqual(3);
+		const sd = await flat('sd.mp4', signal, 'bt601', UNTAGGED, H264);
+		expect(near(await plate(sd, { width: 1080, height: 608 }), GREEN)).toBeLessThanOrEqual(3);
 	});
 
 	it.each([
 		['bt709', 'colorspace=bt709', H264],
 		['bt601', 'colorspace=smpte170m', H264],
-		['bt601', '', H264],
+		['bt601', UNTAGGED, H264],
 		['bt709', 'colorspace=bt709:range=pc', FULL_RANGE],
 		['rgb', '', RGB]
 	])(

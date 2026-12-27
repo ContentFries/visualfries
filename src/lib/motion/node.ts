@@ -1855,18 +1855,42 @@ const probeFile = async (file: string): Promise<SourceProbe> => ({
  * The probe of a footage's video or matte: the one shipped with the project for a URL (the URL
  * is then never probed), else the project's probe cache, made on first use.
  */
-const footageProbe = async (dir: string, shipped: SourceProbe | undefined, source: string) =>
-	shipped && isUrl(source) ? withColour(shipped, source) : cachedProbe(dir, source, probeFile);
+const footageProbe = (dir: string, shipped: SourceProbe | undefined, source: string) =>
+	shipped && isUrl(source) ? Promise.resolve(shipped) : cachedProbe(dir, source, probeFile);
+
+/** Colour tags read for probes shipped without them, by source. */
+const headerColours = new Map<string, Promise<SourceColour>>();
 
 /**
- * A probe shipped by an older version says nothing of the colours: they are read from the
- * video's header. Without ffprobe the video counts as an untagged one.
+ * A probe shipped by an older version says nothing of the colours: they are read once from the
+ * video's header. A header that cannot be read fails the render, or this machine would draw (and
+ * cache) other colours than the ones beside it.
  */
 async function withColour(probe: SourceProbe, source: string): Promise<SourceProbe> {
 	if (probe.colour) return probe;
-	const tags = ['-select_streams', 'v:0', '-show_entries', 'stream=color_transfer,color_space'];
-	const read = await ffprobeJson(source, tags).catch(() => null);
-	return { ...probe, colour: sourceColour(read?.streams?.[0] ?? {}) };
+	const id = sourceId(source);
+	if (!headerColours.has(id)) headerColours.set(id, headerColour(source));
+	try {
+		return { ...probe, colour: await headerColours.get(id) };
+	} catch (error) {
+		headerColours.delete(id);
+		throw error;
+	}
+}
+
+async function headerColour(source: string): Promise<SourceColour> {
+	const entries = 'stream=color_transfer,color_space';
+	const args = ['-rw_timeout', '20000000', '-select_streams', 'v:0', '-show_entries', entries];
+	const read = () => ffprobeJson(source, args);
+	const { streams } = await read()
+		.catch(read)
+		.catch((error) => {
+			throw new Error(
+				`The shipped probe of ${sourceId(source)} is from an older version and its colours could not be read. Make it again (visualfries probe <project> --write).`,
+				{ cause: error }
+			);
+		});
+	return sourceColour(streams?.[0] ?? {});
 }
 
 /**
@@ -2015,7 +2039,7 @@ export async function openFootageSource(
 	for (const file of [src, matte])
 		if (file && !isUrl(file) && !existsSync(file))
 			throw new Error(`Footage "${name}": file not found: ${file}`);
-	const info = await footageProbe(dir, shipped?.src, src);
+	const info = await withColour(await footageProbe(dir, shipped?.src, src), src);
 	let matteVideo: SourceProbe | null = null;
 	if (matte) {
 		const m = await footageProbe(dir, shipped?.matte, matte);

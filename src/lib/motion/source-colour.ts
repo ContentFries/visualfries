@@ -44,15 +44,14 @@ const SCALE_MATRIX: Record<string, string> = {
 	bt2020nc: 'bt2020'
 };
 
-/** Players read an untagged video as BT.709 from HD on, and as BT.601 below. */
-const isHd = ({ width, height }: ColouredVideo) =>
-	Math.max(width, height) >= 1280 || Math.min(width, height) > 576;
+/** Chrome, which plays the previews, reads an untagged video as BT.709 from this height on. */
+const HD_HEIGHT = 720;
 
 function sourceMatrix(video: ColouredVideo): string {
 	const matrix = video.colour?.matrix;
 	if (matrix) return SCALE_MATRIX[matrix] ?? 'auto';
 	if (hdrTransfer(video)) return 'bt2020';
-	return isHd(video) ? 'bt709' : 'bt601';
+	return video.height >= HD_HEIGHT ? 'bt709' : 'bt601';
 }
 
 // ---------------------------------------------------------------- HDR

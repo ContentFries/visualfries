@@ -220,6 +220,12 @@ export declare function matteLayout(ranges: readonly FrameRange[], total: number
     gap: number;
 })[];
 /**
+ * Encoder options for a keyframe every second of a matte. A render that draws one chunk seeks
+ * into the matte (over HTTP in the cloud) and decodes from the keyframe before: x264's default
+ * of one every 250 frames made a 1 s chunk decode up to 10 s of matte.
+ */
+export declare const keyframeEverySecond: (fps: number) => string[];
+/**
  * Makes a full-length matte of `input` that covers `ranges` in whole blocks (black, no subject,
  * elsewhere) and writes its ranges file next to it (see `MatteRangesFile`), so `check` and
  * `render` know which frames it covers. Each block's mask is cached in `cacheDir`: running it

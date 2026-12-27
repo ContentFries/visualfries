@@ -179,7 +179,7 @@ export type ProgramSegment = {
     items: string[];
     hash: string;
     /**
-     * The segment cut on the chunk grid (see `chunkSpans`), in order; a segment inside one chunk
+     * The segment cut at the chunk starts (see `chunkSpans`), in order; a segment inside one chunk
      * is one part with the segment's id. Each hash covers only what its frames show.
      */
     parts: SegmentPart[];

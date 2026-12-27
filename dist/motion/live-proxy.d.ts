@@ -1,6 +1,7 @@
 import type { FrameRange } from './footage-map.js';
 import type { SubjectBox } from './resolve.js';
 import type { LiveRange } from './live-manifest.js';
+import { type ColouredVideo } from './source-colour.js';
 /**
  * The decisions of `writeLivePreview` (`live-node.ts`) apart from the files: proxy sizes and
  * encodes, their cache keys, and the relative names the preview folder gives project files.
@@ -8,7 +9,7 @@ import type { LiveRange } from './live-manifest.js';
 /** Longest side of a proxy picture: a 1920×1080 source becomes 960×540 (1920×540 packed). */
 export declare const PROXY_LONGEST = 960;
 /** Raise when the proxy encode changes, so cached proxies are made again. */
-export declare const PROXY_VERSION = 1;
+export declare const PROXY_VERSION = 2;
 /** Frames between keyframes: a seek decodes at most this many. */
 export declare const PROXY_GOP = 12;
 /** The proxy picture size of a `width`×`height` source: its aspect, longest side `longest`. */
@@ -21,8 +22,13 @@ export type ProxySpec = {
     fps: number;
     total: number;
     size: [number, number];
+    /** The source as probed: its size and colour tags. */
+    info: ColouredVideo;
+    /** The table that tone maps an HDR source (`hdrTable`); null for one in standard range. */
+    table: string | null;
 };
-export declare function proxyCacheKey(spec: ProxySpec): string;
+/** The source's file decides its colours, so they are not in the key. */
+export declare function proxyCacheKey(spec: Omit<ProxySpec, 'info' | 'table'>): string;
 /**
  * ffmpeg arguments of one proxy: every source frame at the project rate (frame n of the proxy is
  * source frame n, as `extract` numbers them), the picture alone or picture|matte side by side

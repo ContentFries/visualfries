@@ -12,6 +12,7 @@ import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
 import { assertMatteCovers } from './matte-project.js';
+import { timings } from './render-timings.js';
 /**
  * `render --export video`: the whole program as one video. Each chunk of the grid (see
  * `programChunks`) is drawn part by part on pages of its segments and encoded once, with the
@@ -26,10 +27,18 @@ import { assertMatteCovers } from './matte-project.js';
 const require = createRequire(import.meta.url);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 /**
- * A chunk's encode: the final video settings, each chunk a file of its own that starts on a
- * keyframe, so chunks join by stream copy. No `+faststart` here: the joined video gets it.
+ * Program chunks trade a little of the clips' quality for speed: crf 17 at preset faster is
+ * visually lossless for screen graphics over footage, at about half the encode time and two
+ * thirds the size of crf 14 at the default preset. Clips and inserts keep crf 14: they render
+ * byte for byte as before.
  */
-const CHUNK_ENCODE = H264_FINAL.filter((a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags');
+const CHUNK_QUALITY = { '-crf': '17', '-preset': 'faster' };
+/**
+ * A chunk's encode: the final video settings at the chunk quality, each chunk a file of its own
+ * that starts on a keyframe, so chunks join by stream copy. No `+faststart` here: the joined
+ * video gets it.
+ */
+const CHUNK_ENCODE = H264_FINAL.filter((a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags').map((a, i, all) => CHUNK_QUALITY[all[i - 1]] ?? a);
 /**
  * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV
  * tagged BT.601, so its frames take a second matrix conversion on the way to BT.709: accurate
@@ -48,15 +57,15 @@ async function programChunkCache(loaded, opts) {
         throw new Error(`--capture must be png or jpeg, got ${opts.capture}.`);
     if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
         throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
-    const { program } = await motionProgram(loaded, {
+    const { program } = await timings.time('program', () => motionProgram(loaded, {
         format: opts.format,
         excerpt: opts.excerpt,
         chunkSeconds: opts.chunkSeconds,
         // A dry run only names the chunks: it leaves the project folder as it is.
         write: !opts.dryRun
-    });
+    }));
     assertProgramRenders(program);
-    await assertMatteCovers(loaded, program, { format: opts.format });
+    await timings.time('matte check', () => assertMatteCovers(loaded, program, { format: opts.format }));
     const [w, h] = program.format.size;
     if (w % 2 || h % 2)
         throw new Error(`Format ${program.format.name} must have even dimensions for H.264; use an even width and height.`);
@@ -67,7 +76,7 @@ async function programChunkCache(loaded, opts) {
         await removeOrphans(cacheDir, /\.(?:partial|concat)-(\d+)-[^/]*\.(?:mkv|mp4|txt)$/);
     }
     const capture = opts.capture ?? 'png';
-    const engine = await engineHash(opts.invalidate, capture);
+    const engine = await timings.time('engine hash', () => engineHash(opts.invalidate, capture));
     const chunks = program.chunks.map((c) => {
         const cached = path.join(cacheDir, `${c.hash}-${engine}.mp4`);
         return {
@@ -383,7 +392,7 @@ async function renderChunks(browser, bundle, program, todo, opts) {
             u.file
         ]);
         const open = async () => {
-            const page = await take(segment);
+            const page = await timings.time(`page open ${segment.id}`, () => take(segment));
             mode = page.mode;
             return {
                 // Pipe frames count from 0; the page takes program frames.
@@ -396,9 +405,10 @@ async function renderChunks(browser, bundle, program, todo, opts) {
                 }
             };
         };
-        await pipeFrames(part.frames, Math.min(pages, part.frames), open, sink, {
+        await timings.time(`frames ${c.id}`, () => pipeFrames(part.frames, Math.min(pages, part.frames), open, sink, {
             signal: abort.signal
-        });
+        }), `${part.frames} frames, ${Math.min(pages, part.frames)} pages, encode included`);
+        timings.frames();
         const rest = left.get(part.segment) - 1;
         left.set(part.segment, rest);
         if (!rest)

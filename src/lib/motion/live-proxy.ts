@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import type { FrameRange } from './footage-map.js';
 import type { SubjectBox } from './resolve.js';
 import type { LiveRange } from './live-manifest.js';
+import { proxyColours, type ColouredVideo } from './source-colour.js';
 
 /**
  * The decisions of `writeLivePreview` (`live-node.ts`) apart from the files: proxy sizes and
@@ -12,7 +13,7 @@ import type { LiveRange } from './live-manifest.js';
 /** Longest side of a proxy picture: a 1920×1080 source becomes 960×540 (1920×540 packed). */
 export const PROXY_LONGEST = 960;
 /** Raise when the proxy encode changes, so cached proxies are made again. */
-export const PROXY_VERSION = 1;
+export const PROXY_VERSION = 2;
 /** Frames between keyframes: a seek decodes at most this many. */
 export const PROXY_GOP = 12;
 
@@ -36,9 +37,14 @@ export type ProxySpec = {
 	fps: number;
 	total: number;
 	size: [number, number];
+	/** The source as probed: its size and colour tags. */
+	info: ColouredVideo;
+	/** The table that tone maps an HDR source (`hdrTable`); null for one in standard range. */
+	table: string | null;
 };
 
-export function proxyCacheKey(spec: ProxySpec): string {
+/** The source's file decides its colours, so they are not in the key. */
+export function proxyCacheKey(spec: Omit<ProxySpec, 'info' | 'table'>): string {
 	const { src, matte, sizes, fps, total, size } = spec;
 	return createHash('sha1')
 		.update(JSON.stringify({ src, matte, sizes, fps, total, size, v: PROXY_VERSION }))
@@ -55,7 +61,7 @@ export function proxyCacheKey(spec: ProxySpec): string {
 export function proxyArgs(spec: ProxySpec, output: string): string[] {
 	const { src, matte, fps, total } = spec;
 	const [w, h] = spec.size;
-	const picture = `[0:v]fps=${fps},scale=${w}:${h}:flags=bicubic,setsar=1,format=yuv420p`;
+	const picture = `[0:v]fps=${fps},${proxyColours(spec.info, spec.table, spec.size)},setsar=1`;
 	const graph = matte
 		? `${picture}[c];[1:v]fps=${fps},scale=${w}:${h}:flags=bicubic,format=gray,tpad=stop_mode=clone:stop_duration=2,setsar=1,format=yuv420p[m];[c][m]hstack=inputs=2[v]`
 		: `${picture}[v]`;

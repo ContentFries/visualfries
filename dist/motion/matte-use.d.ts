@@ -28,8 +28,9 @@ export type MatteReadOptions = {
 };
 type Program = Pick<ResolvedProgram, 'fps' | 'frames' | 'format' | 'background' | 'sources' | 'cuts' | 'shots' | 'clips' | 'transitions' | 'excerpt'>;
 /**
- * Whether a clip's props name the subject or the clean plate (`"layer": "subject"` handed to a
- * block that passes it on to `<Footage>`). Any mention counts, as in a block's files.
+ * Whether a clip's props name the subject or the clean plate as a value (`"layer": "subject"`
+ * handed to a block that passes it on to `<Footage>`), at any depth. A prop that is only called
+ * `subject` (of an e-mail) or a text with the word in it does not.
  */
 export declare const propsReadSubject: (props: unknown) => boolean;
 /**
@@ -37,6 +38,22 @@ export declare const propsReadSubject: (props: unknown) => boolean;
  * drawing one frame of such a shot takes the subject of all of its frames.
  */
 export declare function wholeShotReads(program: Program): Set<string>;
+/**
+ * The shots that frame by a measure taken over all of their frames (the one head size of
+ * `shotHead`, how high the head gets in `shotTop`), by id: drawing one frame of such a shot takes
+ * the subject of every frame of it. Found like `framingReads` finds the frames that follow the
+ * subject: each frame is laid out for a few made-up measures, and a shot whose layout changes
+ * with them reads them. A shot with `headroom` always counts (it backs off for a head taller
+ * than any made-up one). A shot that only follows the subject frame by frame (`behind` and its
+ * word slot) reads the frames it shows and no others.
+ */
+export declare function wholeShotMeasures(program: Program): Set<string>;
+/**
+ * Source frames on each side of a read that the subject's measures reach: the smoothing window,
+ * twice over when a shot keeps the head in (how high the head gets is a smoothed low percentile
+ * of tops already taken over a window, see `headTopOf` in framing.ts).
+ */
+export declare function smoothReach(program: Pick<Program, 'fps' | 'shots'>): number;
 /**
  * Source frames each matte is read at, by footage name (only footage with a matte), as sorted
  * inclusive ranges in source frames at the project rate. Frames around each read that the

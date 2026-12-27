@@ -22,7 +22,9 @@ const spec: ProxySpec = {
 	],
 	fps: 25,
 	total: 1205,
-	size: [960, 540]
+	size: [960, 540],
+	info: { width: 1920, height: 1080, colour: { matrix: 'bt709' } },
+	table: null
 };
 const box = (x: number) => ({ x, y: 0, width: 1, height: 1, headX: 0, headY: 0 });
 
@@ -78,7 +80,7 @@ describe('proxy encode', () => {
 		const args = proxyArgs({ ...spec, matte: null }, '/o.mp4');
 		expect(args.filter((a) => a === '-i')).toHaveLength(1);
 		expect(args[args.indexOf('-filter_complex') + 1]).toBe(
-			'[0:v]fps=25,scale=960:540:flags=bicubic,setsar=1,format=yuv420p[v]'
+			'[0:v]fps=25,scale=960:540:flags=bicubic,format=yuv420p,setsar=1[v]'
 		);
 	});
 });

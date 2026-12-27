@@ -19,7 +19,7 @@ export type SourceProbe = VideoInfo & {
 export type ShippedProbes = Record<string, { src?: SourceProbe; matte?: SourceProbe }>;
 
 /** Raise it when a probe measures something else: every cached probe is then made again. */
-const VERSION = 1;
+const VERSION = 2;
 
 /**
  * The file of probes a project ships beside it: `talk.vf.json` → `talk.probe.json`. A footage

@@ -70,6 +70,7 @@ import { END_CARD_BLOCK, type ExcerptFootage } from './excerpt.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import type { StageSegment } from './segments.js';
 import { isUrl, sourceId } from './source.js';
+import { hdrTable, plateColours, sourceColour, type SourceColour } from './source-colour.js';
 import {
 	cachedProbe,
 	probeFileOf,
@@ -1711,6 +1712,8 @@ export type VideoInfo = {
 	seekable: boolean;
 	/** Seconds from the file's start to the first frame (the sound often starts first). */
 	start: number;
+	/** The colour tags of the stream; not in probes older versions made. */
+	colour?: SourceColour;
 };
 
 /** What `frameWindow` needs to know of a video. */
@@ -1800,7 +1803,7 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 		'-select_streams',
 		'v:0',
 		'-show_entries',
-		'stream=width,height,r_frame_rate,time_base,start_time:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
+		'stream=width,height,r_frame_rate,time_base,start_time,color_transfer,color_space:stream_side_data=rotation:stream_tags=rotate:format=format_name,start_time'
 	]);
 	const stream = info.streams?.[0];
 	if (!stream) throw new Error(`No video stream in ${file}`);
@@ -1837,7 +1840,8 @@ export async function probeVideo(file: string): Promise<VideoInfo> {
 			/\b(?:mp4|mov)\b/.test(String(info.format?.format_name)) &&
 			Number(info.format?.start_time) === 0 &&
 			start >= 0,
-		start: start > 0 ? start : 0
+		start: start > 0 ? start : 0,
+		colour: sourceColour(stream)
 	};
 }
 
@@ -1915,7 +1919,8 @@ function edgeFrame(clips: ResolvedClip[], startFrame: number, total: number) {
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
  * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
  * extracted by earlier seeks could hold a neighbouring frame (`-ss first/fps` at 29.97 over
- * 30000/1001), so none of them is reused.
+ * 30000/1001), so none of them is reused. `colour`: plates made before it kept the video's own
+ * matrix and HDR curve, which a JPEG cannot say, and showed other colours than the video.
  */
 export function footageCacheKey(input: {
 	src: string;
@@ -1937,6 +1942,7 @@ export function footageCacheKey(input: {
 				range,
 				boxes: 1,
 				seek: 3,
+				colour: 1,
 				...(matte ? { masks: 1 } : {})
 			})
 		)
@@ -2323,7 +2329,8 @@ async function extractFootageRange(
 		try {
 			const count = range.last - range.first + 1;
 			const window = frameWindow(range, fps, info);
-			const pick = `fps=${fps},${window.pick},setpts=PTS-STARTPTS`;
+			const table = await hdrTable(path.join(projectDir, '.visualfries', 'colour'), info);
+			const pick = `fps=${fps},${window.pick},setpts=PTS-STARTPTS,${plateColours(info, table)}`;
 			const what = `${count} frames, ${range.first}–${range.last}`;
 			const plate = () =>
 				ffmpeg([

@@ -25,6 +25,10 @@ export type FrameResult = {
     t: number;
     image?: string;
     paintMs: number;
+    /** Drawing the stage into the capture canvas (html-in-canvas mode). */
+    drawMs?: number;
+    /** Encoding the capture canvas into the data URL. */
+    encodeMs?: number;
     mode: CaptureMode;
 };
 export type CaptureMode = 'html-in-canvas' | 'dom';

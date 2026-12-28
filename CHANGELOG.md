@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.0...visualfries-v0.18.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **motion:** footage keeps its colours, and HDR video is tone mapped ([#174](https://github.com/ContentFries/visualfries/issues/174)) ([f4e18e4](https://github.com/ContentFries/visualfries/commit/f4e18e4abfba871d5da14c05cb14fca56d77709d))
+
 ## [0.18.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.17.1...visualfries-v0.18.0) (2026-12-26)
 
 

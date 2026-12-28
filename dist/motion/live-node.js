@@ -10,6 +10,7 @@ import { segmentStage, wholeProgram } from './segments.js';
 import { LIVE_MANIFEST_VERSION, liveFootageFrames } from './live-manifest.js';
 import { assetNames, liveAudio, liveRanges, proxyArgs, proxyCacheKey, proxyLine, proxySize, relativeUrls } from './live-proxy.js';
 import { removeOrphans } from './partials.js';
+import { hdrTable } from './source-colour.js';
 const ORIGIN = new URL(originUrl('/')).origin;
 /** The entry of the player bundle: the blocks and `createPlayer(host, manifest, base)`. */
 function playerEntry(loaded, clips) {
@@ -60,7 +61,9 @@ async function proxyOf(loaded, source, fps) {
         sizes: source.sizes,
         fps,
         total: source.total,
-        size
+        size,
+        info: source.info,
+        table: await hdrTable(path.join(loaded.dir, '.visualfries', 'colour'), source.info)
     };
     const cache = path.join(loaded.dir, '.visualfries', 'live');
     const file = path.join(cache, `${source.name}-${proxyCacheKey(spec)}.mp4`);

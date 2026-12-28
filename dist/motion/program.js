@@ -11,7 +11,7 @@ import { END_CARD_BLOCK, sliceProgram } from './excerpt.js';
 import { micro, programEnd, resolveCutList, soundEnd, soundLength } from './cutlist.js';
 import { sha1 } from './sha1.js';
 import { footageMap } from './footage-map.js';
-import { CHUNK_SECONDS, chunkSpans, keyStates, programChunks } from './chunks.js';
+import { CHUNK_SECONDS, chunkSpans, chunkStarts, keyStates, programChunks } from './chunks.js';
 import { AWAY_ENTER, AWAY_EXIT, awayDecisions, awayLooks, defaultMorph, SHOT_MODULES, shotAt, shotEvents, shotLayout, shotModule } from './shots/index.js';
 import { clipShowRange, stagedCuts, stagedShots } from './segments.js';
 import { parseEase } from './ease.js';
@@ -185,7 +185,7 @@ export function resolveProgram(project, given, opts = {}) {
         words: cutList.words ?? [],
         events,
         audio,
-        ...withChunks(resolveSegments(base, project, undefined, chunkSeconds), frames, fps, chunkSeconds),
+        ...withChunks(base, project, undefined, chunkSeconds),
         diagnostics,
         ...(excerpts ? { excerpts } : {})
     };
@@ -206,7 +206,7 @@ function sliceExcerpt(whole, ctx) {
     const hold = range.end ? { from: range.frames, clips: [range.end.clip] } : undefined;
     return {
         ...sliced,
-        ...withChunks(resolveSegments(sliced, project, { hold, footage: sliced.excerpt?.footage }, chunkSeconds), sliced.frames, project.fps, chunkSeconds)
+        ...withChunks(sliced, project, { hold, footage: sliced.excerpt?.footage }, chunkSeconds)
     };
 }
 /** Anchors of the program: against its words, beats and the events of its clips. */
@@ -378,11 +378,12 @@ function warnUnaskedEndCards(project, inputs, excerpts, asked, format, diagnosti
                 diagnostics.push({ ...d, level: 'warning', item: d.item ?? e.id });
     }
 }
-/** Segments and the chunks of the grid made of their parts. */
-const withChunks = (segments, frames, fps, seconds) => ({
-    segments,
-    chunks: programChunks(segments, frames, fps, seconds)
-});
+/** The program's segments and the chunks made of their parts (see `chunkStarts`). */
+function withChunks(program, project, excerpt, seconds) {
+    const starts = chunkStarts(program.frames, program.fps, seconds, program.shots.map((s) => s.startFrame));
+    const segments = resolveSegments(program, project, excerpt, starts);
+    return { segments, chunks: programChunks(segments, program.frames, starts) };
+}
 /** The excerpt `id` of the project; an unknown id or a project without a program throws. */
 function excerptSpec(project, id) {
     if (!isProgramProject(project))
@@ -1681,7 +1682,7 @@ export function propFiles(props) {
  * shots and transitions, fonts, styles), so it changes exactly when its pixels may. An
  * excerpt's `hold` (its end card over the held last frame) is hashed with the segment it is in.
  */
-function resolveSegments(program, project, excerpt, chunkSeconds) {
+function resolveSegments(program, project, excerpt, starts) {
     const hold = excerpt?.hold;
     const inWindow = (frame) => program.transitions.some((t) => t.startFrame < frame && frame < endOf(t));
     // Inside the frames, and before an end card (whose page holds the frame before it): an
@@ -1839,7 +1840,7 @@ function resolveSegments(program, project, excerpt, chunkSeconds) {
         if (span.frames <= 0)
             continue;
         const id = `seg${segments.length + 1}`;
-        const parts = chunkSpans(span, program.fps, chunkSeconds);
+        const parts = chunkSpans(span, starts);
         segments.push({
             id,
             ...span,

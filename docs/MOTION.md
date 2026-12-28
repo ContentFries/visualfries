@@ -2153,7 +2153,8 @@ A proxy has every frame of its footage at the project rate, its longest side 960
 every 12 frames; with a matte, the picture and the matte side by side in one frame (1920×540
 for 1080p footage), so the cut-out is never a frame off its picture. Proxies and the subject
 boxes are cached in `.visualfries/live/` by source, matte and frame rate: another revision of
-the same program costs a bundle and a mix. The page draws the same scene as `render` on one
+the same program costs a bundle and a mix. HDR footage (HLG, as phones record it, or PQ) is tone
+mapped to BT.709 in proxies and in the plates of a render alike. The page draws the same scene as `render` on one
 clock (the sound's while it plays), with the proxies for the footage: the room's dim and blur
 and the subject's edge are drawn by the player (WebGL and a 2D canvas) instead of SVG filters,
 and motion blur is left out. It is a preview: the render stays the frame-exact output.

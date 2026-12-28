@@ -42,6 +42,7 @@ import {
 	type ProxySpec
 } from './live-proxy.js';
 import { removeOrphans } from './partials.js';
+import { hdrTable } from './source-colour.js';
 
 /**
  * `visualfries live`: a folder a page plays the program from in real time (see `LiveManifest`
@@ -130,7 +131,9 @@ async function proxyOf(loaded: LoadedMotionProject, source: FootageSource, fps: 
 		sizes: source.sizes,
 		fps,
 		total: source.total,
-		size
+		size,
+		info: source.info,
+		table: await hdrTable(path.join(loaded.dir, '.visualfries', 'colour'), source.info)
 	};
 	const cache = path.join(loaded.dir, '.visualfries', 'live');
 	const file = path.join(cache, `${source.name}-${proxyCacheKey(spec)}.mp4`);

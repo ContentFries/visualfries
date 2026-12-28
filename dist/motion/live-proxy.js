@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { proxyColours } from './source-colour.js';
 /**
  * The decisions of `writeLivePreview` (`live-node.ts`) apart from the files: proxy sizes and
  * encodes, their cache keys, and the relative names the preview folder gives project files.
@@ -7,7 +8,7 @@ import { createHash } from 'node:crypto';
 /** Longest side of a proxy picture: a 1920×1080 source becomes 960×540 (1920×540 packed). */
 export const PROXY_LONGEST = 960;
 /** Raise when the proxy encode changes, so cached proxies are made again. */
-export const PROXY_VERSION = 1;
+export const PROXY_VERSION = 2;
 /** Frames between keyframes: a seek decodes at most this many. */
 export const PROXY_GOP = 12;
 const even = (n) => Math.max(2, 2 * Math.round(n / 2));
@@ -16,6 +17,7 @@ export function proxySize(width, height, longest = PROXY_LONGEST) {
     const scale = Math.min(1, longest / Math.max(width, height));
     return [even(width * scale), even(height * scale)];
 }
+/** The source's file decides its colours, so they are not in the key. */
 export function proxyCacheKey(spec) {
     const { src, matte, sizes, fps, total, size } = spec;
     return createHash('sha1')
@@ -32,7 +34,7 @@ export function proxyCacheKey(spec) {
 export function proxyArgs(spec, output) {
     const { src, matte, fps, total } = spec;
     const [w, h] = spec.size;
-    const picture = `[0:v]fps=${fps},scale=${w}:${h}:flags=bicubic,setsar=1,format=yuv420p`;
+    const picture = `[0:v]fps=${fps},${proxyColours(spec.info, spec.table, spec.size)},setsar=1`;
     const graph = matte
         ? `${picture}[c];[1:v]fps=${fps},scale=${w}:${h}:flags=bicubic,format=gray,tpad=stop_mode=clone:stop_duration=2,setsar=1,format=yuv420p[m];[c][m]hstack=inputs=2[v]`
         : `${picture}[v]`;

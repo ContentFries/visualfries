@@ -190,7 +190,7 @@ const extractFrameSequence = async (options) => {
     if (seekMode === 'accurate') {
         args.push('-ss', options.sourceStartSec.toFixed(6));
     }
-    args.push('-t', paddedDurationSec.toFixed(6), '-vf', `fps=${options.fps}:round=near:start_time=0`, '-frames:v', String(options.expectedFrameCount), '-vsync', 'cfr', '-start_number', '1');
+    args.push('-t', paddedDurationSec.toFixed(6), '-vf', `fps=${options.fps}:round=near:start_time=0`, '-frames:v', String(options.expectedFrameCount), '-fps_mode', 'cfr', '-start_number', '1');
     if (options.extension === 'jpg') {
         args.push('-q:v', String(options.jpegQualityScale), '-pix_fmt', 'yuvj420p');
     }

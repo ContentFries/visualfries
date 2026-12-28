@@ -332,7 +332,7 @@ const extractFrameSequence = async (options: {
 		`fps=${options.fps}:round=near:start_time=0`,
 		'-frames:v',
 		String(options.expectedFrameCount),
-		'-vsync',
+		'-fps_mode',
 		'cfr',
 		'-start_number',
 		'1'

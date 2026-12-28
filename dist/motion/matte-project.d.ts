@@ -3,13 +3,8 @@ import { type MattePlanOptions } from './matte-use.js';
 import { type LoadedMotionProject } from './node.js';
 import { type ResolvedProgram } from './program.js';
 import { type RangeMatteOptions } from './matte.js';
-/**
- * Whether a block draws or measures the subject: its file, or a file of the project it imports,
- * names it, or it imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it
- * imports more files than are followed (or tries more paths than are tried). Files of VisualFries itself are not followed (only its
- * subject blocks name it). Any doubt counts as reading: a few frames matted too many are cheap.
- */
-export declare function blockReadsSubject(dir: string, block: string): Promise<boolean>;
+/** Whether a block draws or measures the subject (see `SUBJECT_USE` and `blockUses`). */
+export declare const blockReadsSubject: (dir: string, block: string) => Promise<boolean>;
 /**
  * The clips of a program that read the subject (their block does, or their props name it), by
  * id. Such a clip may read the footage at any of its frames, not only the one it draws: a piece
@@ -17,11 +12,21 @@ export declare function blockReadsSubject(dir: string, block: string): Promise<b
  * (`clip.subject(name, 0)`).
  */
 export declare function subjectClips(dir: string, program: Pick<ResolvedProgram, 'clips'>): Promise<string[]>;
+/**
+ * The clips of a program that may draw footage away from the frame on screen (see
+ * `FOOTAGE_USE`), by id: only around them does a chunk render keep a footage's margin.
+ */
+export declare function offsetClips(dir: string, program: Pick<ResolvedProgram, 'clips'>): Promise<string[]>;
 /** What else a render draws that reads the matte: an inserts export's handles. */
 type ReadsExtra = {
     /** Frames of handle around each insert (`render --export inserts --handles`). */
     handles?: number;
 };
+/**
+ * Source frames a program reads each matte at (see `matteReads`), by footage name: outside them
+ * a render draws the same with or without the matte.
+ */
+export declare function programReads(loaded: LoadedMotionProject, program: ResolvedProgram, extra?: ReadsExtra): Promise<Record<string, FrameRange[]>>;
 /** One footage with a matte: its files and its frame count and rate. */
 type MattedFootage = {
     name: string;

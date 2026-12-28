@@ -12,6 +12,7 @@ import { type MusicTrack, type PlacedMusic } from './music.js';
 import { type FootageMap, type FrameRange } from './footage-map.js';
 import type { FootageFrames, SubjectBox } from './resolve.js';
 import type { StageSegment } from './segments.js';
+import { type SourceColour } from './source-colour.js';
 import { type ShippedProbes } from './probe-cache.js';
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export declare const PARTIAL_CLIP: RegExp;
@@ -106,6 +107,20 @@ export declare function loadMotionProject(file: string, opts?: {
  * hear means the analyzer chose the wrong level: set `"tempo": "half"` (or `"double"`).
  */
 export declare function describeMusicGrid(loaded: LoadedMotionProject): string;
+/**
+ * The files every entry of a build reads, by entry (absolute paths): what each entry imports,
+ * followed through the metafile. Inputs that are not files (`ns:…`) are left out. Pure.
+ */
+export declare function entryInputs(metafile: {
+    inputs: Record<string, {
+        imports: {
+            path: string;
+        }[];
+    }>;
+    outputs: Record<string, {
+        entryPoint?: string;
+    }>;
+}, dir: string): Map<string, string[]>;
 /**
  * The resolved program for one format (see `resolveProgram`), with the hashes of the files
  * behind it; with `excerpt`, that excerpt's program. `write` also saves it as
@@ -335,6 +350,8 @@ export type VideoInfo = {
     seekable: boolean;
     /** Seconds from the file's start to the first frame (the sound often starts first). */
     start: number;
+    /** The colour tags of the stream; not in probes older versions made. */
+    colour?: SourceColour;
 };
 /** What `frameWindow` needs to know of a video. */
 export type SeekableVideo = Pick<VideoInfo, 'seekable' | 'start'>;
@@ -358,7 +375,8 @@ export declare const FOOTAGE_MARGIN_SECONDS = 2;
  * `masks`: ranges with a matte hold grey masks and make cut-outs on request (footage-subject.ts),
  * a layout older builds cannot serve, so they never share a folder with it. `seek`: ranges
  * extracted by earlier seeks could hold a neighbouring frame (`-ss first/fps` at 29.97 over
- * 30000/1001), so none of them is reused.
+ * 30000/1001), so none of them is reused. `colour`: plates made before it kept the video's own
+ * matrix and HDR curve, which a JPEG cannot say, and showed other colours than the video.
  */
 export declare function footageCacheKey(input: {
     src: string;

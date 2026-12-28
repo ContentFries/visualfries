@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { isUrl, sourceId } from './source.js';
 /** Raise it when a probe measures something else: every cached probe is then made again. */
-const VERSION = 1;
+const VERSION = 2;
 /**
  * The file of probes a project ships beside it: `talk.vf.json` → `talk.probe.json`. A footage
  * whose `src` or `matte` is a URL takes its probe from there and the URL is never probed. Made

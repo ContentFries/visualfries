@@ -66,6 +66,8 @@ const FULL_RANGE = ['libx264', 'yuvj420p', '-qp', '0'];
 const RGB = ['qtrle', 'rgb24'];
 const HEVC = ['libx265', 'yuv420p10le', '-x265-params', 'lossless=1:log-level=error'];
 const near = (a: Rgb, b: Rgb) => Math.max(...a.map((x, i) => Math.abs(x - b[i])));
+/** ffmpeg 7 and 8 round a matrix change by up to 6; a wrong matrix is 25 off. */
+const ROUNDING = 6;
 
 async function plate(file: string, size?: { width: number; height: number }): Promise<Rgb> {
 	const info = { ...(await probeVideo(file)), ...size };
@@ -92,15 +94,17 @@ describe('standard range footage', () => {
 		['bt601', 'colorspace=smpte170m']
 	])('gives a plate the colours of a %s video', async (matrix, tags) => {
 		const file = await flat(`${matrix}.mp4`, signal, matrix, tags, H264);
-		expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(3);
+		expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(ROUNDING);
 	});
 
 	it('reads an untagged video as Chrome does: BT.709 from 720 lines on, BT.601 below', async () => {
 		const hd = await flat('hd.mp4', signal, 'bt709', UNTAGGED, H264);
 		expect((await probeVideo(hd)).colour).toEqual({});
-		expect(near(await plate(hd, { width: 480, height: 854 }), GREEN)).toBeLessThanOrEqual(3);
+		expect(near(await plate(hd, { width: 480, height: 854 }), GREEN)).toBeLessThanOrEqual(ROUNDING);
 		const sd = await flat('sd.mp4', signal, 'bt601', UNTAGGED, H264);
-		expect(near(await plate(sd, { width: 1080, height: 608 }), GREEN)).toBeLessThanOrEqual(3);
+		expect(near(await plate(sd, { width: 1080, height: 608 }), GREEN)).toBeLessThanOrEqual(
+			ROUNDING
+		);
 	});
 
 	it.each([
@@ -113,10 +117,9 @@ describe('standard range footage', () => {
 		'gives a proxy the colours of a %s video tagged "%s", in BT.709',
 		async (matrix, tags, codec) => {
 			const file = await flat('proxied.mov', signal, matrix, tags, codec);
-			expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(3);
+			expect(near(await plate(file), GREEN)).toBeLessThanOrEqual(ROUNDING);
 			const made = await proxy(file);
-			// ffmpeg 7 rounds a matrix change by up to 5; a wrong matrix is 25 off.
-			expect(near(made.colour, GREEN)).toBeLessThanOrEqual(6);
+			expect(near(made.colour, GREEN)).toBeLessThanOrEqual(ROUNDING);
 			expect(made.tags).toEqual({ transfer: 'bt709', matrix: 'bt709' });
 		}
 	);

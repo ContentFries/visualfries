@@ -211,7 +211,8 @@ describe.skipIf(!hasFfmpeg)('footage by source range (numbered frames)', () => {
 			...['-i', fromUrl(url), '-vf', 'scale=in_color_matrix=bt601,format=rgb24,crop=1:1:32:32'],
 			...['-f', 'rawvideo', 'pipe:1']
 		]);
-		expect(Math.max(...green.map((x, i) => Math.abs(x - pixel[i])))).toBeLessThanOrEqual(3);
+		// ffmpeg 7 and 8 round a matrix change by up to 6; the wrong matrix is 25 off.
+		expect(Math.max(...green.map((x, i) => Math.abs(x - pixel[i])))).toBeLessThanOrEqual(6);
 	});
 });
 

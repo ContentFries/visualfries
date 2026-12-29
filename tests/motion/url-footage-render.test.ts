@@ -163,6 +163,43 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		await fs.rm(root, { recursive: true, force: true });
 	});
 
+	it('--chunks of footage files extracts only what its chunks show, and draws the same', async () => {
+		/** The project in a folder of its own, with the footage as files. */
+		const copy = async (name: string) => {
+			const at = path.join(root, name);
+			await fs.mkdir(at);
+			// A chunk's hash holds the footage's modification time.
+			for (const f of ['talk.mp4', 'talk.matte.mp4', 'Label.svelte'])
+				await fs.cp(path.join(local(), f), path.join(at, f), { preserveTimestamps: true });
+			await fs.writeFile(path.join(at, 'program.vf.json'), project());
+			return loadMotionProject(path.join(at, 'program.vf.json'));
+		};
+		const plates = async (name: string) =>
+			(await fs.readdir(path.join(root, name, '.visualfries'), { recursive: true })).filter((f) =>
+				/\.jpe?g$/.test(f)
+			).length;
+		const all = await renderProgramChunks(await copy('files-all'), {});
+		let most = 0;
+		// Every chunk on a machine of its own, as a farm draws them.
+		for (const { index } of all.chunks) {
+			const name = `files-${index}`;
+			const { chunks } = await renderProgramChunks(await copy(name), {
+				chunks: String(index),
+				capture: 'raw'
+			});
+			expect(chunks[0].hash).toBe(all.chunks[index].hash);
+			expect(
+				(await fs.readFile(chunks[0].file)).equals(await fs.readFile(all.chunks[index].file)),
+				`chunk ${index}`
+			).toBe(true);
+			most = Math.max(most, await plates(name));
+		}
+		const whole = await plates('files-all');
+		console.log(`one chunk of 9 extracted at most ${most} of ${whole} images`);
+		expect(whole).toBeGreaterThan(0);
+		expect(most).toBeLessThan(whole * 0.7);
+	}, 300_000);
+
 	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
 		const files = await renderProgramVideo(
 			await loadMotionProject(path.join(local(), 'program.vf.json')),

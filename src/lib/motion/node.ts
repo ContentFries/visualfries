@@ -81,6 +81,14 @@ import {
 } from './probe-cache.js';
 import { drawnFootage, readsMatteNear } from './drawn-footage.js';
 import { smoothReach, wholeShotMeasures } from './matte-use.js';
+import {
+	answerFile,
+	contentType,
+	createAssetServer,
+	framePath,
+	PAGE_HEADER,
+	type ServedPage
+} from './asset-server.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
@@ -1190,6 +1198,9 @@ export function missingPackages(error: unknown, dir: string, nodePaths: string[]
 	return new Error([...lines, ...other].join('\n'));
 }
 
+/** The program frames pages will draw, and whether footage files are extracted for them alone. */
+export type DrawnSpans = { spans: { startFrame: number; frames: number }[]; files: boolean };
+
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
  * program the pages draw when it is not the project's own (an excerpt): its footage map then
@@ -1200,7 +1211,7 @@ export async function bundleMotionProject(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
 	program?: ResolvedProgram,
-	only?: { startFrame: number; frames: number }[]
+	only?: DrawnSpans
 ): Promise<BundleResult> {
 	// A project without cuts or shots can draw any footage frame: a partial matte must cover all
 	// of them (programs check their own reads before they bundle).
@@ -1373,6 +1384,7 @@ type RouteLike = {
 type PageLike = {
 	goto(url: string): Promise<unknown>;
 	route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
+	setExtraHTTPHeaders?(headers: Record<string, string>): Promise<void>;
 	evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 	locator(sel: string): {
 		screenshot(opts: {
@@ -1412,22 +1424,72 @@ export async function launch(): Promise<BrowserLike> {
 		);
 	}
 	const executablePath = findChromium();
-	return timings.time(
+	const route = process.env.VISUALFRIES_ASSET_ROUTE === '1';
+	// The page origin stays ${ORIGIN}; Chromium sends its requests to the asset server.
+	const args = route
+		? CHROMIUM_FLAGS
+		: [
+				...CHROMIUM_FLAGS,
+				`--host-resolver-rules=MAP ${new URL(ORIGIN).hostname} 127.0.0.1:${await assets.port()}`
+			];
+	const browser = await timings.time(
 		'browser launch',
-		() =>
-			chromium.launch({
-				executablePath,
-				args: CHROMIUM_FLAGS
-			}) as unknown as Promise<BrowserLike>
+		() => chromium.launch({ executablePath, args }) as unknown as Promise<BrowserLike>
 	);
+	if (!route) servedBrowsers.add(browser);
+	return browser;
+}
+
+/** Serves the files of every render page `launch` opens (see asset-server.ts). */
+const assets = createAssetServer({ missing: uncomposedCutOut, prepare: composeCutOut });
+/** Browsers whose pages reach `assets`. */
+const servedBrowsers = new WeakSet<object>();
+
+/**
+ * Lets `page` load the files of `bundle`: from `assets` when its browser reaches it, else through
+ * request interception. Returns the release to call when the page closes.
+ */
+async function serveBundle(
+	browser: BrowserLike,
+	page: PageLike,
+	bundle: Pick<BundleResult, 'roots' | 'files'>,
+	errors: string[]
+): Promise<Pick<ServedPage, 'release'> & Partial<Pick<ServedPage, 'receive'>>> {
+	if (servedBrowsers.has(browser) && page.setExtraHTTPHeaders) {
+		const served = assets.allow(bundle, errors);
+		await page.setExtraHTTPHeaders({ [PAGE_HEADER]: served.id });
+		return served;
+	}
+	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
+	return { release() {} };
+}
+
+/** The path a cut-out not composed yet will have (its range folder resolved), else null. */
+async function uncomposedCutOut(file: string): Promise<string | null> {
+	const cutOut = subjectRequest(file);
+	if (!cutOut) return null;
+	return path.join(await fs.realpath(cutOut.folder), 'subject', path.basename(file));
+}
+
+/** The file to serve for `real`: a cut-out not composed yet is composed first, with its block. */
+async function composeCutOut(real: string): Promise<string> {
+	const cutOut = subjectRequest(real);
+	if (!cutOut || existsSync(real)) return real;
+	try {
+		return (await ensureSubjectFrame(cutOut.folder, cutOut.frame, ffmpeg)) ?? real;
+	} catch (error) {
+		throw new Error(`Could not make the cut-out ${real}: ${(error as Error).message}`);
+	}
 }
 
 /**
  * How a page hands over a captured frame: PNG (lossless, the default) or JPEG at
  * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
- * opaque frames that go straight into a lossy H.264 encode.
+ * opaque frames that go straight into a lossy H.264 encode. `raw` is the PNG's pixels as RGBA
+ * bytes, posted to the asset server: the encoder gets the same frames without compressing,
+ * base64 or the DevTools protocol. It needs html-in-canvas and a browser from `launch`.
  */
-export type CaptureFormat = 'png' | 'jpeg';
+export type CaptureFormat = 'png' | 'jpeg' | 'raw';
 /** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
 export const JPEG_QUALITY = 0.95;
 
@@ -1550,11 +1612,17 @@ export async function openStagePage(
 			onCrash = null;
 		}
 	}
-	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
-	await settle(
-		'loading',
-		page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
-	);
+	const { release, receive } = await serveBundle(browser, page, bundle, errors);
+	let sent = 0;
+	try {
+		await settle(
+			'loading',
+			page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
+		);
+	} catch (error) {
+		release();
+		throw error;
+	}
 	let info: { mode: 'html-in-canvas' | 'dom' };
 	try {
 		info = await settle(
@@ -1565,20 +1633,31 @@ export async function openStagePage(
 			})
 		);
 	} catch (error) {
+		release();
 		throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
 	}
+	/** Where the page posts the next raw frame, and the pixels once they arrive. */
+	const rawFrame = () => {
+		if (!receive || info.mode !== 'html-in-canvas')
+			throw new Error(`${name}: raw capture needs html-in-canvas; use --capture png.`);
+		const key = String(++sent);
+		const pixels = receive(key, target.size[0] * target.size[1] * 4);
+		pixels.catch(() => {}); // reported through the frame that failed
+		return { ask: { raw: framePath(key) }, pixels };
+	};
 	return {
 		mode: info.mode,
 		async capture(frame, format = 'png') {
 			if (errors.length) throw new Error(`${name} page errors:\n${errors.join('\n')}`);
 			let r: Pick<FrameResult, 'image' | 'paintMs' | 'drawMs' | 'encodeMs'>;
+			const raw = format === 'raw' ? rawFrame() : null;
 			const t0 = performance.now();
 			try {
 				r = await settle(
 					`frame ${frame}`,
 					page.evaluate(
 						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<FrameResult>,
-						[frame, format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true] as const
+						[frame, raw?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)] as const
 					)
 				);
 			} catch (error) {
@@ -1591,6 +1670,7 @@ export async function openStagePage(
 				timings.add('capture', r.encodeMs ?? NaN);
 				timings.add('roundtrip', performance.now() - t0 - inPage);
 			}
+			if (raw) return settle(`frame ${frame}`, raw.pixels);
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
 				`frame ${frame}`,
@@ -1613,80 +1693,40 @@ export async function openStagePage(
 			for (const e of errors) found.errors.push({ frame: -1, message: e });
 			return found;
 		},
-		close: () => page.close()
+		close: () => {
+			release();
+			return page.close();
+		}
 	};
 }
 
-const CONTENT_TYPES: Record<string, string> = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json',
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.webp': 'image/webp',
-	'.gif': 'image/gif',
-	'.svg': 'image/svg+xml',
-	'.ttf': 'font/ttf',
-	'.otf': 'font/otf',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.mp4': 'video/mp4',
-	'.webm': 'video/webm',
-	'.mp3': 'audio/mpeg',
-	'.wav': 'audio/wav'
-};
-
-/** Serves `${ORIGIN}/@fs/<absolute path>` from disk: only allowed folders and files. */
+/**
+ * Serves `${ORIGIN}/@fs/<absolute path>` from disk through request interception: only allowed
+ * folders and files. Used for browsers `launch` did not start (they cannot reach `assets`), and
+ * with VISUALFRIES_ASSET_ROUTE=1.
+ */
 async function serveAllowed(
 	route: RouteLike,
 	allowed: Pick<BundleResult, 'roots' | 'files'>,
 	errors: string[]
 ) {
-	const { pathname } = new URL(route.request().url());
-	if (!pathname.startsWith('/@fs/')) return route.fulfill({ status: 404 });
-	let abs: string;
-	let real: string;
+	const answer = await answerFile(
+		new URL(route.request().url()).pathname,
+		[allowed],
+		uncomposedCutOut
+	);
+	if (answer.status === 403) errors.push(`Blocked a request outside the project: ${answer.abs}`);
+	if (answer.status !== 200) return route.fulfill({ status: answer.status });
+	let file: string;
 	try {
-		abs = fileURLToPath(`file://${pathname.slice('/@fs'.length)}`);
-		const file = abs;
-		// Resolve symlinks first, so a link inside the project cannot reach outside it.
-		real = await fs.realpath(file).catch(async (error) => {
-			// A cut-out not composed yet: resolve its range folder (checked against the roots below).
-			const cutOut = subjectRequest(file);
-			if (!cutOut) throw error;
-			return path.join(await fs.realpath(cutOut.folder), 'subject', path.basename(file));
-		});
-	} catch {
+		file = await composeCutOut(answer.file);
+	} catch (error) {
+		errors.push((error as Error).message);
 		return route.fulfill({ status: 404 });
-	}
-	const realOf = (p: string) => fs.realpath(p).catch(() => p);
-	const realRoots = await Promise.all(allowed.roots.map(realOf));
-	const realFiles = await Promise.all(allowed.files.map(realOf));
-	const inRoot = realRoots.some((root) => real === root || real.startsWith(root + path.sep));
-	if (!inRoot && !realFiles.includes(real)) {
-		errors.push(`Blocked a request outside the project: ${abs}`);
-		return route.fulfill({ status: 403 });
-	}
-	let file = real;
-	const cutOut = subjectRequest(real);
-	if (cutOut && !existsSync(real)) {
-		// A cut-out not composed yet: compose its block from the range's plates and masks.
-		try {
-			file = (await ensureSubjectFrame(cutOut.folder, cutOut.frame, ffmpeg)) ?? real;
-		} catch (error) {
-			errors.push(`Could not make the cut-out ${abs}: ${(error as Error).message}`);
-			return route.fulfill({ status: 404 });
-		}
 	}
 	try {
 		const body = await fs.readFile(file);
-		return route.fulfill({
-			status: 200,
-			body,
-			contentType: CONTENT_TYPES[path.extname(abs).toLowerCase()] ?? 'application/octet-stream'
-		});
+		return route.fulfill({ status: 200, body, contentType: contentType(answer.abs) });
 	} catch {
 		return route.fulfill({ status: 404 });
 	}
@@ -2107,14 +2147,16 @@ const footageMargins = (
 /**
  * `prepareFootage`, also returning the extracted frames and the footage map. `only`: the program
  * frames that will be drawn; footage read from a URL is then extracted only where they read it
- * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. Files
- * keep the whole program's ranges, whose cache folders every later render finds again.
+ * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. With
+ * `only.files` footage files are too: a machine that draws a few chunks decodes about those.
+ * Without it files keep the whole program's ranges, whose cache folders every later render finds
+ * again.
  */
 async function extractFootage(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
 	drawn?: ResolvedProgram,
-	only?: { startFrame: number; frames: number }[]
+	only?: DrawnSpans
 ): Promise<{
 	roots: string[];
 	frames: Record<string, FootageFrames>;
@@ -2190,19 +2232,20 @@ async function extractFootage(
 	const programWanted = { ...wanted };
 	/** Sources extracted only where the drawn frames read them, and where those read the matte. */
 	let matteRead: Record<string, FrameRange[]> | null = null;
-	const remote = (s: FootageSource) => isUrl(s.src) || (!!s.matte && isUrl(s.matte));
-	if (only && !excerpt && sources.some(remote)) {
+	const narrowed = (s: FootageSource) =>
+		!!only?.files || isUrl(s.src) || (!!s.matte && isUrl(s.matte));
+	if (only && !excerpt && sources.some(narrowed)) {
 		const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
 		const subject = await subjectClips(loaded.dir, program);
 		const read = drawnFootage(
 			program,
 			map,
-			only,
+			only.spans,
 			new Set([...wholeShotMeasures(program), ...subject]),
 			footageMargins(loaded, sources),
 			new Set([...subject, ...(await offsetClips(loaded.dir, program))])
 		);
-		for (const s of sources.filter(remote))
+		for (const s of sources.filter(narrowed))
 			wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
 		matteRead = await programReads(loaded, program);
 	}
@@ -2213,7 +2256,7 @@ async function extractFootage(
 		const plain = { ...source, matte: null, clean: null, sizes: [source.sizes[0]] };
 		const reads = (range: FrameRange) =>
 			!matteRead ||
-			!remote(source) ||
+			!narrowed(source) ||
 			readsMatteNear(range, programWanted[source.name] ?? [], matteRead[source.name] ?? [], near);
 		const ranges: FootageRange[] = [];
 		for (const range of wanted[source.name] ?? [])

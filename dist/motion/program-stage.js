@@ -604,7 +604,8 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
                 throw clipFailure(controller, error);
             }
             mounted.push(m);
-            ready.push(...controller.ready);
+            const failed = (error) => Promise.reject(clipFailure(controller, error));
+            ready.push(...controller.ready.map((promise) => promise.catch(failed)));
         }
         flushSync();
     }
@@ -1810,23 +1811,26 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
     // A missing read of a clip on screen is the frame's error, also when the block then failed on
     // what it read instead.
     const { seek, draw } = scene;
+    const failOnMissing = () => {
+        const missing = missingRead(drawn);
+        if (missing)
+            throw missing;
+    };
     scene.seek = (f) => {
-        let failed;
         try {
             seek(f);
         }
-        catch (error) {
-            failed = error;
+        finally {
+            failOnMissing();
         }
-        failed = missingRead(drawn) ?? failed;
-        if (failed)
-            throw failed;
     };
     scene.draw = async (f) => {
-        const failed = await draw(f).catch((error) => error);
-        const error = missingRead(drawn) ?? failed;
-        if (error)
-            throw error;
+        try {
+            await draw(f);
+        }
+        finally {
+            failOnMissing();
+        }
     };
     return scene;
 }

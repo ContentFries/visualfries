@@ -4,7 +4,7 @@ import { brandTokens } from './brand.js';
 import { NO_SLOT_TOKENS, formatTokens, slotArea, slotTokens } from './format.js';
 import { seekTimeline } from './seek.js';
 import { programFootageAt, transitionSidesAt } from './footage-map.js';
-import { sourceFrameUrl, sourceSubjectBox } from './footage.js';
+import { sourceFrameUrl, extractedSubjectBox } from './footage.js';
 import { programFraming } from './framing.js';
 import { clipFrameAt } from './segments.js';
 import { awayAt, shotAt, shotModule } from './shots/index.js';
@@ -529,6 +529,12 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         }
         return m.part.keyed ?? m.part.streak ?? m.part.root;
     }
+    /** The first read of a clip `of` that only a whole render answers (see `Clip.missing`). */
+    function missingRead(of) {
+        const m = mounted.find((x) => x.controller.clip.missing && of(x));
+        return m ? clipError(m.data.id, m.controller.clip.missing) : null;
+    }
+    const drawn = (m) => m.shown !== null;
     try {
         for (const [i, data] of seg.clips.entries()) {
             const Block = blocks[data.block];
@@ -591,7 +597,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
                 });
             }
             catch (error) {
-                throw clipError(data.id, error);
+                throw clipError(data.id, controller.clip.missing ?? error);
             }
             mounted.push(m);
             ready.push(...controller.ready);
@@ -599,9 +605,10 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         flushSync();
     }
     catch (error) {
+        const missing = missingRead(() => true);
         for (const m of mounted)
             unmount(m.instance);
-        throw error;
+        throw missing ?? error;
     }
     /** The plan of the frame last seeked. */
     let last = null;
@@ -982,7 +989,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         const now = last?.f === f ? last : null;
         const view = now && !now.b && !seg.insert ? now.a.view : null;
         const frames = framesOf(view);
-        const box = frames && view ? sourceSubjectBox(frames, view.frame) : null;
+        const box = frames && view ? extractedSubjectBox(frames, view.frame) : null;
         // Footage faded out by a shot key shows no face.
         const faded = (now?.a.layout.opacity ?? 1) < TEXT_OPACITY;
         const head = now && box && !faded ? headOnStage(box, now.a.layout) : null;
@@ -1230,7 +1237,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         let face = false;
         for (const side of now.b ? [now.a, now.b] : [now.a]) {
             const frames = framesOf(side.view);
-            const box = frames && side.view ? sourceSubjectBox(frames, side.view.frame) : null;
+            const box = frames && side.view ? extractedSubjectBox(frames, side.view.frame) : null;
             const shown = (side.layout.opacity ?? 1) >= TEXT_OPACITY;
             const head = box && shown ? headOnStage(box, side.layout) : null;
             if (head && faceCovered(head, boxes, side.layout.clip) >= FACE_TEXT_SHARE)
@@ -1596,7 +1603,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         if (f < seg.startFrame || f >= seg.startFrame + seg.frames)
             throw new Error(`Frame ${f} is outside segment "${seg.id}" (frames ${seg.startFrame}–${seg.startFrame + seg.frames - 1}).`);
     }
-    return {
+    const scene = {
         fps: seg.fps,
         ready,
         seek(f) {
@@ -1796,6 +1803,28 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
             canvases.remove();
         }
     };
+    // A missing read of a clip on screen is the frame's error, also when the block then failed on
+    // what it read instead.
+    const { seek, draw } = scene;
+    scene.seek = (f) => {
+        let failed;
+        try {
+            seek(f);
+        }
+        catch (error) {
+            failed = error;
+        }
+        failed = missingRead(drawn) ?? failed;
+        if (failed)
+            throw failed;
+    };
+    scene.draw = async (f) => {
+        const failed = await draw(f).catch((error) => error);
+        const error = missingRead(drawn) ?? failed;
+        if (error)
+            throw error;
+    };
+    return scene;
 }
 /** A background or fill this opaque or more is a card behind the text, or text itself. */
 const CARD_ALPHA = 0.5;

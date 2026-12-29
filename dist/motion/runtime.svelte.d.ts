@@ -167,6 +167,14 @@ export declare class Clip {
      */
     subject(name: string, frame?: number, smooth?: number): SubjectBox | null;
     /**
+     * The first subject read that only a render of the whole program answers (see
+     * `FootageFrames.whole`). Kept, not thrown: a block reads at setup also while its clip is not
+     * on screen. The stage throws it when it draws the clip.
+     */
+    missing: Error | null;
+    /** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */
+    subjectAt(footage: FootageFrames, frame: number, around: number): SubjectBox | null;
+    /**
      * Which footage frame is on screen at clip frame `frame` (default: the current frame): the
      * source and its frame through the cut list, holds and transition handles included. With
      * `name`, that footage's frame (null while the program does not show it). In inserts mode the

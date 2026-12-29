@@ -37,7 +37,8 @@ function decidingShots(shots, transitions, span) {
  *   ranges of the whole program holds the edge of the nearer one (`sourceSubjectBox`), which is
  *   then at most one more reach away;
  * - a footage's `margins` around the frames a clip of `offset` is on screen in, for a block's
- *   `offset` (a frame outside them is an error of the page, as in a render of the whole);
+ *   `offset` (a frame outside them is an error of the page, also where the whole program extracts
+ *   it for another moment: `drawChunks` then draws from the whole program's ranges);
  * - where an away move decides its side (`AwayLook`).
  *
  * The caller keeps only what the whole program extracts too (`intersectRanges`): a frame the

@@ -1,7 +1,7 @@
 import { getContext, onMount } from 'svelte';
 import { gsap } from 'gsap';
 import { resolveMoment } from './moment.js';
-import { footageFrameAt, sourceSubjectBox, subjectBox } from './footage.js';
+import { extractedSubjectBox, footageFrameAt, missingBoxes, subjectBox } from './footage.js';
 import { programFootageAt, sourceFrameAt } from './footage-map.js';
 import { footagePicture } from './subject-canvas.js';
 import { NO_MUSIC_BEATS, beatPhase } from './beat-grid.js';
@@ -152,7 +152,18 @@ export class Clip {
         if (!this.footageMap)
             return subjectBox(footage, this.programStartFrame + frame, around);
         const shown = sourceFrameAt(this.footageMap, name, this.programStartFrame + frame);
-        return shown ? sourceSubjectBox(footage, shown.frame, around) : null;
+        return shown ? this.subjectAt(footage, shown.frame, around) : null;
+    }
+    /**
+     * The first subject read that only a render of the whole program answers (see
+     * `FootageFrames.whole`). Kept, not thrown: a block reads at setup also while its clip is not
+     * on screen. The stage throws it when it draws the clip.
+     */
+    missing = null;
+    /** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */
+    subjectAt(footage, frame, around) {
+        this.missing ??= missingBoxes(footage, frame, around);
+        return extractedSubjectBox(footage, frame, around);
     }
     /**
      * Which footage frame is on screen at clip frame `frame` (default: the current frame): the

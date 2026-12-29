@@ -5,6 +5,8 @@ import { type FootageMap } from './footage-map.js';
  * `clean`: the picture with the subject removed (`footage.<name>.clean`).
  */
 export type FootageLayer = 'plate' | 'subject' | 'clean';
+/** Whether a message holds the error of `notForChunks`: the whole program's ranges draw it. */
+export declare const isMissingFrame: (message: string) => boolean;
 /**
  * URL of source frame `frame` of the footage. A frame that was not extracted is an error:
  * raise the footage's `margin` (it happens with an `offset` larger than the margin).
@@ -18,9 +20,18 @@ export declare function footageFrameUrl(footage: FootageFrames, programFrame: nu
 /**
  * Subject box at source frame `frame` (see `SubjectBox`), averaged over `smooth` frames on each
  * side; frames outside the extracted range hold its edge. Null without a matte or with the
- * subject out of frame.
+ * subject out of frame. A box that a render of the whole program would measure on frames not
+ * extracted here is an error, not a box measured on fewer.
  */
 export declare function sourceSubjectBox(footage: FootageFrames, frame: number, smooth?: number): SubjectBox | null;
+/** The error of a box that needs frames, or their matte, only a whole render extracts; or null. */
+export declare function missingBoxes(footage: FootageFrames, frame: number, smooth?: number): Error | null;
+/**
+ * `sourceSubjectBox` on what was extracted, whatever a whole render has: for the framing, which
+ * measures everything and uses a part (what it uses is extracted: `drawnFootage`, `matteReads`),
+ * and for a clip, which keeps the error until it is drawn (`Clip.missing`).
+ */
+export declare function extractedSubjectBox(footage: FootageFrames, frame: number, smooth?: number): SubjectBox | null;
 /**
  * Where the subject is at `programFrame` in inserts mode (see `SubjectBox`), averaged over
  * `smooth` frames on each side so text that follows it does not jitter. Null when the footage

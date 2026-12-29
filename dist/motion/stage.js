@@ -86,7 +86,9 @@ export function createMotionStage(options) {
             // `layoutsubtree`, current Chromium `content="drawable"` (see drawable.ts).
             optInDrawing(canvas, stage);
             document.body.appendChild(canvas);
-            ctx = canvas.getContext('2d');
+            // Said outright: Chromium otherwise moves a canvas whose pixels are read often off the GPU,
+            // and raw frames would then be drawn a little differently from PNG ones.
+            ctx = canvas.getContext('2d', { willReadFrequently: false });
         }
         else {
             document.body.appendChild(stage);
@@ -267,13 +269,31 @@ export function createMotionStage(options) {
         opaque.getContext('2d').putImageData(pixels, 0, 0);
         return opaque.toDataURL('image/jpeg', quality);
     }
-    /** The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. */
-    function imageOf(source, from, capture) {
-        return capture === true ? source.toDataURL('image/png') : jpegOf(source, from, capture.jpeg);
+    /**
+     * Posts the canvas as RGBA bytes: the pixels `toDataURL('image/png')` holds. As a Blob, whose
+     * bytes the DevTools protocol leaves out of its request events (it repeats other bodies).
+     */
+    async function postPixels(source, from, url) {
+        const { data } = from.getImageData(0, 0, source.width, source.height);
+        const answer = await fetch(url, { method: 'POST', body: new Blob([data]) });
+        if (!answer.ok)
+            throw new Error(`the frame could not be handed over (HTTP ${answer.status})`);
+    }
+    /**
+     * The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. With `{ raw: url }`
+     * its pixels are posted there and there is no image.
+     */
+    async function imageOf(source, from, capture) {
+        if (capture === true)
+            return source.toDataURL('image/png');
+        if ('jpeg' in capture)
+            return jpegOf(source, from, capture.jpeg);
+        await postPixels(source, from, capture.raw);
     }
     /**
      * Seek, repaint, draw. With `capture`, returns a data URL of the frame (html-in-canvas mode
-     * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1).
+     * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1). With `{ raw: url }` it posts
+     * the pixels there instead.
      */
     async function frame(n, capture = false) {
         const t0 = performance.now();
@@ -307,7 +327,7 @@ export function createMotionStage(options) {
             const t1 = performance.now();
             drawMs = t1 - t0 - paintMs;
             if (capture) {
-                image = imageOf(canvas, ctx, capture);
+                image = await imageOf(canvas, ctx, capture);
                 encodeMs = performance.now() - t1;
             }
         }

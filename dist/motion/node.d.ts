@@ -215,16 +215,22 @@ export declare function bundleOptions(): Promise<{
  * keep esbuild's own message and its notes.
  */
 export declare function missingPackages(error: unknown, dir: string, nodePaths: string[]): Error | null;
-/**
- * Compile the project's blocks together with the stage runtime into one page. `program` is the
- * program the pages draw when it is not the project's own (an excerpt): its footage map then
- * decides which footage frames are extracted. `only`: the program frames the pages will draw
- * (see `extractFootage`).
- */
-export declare function bundleMotionProject(loaded: LoadedMotionProject, clips: ResolvedClip[], program?: ResolvedProgram, only?: {
+/** The program frames pages will draw, and whether footage files are extracted for them alone. */
+export type DrawnSpans = {
+    spans: Spans;
+    files: boolean;
+};
+type Spans = {
     startFrame: number;
     frames: number;
-}[]): Promise<BundleResult>;
+}[];
+/**
+ * Compile the project's blocks together with the stage runtime into one page. `program` is the
+ * program the pages draw when it is not the project's own (another format, an excerpt): its
+ * footage map then decides which footage frames are extracted. `only`: the program frames the
+ * pages will draw (see `extractFootage`); a list of them alone narrows only footage behind a URL.
+ */
+export declare function bundleMotionProject(loaded: LoadedMotionProject, clips: ResolvedClip[], program?: ResolvedProgram, only?: DrawnSpans | Spans): Promise<BundleResult>;
 /**
  * The blocks `clips` use, each checked to exist: an entry's `import` lines and the `blocks` and
  * `animatable` objects (JavaScript source) that name them.
@@ -263,6 +269,13 @@ type RouteLike = {
 type PageLike = {
     goto(url: string): Promise<unknown>;
     route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
+    context?(): {
+        addCookies(cookies: {
+            name: string;
+            value: string;
+            url: string;
+        }[]): Promise<void>;
+    };
     evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
     locator(sel: string): {
         screenshot(opts: {
@@ -271,7 +284,7 @@ type PageLike = {
             quality?: number;
         }): Promise<Buffer>;
     };
-    on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
+    on(event: 'pageerror' | 'console' | 'crash' | 'close', fn: (e: any) => void): void;
     close(): Promise<void>;
 };
 export type BrowserLike = {
@@ -287,9 +300,11 @@ export declare function launch(): Promise<BrowserLike>;
 /**
  * How a page hands over a captured frame: PNG (lossless, the default) or JPEG at
  * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
- * opaque frames that go straight into a lossy H.264 encode.
+ * opaque frames that go straight into a lossy H.264 encode. `raw` is the PNG's pixels as RGBA
+ * bytes, posted to the asset server: the encoder gets the same frames without compressing,
+ * base64 or the DevTools protocol. It needs html-in-canvas and a browser from `launch`.
  */
-export type CaptureFormat = 'png' | 'jpeg';
+export type CaptureFormat = 'png' | 'jpeg' | 'raw';
 /** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
 export declare const JPEG_QUALITY = 0.95;
 export type MotionPage = {

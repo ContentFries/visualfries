@@ -17,6 +17,8 @@ export declare function subjectClips(dir: string, program: Pick<ResolvedProgram,
  * `FOOTAGE_USE`), by id: only around them does a chunk render keep a footage's margin.
  */
 export declare function offsetClips(dir: string, program: Pick<ResolvedProgram, 'clips'>): Promise<string[]>;
+/** Whether a block of a program reads the extracted ranges themselves (see `RANGES_USE`). */
+export declare function readsRanges(dir: string, program: Pick<ResolvedProgram, 'clips'>): Promise<boolean>;
 /** What else a render draws that reads the matte: an inserts export's handles. */
 type ReadsExtra = {
     /** Frames of handle around each insert (`render --export inserts --handles`). */

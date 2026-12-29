@@ -37,6 +37,14 @@ function run(args: string[]): Buffer {
 /** Every frame of a video as packed RGB. */
 const rgb = (file: string) => run(['-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1']);
 
+/** Mean difference of two videos' values, 0–255; Infinity when they are not as long. */
+function meanDiff(a: Buffer, b: Buffer): number {
+	if (a.length !== b.length) return Infinity;
+	let sum = 0;
+	for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+	return sum / a.length;
+}
+
 describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 	let root: string;
 	let server: http.Server;
@@ -163,47 +171,44 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		await fs.rm(root, { recursive: true, force: true });
 	});
 
-	// Retried: on a busy Mac the GPU now and then draws a chunk's pixels a shade apart.
-	it(
-		'--chunks of footage files extracts only what its chunks show, and draws the same',
-		{ timeout: 300_000, retry: 2 },
-		async () => {
-			/** The project in a folder of its own, with the footage as files. */
-			const copy = async (name: string) => {
-				const at = path.join(root, name);
-				await fs.mkdir(at);
-				// A chunk's hash holds the footage's modification time.
-				for (const f of ['talk.mp4', 'talk.matte.mp4', 'Label.svelte'])
-					await fs.cp(path.join(local(), f), path.join(at, f), { preserveTimestamps: true });
-				await fs.writeFile(path.join(at, 'program.vf.json'), project());
-				return loadMotionProject(path.join(at, 'program.vf.json'));
-			};
-			const plates = async (name: string) =>
-				(await fs.readdir(path.join(root, name, '.visualfries'), { recursive: true })).filter((f) =>
-					/\.jpe?g$/.test(f)
-				).length;
-			const all = await renderProgramChunks(await copy('files-all'), {});
-			let most = 0;
-			// Every chunk on a machine of its own, as a farm draws them.
-			for (const { index } of all.chunks) {
-				const name = `files-${index}`;
-				const { chunks } = await renderProgramChunks(await copy(name), {
-					chunks: String(index),
-					capture: 'raw'
-				});
-				expect(chunks[0].hash).toBe(all.chunks[index].hash);
-				expect(
-					(await fs.readFile(chunks[0].file)).equals(await fs.readFile(all.chunks[index].file)),
-					`chunk ${index}`
-				).toBe(true);
-				most = Math.max(most, await plates(name));
-			}
-			const whole = await plates('files-all');
-			console.log(`one chunk of 9 extracted at most ${most} of ${whole} images`);
-			expect(whole).toBeGreaterThan(0);
-			expect(most).toBeLessThan(whole * 0.7);
+	it('--chunks of footage files extracts only what its chunks show, and draws the same', async () => {
+		/** The project in a folder of its own, with the footage as files. */
+		const copy = async (name: string) => {
+			const at = path.join(root, name);
+			await fs.mkdir(at);
+			// A chunk's hash holds the footage's modification time.
+			for (const f of ['talk.mp4', 'talk.matte.mp4', 'Label.svelte'])
+				await fs.cp(path.join(local(), f), path.join(at, f), { preserveTimestamps: true });
+			await fs.writeFile(path.join(at, 'program.vf.json'), project());
+			return loadMotionProject(path.join(at, 'program.vf.json'));
+		};
+		const plates = async (name: string) =>
+			(await fs.readdir(path.join(root, name, '.visualfries'), { recursive: true })).filter((f) =>
+				/\.jpe?g$/.test(f)
+			).length;
+		const all = await renderProgramChunks(await copy('files-all'), {});
+		let most = 0;
+		// Every chunk on a machine of its own, as a farm draws them.
+		for (const { index } of all.chunks) {
+			const name = `files-${index}`;
+			const { chunks } = await renderProgramChunks(await copy(name), {
+				chunks: String(index),
+				capture: 'raw'
+			});
+			expect(chunks[0].hash).toBe(all.chunks[index].hash);
+			// The same bytes, but for a busy Mac's GPU, which draws a chunk a shade apart now and then
+			// (about 2 of 255 on average; a neighbouring frame of this footage is 9 apart).
+			expect(
+				meanDiff(rgb(chunks[0].file), rgb(all.chunks[index].file)),
+				`chunk ${index}`
+			).toBeLessThan(process.platform === 'darwin' ? 4 : 1e-9);
+			most = Math.max(most, await plates(name));
 		}
-	);
+		const whole = await plates('files-all');
+		console.log(`one chunk of 9 extracted at most ${most} of ${whole} images`);
+		expect(whole).toBeGreaterThan(0);
+		expect(most).toBeLessThan(whole * 0.7);
+	}, 300_000);
 
 	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
 		const files = await renderProgramVideo(

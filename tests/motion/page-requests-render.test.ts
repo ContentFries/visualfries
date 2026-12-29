@@ -1,11 +1,18 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { findChromium, loadMotionProject, renderStills } from '../../src/lib/motion/node.js';
+import {
+	bundleMotionProject,
+	findChromium,
+	launch,
+	loadMotionProject,
+	openClip,
+	renderStills
+} from '../../src/lib/motion/node.js';
 
 const hasChromium = !!findChromium();
 
@@ -59,5 +66,51 @@ describe.skipIf(!hasChromium)('what render pages ask for', () => {
 		expect(still.png.length).toBeGreaterThan(0);
 		expect(asked.map((a) => a.method)).toEqual(['GET']);
 		expect(JSON.stringify(asked[0].headers)).not.toContain('visualfries-page');
+	}, 60_000);
+
+	it('serves nothing more to a page whose browser closed before it', async () => {
+		const url = await listen((_, res) => {
+			res.writeHead(200, { 'access-control-allow-origin': '*' });
+			res.end('remote');
+		});
+		const loaded = await project({ url });
+		// A list of spans alone, as callers passed it before footage files were narrowed too.
+		const spans = [{ startFrame: 0, frames: 15 }];
+		const bundle = await bundleMotionProject(loaded, loaded.resolved.clips, undefined, spans);
+		dirs.push(bundle.dir);
+		const browser = await launch();
+		const asked: { url: string; at: { ipAddress: string; port: number }; cookie: string }[] = [];
+		 
+		const open = browser.newPage.bind(browser) as (opts: object) => Promise<any>;
+		browser.newPage = async (opts) => {
+			const page = await open(opts);
+			 
+			page.on('response', async (r: any) => {
+				const { cookie } = await r.request().allHeaders();
+				if (cookie) asked.push({ url: r.url(), at: await r.serverAddr(), cookie });
+			});
+			return page;
+		};
+		let status: () => Promise<number | undefined>;
+		try {
+			await openClip(browser, bundle, loaded.resolved.clips[0]);
+			await vi.waitFor(() => expect(asked.length).toBeGreaterThan(0));
+			const [{ url: file, at, cookie }] = asked;
+			const { hostname, pathname } = new URL(file);
+			status = () =>
+				new Promise((done, fail) => {
+					const headers = { host: hostname, cookie };
+					http
+						.get({ host: at.ipAddress, port: at.port, path: pathname, headers }, (res) => {
+							res.resume();
+							done(res.statusCode);
+						})
+						.on('error', fail);
+				});
+			expect(await status()).toBe(200);
+		} finally {
+			await browser.close();
+		}
+		expect(await status()).toBe(403);
 	}, 60_000);
 });

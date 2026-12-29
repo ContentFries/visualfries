@@ -8,7 +8,13 @@ import type {
 	SubjectBox
 } from './resolve.js';
 import { resolveMoment } from './moment.js';
-import { footageFrameAt, sourceSubjectBox, subjectBox, type FootageLayer } from './footage.js';
+import {
+	extractedSubjectBox,
+	footageFrameAt,
+	missingBoxes,
+	subjectBox,
+	type FootageLayer
+} from './footage.js';
 import { programFootageAt, sourceFrameAt, type FootageMap } from './footage-map.js';
 import { footagePicture } from './subject-canvas.js';
 import { NO_MUSIC_BEATS, beatPhase, type GridBeat, type MotionBeatRef } from './beat-grid.js';
@@ -222,7 +228,20 @@ export class Clip {
 		const around = Math.round(smooth * this.fps);
 		if (!this.footageMap) return subjectBox(footage, this.programStartFrame + frame, around);
 		const shown = sourceFrameAt(this.footageMap, name, this.programStartFrame + frame);
-		return shown ? sourceSubjectBox(footage, shown.frame, around) : null;
+		return shown ? this.subjectAt(footage, shown.frame, around) : null;
+	}
+
+	/**
+	 * The first subject read that only a render of the whole program answers (see
+	 * `FootageFrames.whole`). Kept, not thrown: a block reads at setup also while its clip is not
+	 * on screen. The stage throws it when it draws the clip.
+	 */
+	missing: Error | null = null;
+
+	/** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */
+	subjectAt(footage: FootageFrames, frame: number, around: number): SubjectBox | null {
+		this.missing ??= missingBoxes(footage, frame, around);
+		return extractedSubjectBox(footage, frame, around);
 	}
 
 	/**

@@ -38,7 +38,7 @@ import {
 	type ResolvedProject
 } from './resolve.js';
 import { resolveMoment } from './moment.js';
-import { footageFrameRange } from './footage.js';
+import { footageFrameRange, isMissingFrame } from './footage.js';
 import { timings } from './render-timings.js';
 import type { FrameResult } from './stage.js';
 import { ensureSubjectFrame, subjectRequest } from './footage-subject.js';
@@ -1199,19 +1199,20 @@ export function missingPackages(error: unknown, dir: string, nodePaths: string[]
 }
 
 /** The program frames pages will draw, and whether footage files are extracted for them alone. */
-export type DrawnSpans = { spans: { startFrame: number; frames: number }[]; files: boolean };
+export type DrawnSpans = { spans: Spans; files: boolean };
+type Spans = { startFrame: number; frames: number }[];
 
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
  * program the pages draw when it is not the project's own (another format, an excerpt): its
- * footage map then decides which footage frames are extracted. `only`: the program frames the pages will draw
- * (see `extractFootage`).
+ * footage map then decides which footage frames are extracted. `only`: the program frames the
+ * pages will draw (see `extractFootage`); a list of them alone narrows only footage behind a URL.
  */
 export async function bundleMotionProject(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
 	program?: ResolvedProgram,
-	only?: DrawnSpans
+	only?: DrawnSpans | Spans
 ): Promise<BundleResult> {
 	// A project without cuts or shots can draw any footage frame: a partial matte must cover all
 	// of them (programs check their own reads before they bundle).
@@ -1248,7 +1249,12 @@ export async function bundleMotionProject(
 	const roots = [outDir];
 	const { fonts, files, props, css } = await pageAssets(loaded, clips);
 	const footage = await timings.time('bundle footage', () =>
-		extractFootage(loaded, clips, program, only)
+		extractFootage(
+			loaded,
+			clips,
+			program,
+			Array.isArray(only) ? { spans: only, files: false } : only
+		)
 	);
 	roots.push(...footage.roots);
 	const cssBundle = path.join(outDir, 'bundle.css');
@@ -1395,7 +1401,7 @@ type PageLike = {
 			quality?: number;
 		}): Promise<Buffer>;
 	};
-	on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
+	on(event: 'pageerror' | 'console' | 'crash' | 'close', fn: (e: any) => void): void;
 	close(): Promise<void>;
 };
 export type BrowserLike = { newPage(opts: object): Promise<PageLike>; close(): Promise<void> };
@@ -1449,7 +1455,8 @@ const servedBrowsers = new WeakSet<object>();
 
 /**
  * Lets `page` load the files of `bundle`: from `assets` when its browser reaches it, else through
- * request interception. Returns the release to call when the page closes.
+ * request interception. What `assets` holds of the page goes when the page does, also when its
+ * browser closes first; `release` lets go of it earlier.
  */
 async function serveBundle(
 	browser: BrowserLike,
@@ -1458,8 +1465,14 @@ async function serveBundle(
 	errors: string[]
 ): Promise<Pick<ServedPage, 'release'> & Partial<Pick<ServedPage, 'receive'>>> {
 	if (servedBrowsers.has(browser) && page.context) {
-		const served = assets.allow(bundle, errors);
-		await page.context().addCookies([{ name: PAGE_COOKIE, value: served.id, url: ORIGIN }]);
+		const served = assets.allow({ roots: bundle.roots, files: bundle.files }, errors);
+		page.on('close', served.release);
+		try {
+			await page.context().addCookies([{ name: PAGE_COOKIE, value: served.id, url: ORIGIN }]);
+		} catch (error) {
+			served.release();
+			throw error;
+		}
 		return served;
 	}
 	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
@@ -1672,6 +1685,9 @@ export async function openStagePage(
 				timings.add('capture', r.encodeMs ?? NaN);
 				timings.add('roundtrip', performance.now() - t0 - inPage);
 			}
+			// Thrown outside the frame's own work (an effect): this frame is already wrong.
+			const missing = errors.find(isMissingFrame);
+			if (missing) throw new Error(`${name}, frame ${frame}: ${missing}`);
 			if (raw) return settle(`frame ${frame}`, raw.pixels);
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
@@ -2183,12 +2199,18 @@ async function extractFootage(
 			warnings.push(cleanFullWarning(source.name, extracted.cleanFull, fps));
 		return extracted.range;
 	};
-	const attach = (source: FootageSource, startFrame: number, ranges: FootageRange[]) => {
+	const attach = (
+		source: FootageSource,
+		startFrame: number,
+		ranges: FootageRange[],
+		whole?: FrameRange[]
+	) => {
 		frames[source.name] = {
 			url: ranges[0]?.url ?? '',
 			first: ranges[0]?.first ?? 0,
 			last: ranges[0]?.last ?? -1,
 			ranges,
+			...(whole ? { whole } : {}),
 			total: source.total,
 			width: source.info.width,
 			height: source.info.height,
@@ -2234,17 +2256,16 @@ async function extractFootage(
 	const drawnOnly =
 		only && !excerpt ? await narrowToDrawn(loaded, program, map, sources, wanted, only) : {};
 	for (const source of sources) {
-		const own = drawnOnly[source.name] ?? {
-			ranges: wanted[source.name] ?? [],
-			readsMatte: () => true
-		};
+		const all = wanted[source.name] ?? [];
+		const narrowed = drawnOnly[source.name];
+		const own = narrowed ?? { ranges: all, readsMatte: () => true };
 		// A range the program never reads the matte in (see `matteReads`) is drawn the same
 		// without it: a chunk that only shows the speaker downloads and decodes no matte.
 		const plain = { ...source, matte: null, clean: null, sizes: [source.sizes[0]] };
 		const ranges: FootageRange[] = [];
 		for (const range of own.ranges)
 			ranges.push(await extract(own.readsMatte(range) ? source : plain, range));
-		attach(source, 0, ranges);
+		attach(source, 0, ranges, narrowed && all.map((w) => asExtracted(w, own.ranges, ranges)));
 	}
 	for (const clip of clips) {
 		clip.footage = frames;
@@ -2259,17 +2280,23 @@ async function extractFootage(
 	};
 }
 
+/**
+ * Range `whole` as extracting it gives it: a footage a frame shorter than its length says ends
+ * the range early, which shows on the part of it extracted to that end.
+ */
+function asExtracted(whole: FrameRange, asked: FrameRange[], got: FrameRange[]): FrameRange {
+	const i = asked.findIndex((r) => r.last === whole.last);
+	return { first: whole.first, last: got[i]?.last ?? whole.last };
+}
+
 const isRemote = (s: { src: string; matte?: string | null }) =>
 	isUrl(s.src) || (!!s.matte && isUrl(s.matte));
-
-/** Whether the project has footage read from disk alone, which `DrawnSpans.files` is about. */
-export const hasFootageFiles = (loaded: LoadedMotionProject) =>
-	Object.values(loaded.project.footage ?? {}).some((spec) => !isRemote(spec));
 
 /**
  * The sources extracted only where the program frames of `only` read them, by name: their ranges
  * of `wanted` (the whole program's), and whether a range needs the matte. Those behind a URL, and
  * with `only.files` files too, unless a render extracted the whole program's ranges here already.
+ * None when a block reads the extracted ranges themselves (see `readsRanges`): it would see others.
  */
 async function narrowToDrawn(
 	loaded: LoadedMotionProject,
@@ -2286,7 +2313,10 @@ async function narrowToDrawn(
 		);
 	const narrowed = sources.filter((s) => isRemote(s) || (only.files && !extracted(s)));
 	if (!narrowed.length) return {};
-	const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
+	const { subjectClips, offsetClips, programReads, readsRanges } = await import(
+		'./matte-project.js'
+	);
+	if (await readsRanges(loaded.dir, program)) return {};
 	const subject = await subjectClips(loaded.dir, program);
 	const read = drawnFootage(
 		program,

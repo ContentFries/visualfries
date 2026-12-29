@@ -10,7 +10,7 @@ import { brandTokens } from './brand.js';
 import { NO_SLOT_TOKENS, formatTokens, slotArea, slotTokens, type SlotArea } from './format.js';
 import { seekTimeline } from './seek.js';
 import { programFootageAt, transitionSidesAt, type FootageView } from './footage-map.js';
-import { sourceFrameUrl, sourceSubjectBox, type FootageLayer } from './footage.js';
+import { sourceFrameUrl, extractedSubjectBox, type FootageLayer } from './footage.js';
 import type { FootageFrames } from './resolve.js';
 import { programFraming } from './framing.js';
 import type { ProgramTransition } from './program.js';
@@ -828,6 +828,13 @@ export function createProgramScene(
 		return m.part.keyed ?? m.part.streak ?? m.part.root;
 	}
 
+	/** The first read of a clip `of` that only a whole render answers (see `Clip.missing`). */
+	function missingRead(of: (m: Mounted) => boolean): Error | null {
+		const m = mounted.find((x) => x.controller.clip.missing && of(x));
+		return m ? clipError(m.data.id, m.controller.clip.missing) : null;
+	}
+	const drawn = (m: Mounted) => m.shown !== null;
+
 	try {
 		for (const [i, data] of seg.clips.entries()) {
 			const Block = blocks[data.block];
@@ -885,15 +892,16 @@ export function createProgramScene(
 					context: new Map([[MOTION_CONTEXT_KEY, controller]])
 				});
 			} catch (error) {
-				throw clipError(data.id, error);
+				throw clipError(data.id, controller.clip.missing ?? error);
 			}
 			mounted.push(m);
 			ready.push(...controller.ready);
 		}
 		flushSync();
 	} catch (error) {
+		const missing = missingRead(() => true);
 		for (const m of mounted) unmount(m.instance);
-		throw error;
+		throw missing ?? error;
 	}
 	/** The plan of the frame last seeked. */
 	let last: Plan | null = null;
@@ -1301,7 +1309,7 @@ export function createProgramScene(
 		const now = last?.f === f ? last : null;
 		const view = now && !now.b && !seg.insert ? now.a.view : null;
 		const frames = framesOf(view);
-		const box = frames && view ? sourceSubjectBox(frames, view.frame) : null;
+		const box = frames && view ? extractedSubjectBox(frames, view.frame) : null;
 		// Footage faded out by a shot key shows no face.
 		const faded = (now?.a.layout.opacity ?? 1) < TEXT_OPACITY;
 		const head = now && box && !faded ? headOnStage(box, now.a.layout) : null;
@@ -1562,7 +1570,7 @@ export function createProgramScene(
 		let face = false;
 		for (const side of now.b ? [now.a, now.b] : [now.a]) {
 			const frames = framesOf(side.view);
-			const box = frames && side.view ? sourceSubjectBox(frames, side.view.frame) : null;
+			const box = frames && side.view ? extractedSubjectBox(frames, side.view.frame) : null;
 			const shown = (side.layout.opacity ?? 1) >= TEXT_OPACITY;
 			const head = box && shown ? headOnStage(box, side.layout) : null;
 			if (head && faceCovered(head, boxes, side.layout.clip) >= FACE_TEXT_SHARE) face = true;
@@ -1943,7 +1951,7 @@ export function createProgramScene(
 			);
 	}
 
-	return {
+	const scene: ProgramScene = {
 		fps: seg.fps,
 		ready,
 		seek(f) {
@@ -2132,6 +2140,25 @@ export function createProgramScene(
 			canvases.remove();
 		}
 	};
+	// A missing read of a clip on screen is the frame's error, also when the block then failed on
+	// what it read instead.
+	const { seek, draw } = scene;
+	scene.seek = (f) => {
+		let failed: unknown;
+		try {
+			seek(f);
+		} catch (error) {
+			failed = error;
+		}
+		failed = missingRead(drawn) ?? failed;
+		if (failed) throw failed;
+	};
+	scene.draw = async (f) => {
+		const failed = await draw(f).catch((error: unknown) => error);
+		const error = missingRead(drawn) ?? failed;
+		if (error) throw error;
+	};
+	return scene;
 }
 
 /** What an element's ancestors do to the text inside it (see `textReader`). */

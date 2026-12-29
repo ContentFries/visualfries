@@ -25,6 +25,14 @@ const LABEL = `<script>
 </div>
 `;
 
+/** The first picture of its clip, held. */
+const HELD = `<script>
+	import { useClip } from 'visualfries/motion';
+	const clip = useClip();
+</script>
+<img src={clip.picture('plate', { frame: 0 }).url} alt="" style="position:absolute;inset:0;width:50%" />
+`;
+
 /** Three minutes at about 3 Mbit/s: long and heavy enough that what a chunk reads is a small part. */
 const SECONDS = 180;
 
@@ -210,6 +218,29 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		expect(most).toBeLessThan(whole * 0.7);
 	}, 300_000);
 
+	it('--chunks asks the URL for the rest when a block reads beyond its chunks', async () => {
+		const draw = async (name: string, chunks?: string) => {
+			const at = path.join(root, name);
+			await fs.mkdir(at);
+			await fs.writeFile(path.join(at, 'Held.svelte'), HELD);
+			const spec = JSON.parse(project('held'));
+			spec.shots = [{ id: 'wide', shot: 'full', from: 0, until: 'end' }];
+			spec.clips = [{ id: 'held', block: 'Held.svelte', from: 1, until: 17 }];
+			await fs.writeFile(path.join(at, 'program.vf.json'), JSON.stringify(spec));
+			const logs: string[] = [];
+			const loaded = await loadMotionProject(path.join(at, 'program.vf.json'));
+			const drawn = await renderProgramChunks(loaded, { chunks, onProgress: (m) => logs.push(m) });
+			return { ...drawn, retries: logs.filter((m) => /Extracting all/.test(m)).length };
+		};
+		const all = await draw('held-all');
+		const one = await draw('held-one', '6');
+		expect([all.retries, one.retries]).toEqual([0, 1]);
+		expect(one.chunks[0].hash).toBe(all.chunks[6].hash);
+		expect(meanDiff(rgb(one.chunks[0].file), rgb(all.chunks[6].file))).toBeLessThan(
+			process.platform === 'darwin' ? 4 : 1e-9
+		);
+	}, 300_000);
+
 	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
 		const files = await renderProgramVideo(
 			await loadMotionProject(path.join(local(), 'program.vf.json')),
@@ -234,6 +265,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		try {
 			// Two chunks of nine: the push between the cuts, the close shot and the label.
 			const worker = await machine('worker');
+			[sent, whole] = [0, false];
 			const drawn = await renderProgramChunks(worker, { chunks: '3-4' });
 			expect(drawn.chunks.map((c) => [c.index, c.cached])).toEqual([
 				[3, false],

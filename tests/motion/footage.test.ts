@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { footageFrameRange, footageFrameUrl, subjectBox } from '../../src/lib/motion/footage.js';
+import {
+	extractedSubjectBox,
+	footageFrameRange,
+	footageFrameUrl,
+	isMissingFrame,
+	sourceFrameUrl,
+	sourceSubjectBox,
+	subjectBox
+} from '../../src/lib/motion/footage.js';
 import { loadMotionProject, measureSubject, prepareFootage } from '../../src/lib/motion/node.js';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -48,6 +56,59 @@ describe('footageFrameUrl', () => {
 
 	it('refuses a frame inside the footage that was not extracted', () => {
 		expect(() => footageFrameUrl(frames, 20, 'plate')).toThrow(/margin/);
+	});
+});
+
+describe('footage extracted for some chunks', () => {
+	const box = { x: 0.1, y: 0.2, width: 0.3, height: 0.4, headX: 0.25, headY: 0.2 };
+	// Frames 30–60 and 100–110 of the whole 0–80 and 90–120; the second without its matte.
+	const part = {
+		...frames,
+		ranges: [
+			{ url, first: 30, last: 60, boxes: Array.from({ length: 31 }, () => box) },
+			{ url, first: 100, last: 110 }
+		],
+		whole: [
+			{ first: 0, last: 80 },
+			{ first: 90, last: 120 }
+		]
+	};
+	const failure = (read: () => unknown) => {
+		try {
+			read();
+		} catch (error) {
+			return (error as Error).message;
+		}
+		return null;
+	};
+
+	it('tells a frame the whole render has from one nobody extracts', () => {
+		const chunk = failure(() => sourceFrameUrl(part, 70, 'plate'))!;
+		expect(chunk).toBe('Footage frame 70 was not extracted for these chunks.');
+		expect(isMissingFrame(`Clip "a": ${chunk}`)).toBe(true);
+		const nobody = failure(() => sourceFrameUrl(part, 85, 'plate'))!;
+		expect(nobody).toMatch(/margin/);
+		expect(isMissingFrame(nobody)).toBe(false);
+	});
+
+	it('reads the plate of a range without its matte, not the cut-out', () => {
+		expect(sourceFrameUrl(part, 105, 'plate')).toBe(`${url}plate/000105.jpg`);
+		for (const layer of ['subject', 'clean'] as const)
+			expect(isMissingFrame(failure(() => sourceFrameUrl(part, 105, layer))!)).toBe(true);
+	});
+
+	it('gives no box a whole render would measure on other frames', () => {
+		expect(sourceSubjectBox(part, 45, 15)?.width).toBeCloseTo(0.3);
+		expect(failure(() => sourceSubjectBox(part, 45, 16))).toMatch(/frame 29 was not extracted/);
+		expect(failure(() => sourceSubjectBox(part, 59, 2))).toMatch(/frame 61 was not extracted/);
+		expect(failure(() => sourceSubjectBox(part, 105))).toMatch(/with its matte/);
+		// The framing measures everything and uses a part: what is there, held at its edges.
+		expect(extractedSubjectBox(part, 45, 16)?.width).toBeCloseTo(0.3);
+	});
+
+	it('holds the edge of the whole ranges as a whole render does', () => {
+		const start = { ...part, whole: [{ first: 30, last: 80 }] };
+		expect(sourceSubjectBox(start, 10, 5)?.width).toBeCloseTo(0.3);
 	});
 });
 

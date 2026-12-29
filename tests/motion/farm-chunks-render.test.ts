@@ -41,6 +41,22 @@ const DELAYED = `<script>
 	<Footage name="talk" offset={-5} />
 </div>
 `;
+/** A mark at the speaker, smoothed over more seconds than the margin: also read at setup. */
+const SMOOTHED = `<script>
+	import { useClip } from 'visualfries/motion';
+	const clip = useClip();
+	const box = $derived(clip.subject('talk', clip.frame, 6));
+</script>
+<div style="position:absolute;top:0;width:12px;height:90px;background:#f0f" style:left="{(box?.x ?? 0) * 160}px"></div>
+`;
+/** The speaker of ten seconds later, cut out: of another cut, which is shown without its matte. */
+const AHEAD = `<script>
+	import { Footage } from 'visualfries/motion';
+</script>
+<div style="position:absolute;left:0;top:0;width:80px;height:45px">
+	<Footage name="talk" layer="subject" offset={10} />
+</div>
+`;
 
 /**
  * A farm draws each chunk on a machine of its own, from footage files it extracts only in part:
@@ -61,6 +77,13 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			...['-vf', 'drawbox=x=110:y=20:w=36:h=70:color=white:t=fill'],
 			...['-g', '10', '-pix_fmt', 'yuv420p', path.join(root, 'talk.matte.mp4')]
 		]);
+		// The speaker walks across the frame.
+		run([
+			...['-f', 'lavfi', '-i', 'color=black:s=160x90:r=10:d=26'],
+			...['-f', 'lavfi', '-i', 'color=white:s=30x70:r=10:d=26'],
+			...['-filter_complex', "overlay=x='t*5':y=20"],
+			...['-g', '10', '-pix_fmt', 'yuv420p', path.join(root, 'walk.matte.mp4')]
+		]);
 	});
 
 	afterAll(async () => {
@@ -68,13 +91,19 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 	});
 
 	/** A machine: the project in a folder of its own, with files of the same time. */
-	async function machine(name: string, clips: object[] = []) {
+	async function machine(name: string, clips: object[] = [], over: object = {}) {
 		const dir = path.join(root, name);
 		await fs.mkdir(dir);
-		for (const f of ['talk.mp4', 'talk.matte.mp4'])
+		for (const f of ['talk.mp4', 'talk.matte.mp4', 'walk.matte.mp4'])
 			await fs.cp(path.join(root, f), path.join(dir, f), { preserveTimestamps: true });
 		await fs.writeFile(path.join(dir, 'Frozen.svelte'), FROZEN);
 		await fs.writeFile(path.join(dir, 'Delayed.svelte'), DELAYED);
+		await fs.writeFile(path.join(dir, 'Smoothed.svelte'), SMOOTHED);
+		await fs.writeFile(
+			path.join(dir, 'Unguarded.svelte'),
+			SMOOTHED.replace('box?.x ?? 0', 'box.x')
+		);
+		await fs.writeFile(path.join(dir, 'Ahead.svelte'), AHEAD);
 		await fs.writeFile(
 			path.join(dir, 'p.vf.json'),
 			JSON.stringify({
@@ -86,7 +115,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 				footage: { talk: { src: 'talk.mp4', matte: 'talk.matte.mp4', audio: false } },
 				cuts: [{ source: 'talk', in: 2, out: 26 }],
 				shots: [{ id: 'wide', shot: 'full', from: 0, until: 'end' }],
-				clips
+				clips,
+				...over
 			})
 		);
 		return loadMotionProject(path.join(dir, 'p.vf.json'));
@@ -128,6 +158,65 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			});
 			expect(meanDiff(rgb(last.chunks[0].file), rgb(all.chunks[4].file))).toBeLessThan(SAME);
 			expect(told.filter((m) => /was not extracted.*Extracting all/.test(m))).toHaveLength(1);
+		},
+		120_000
+	);
+
+	const walk = { talk: { src: 'talk.mp4', matte: 'walk.matte.mp4', audio: false } };
+
+	it.each([
+		{
+			what: 'a subject smoothed over more than the margin',
+			clip: { id: 'mark', block: 'Smoothed.svelte', from: 5, until: 23 },
+			over: { footage: walk },
+			chunks: '1',
+			told: /Footage frame \d+ was not extracted for these chunks/
+		},
+		{
+			what: 'a cut-out of a cut shown without its matte',
+			clip: { id: 'ahead', block: 'Ahead.svelte', from: 0, until: 4 },
+			over: {
+				footage: walk,
+				cuts: [
+					{ id: 'a', source: 'talk', in: 2, out: 6 },
+					{ id: 'b', source: 'talk', in: 12, out: 16 }
+				]
+			},
+			chunks: '0-1',
+			told: /was not extracted with its matte for these chunks/
+		}
+	])(
+		'draws $what as a render of the whole does',
+		async ({ clip, over, chunks, told }) => {
+			const all = await renderProgramChunks(await machine(`${clip.id}-all`, [clip], over), {});
+			const logs: string[] = [];
+			const some = await renderProgramChunks(await machine(`${clip.id}-some`, [clip], over), {
+				chunks,
+				onProgress: (m) => logs.push(m)
+			});
+			for (const c of some.chunks) {
+				expect(c.hash).toBe(all.chunks[c.index].hash);
+				expect(meanDiff(rgb(c.file), rgb(all.chunks[c.index].file))).toBeLessThan(SAME);
+			}
+			expect(logs.filter((m) => /Extracting all/.test(m))).toEqual([expect.stringMatching(told)]);
+		},
+		120_000
+	);
+
+	it.each([
+		['extracts nothing more for a clip not on screen that reads the subject', 'Smoothed.svelte', 0],
+		['extracts all for a clip not on screen that fails without the subject', 'Unguarded.svelte', 1]
+	])(
+		'%s',
+		async (_, block, retries) => {
+			const clips = [{ id: 'later', block, from: 20, until: 23 }];
+			const logs: string[] = [];
+			const name = `later-${retries}`;
+			await renderProgramChunks(await machine(name, clips, { footage: walk }), {
+				chunks: '0',
+				onProgress: (m) => logs.push(m)
+			});
+			expect(logs.filter((m) => /Extracting all/.test(m))).toHaveLength(retries);
 		},
 		120_000
 	);

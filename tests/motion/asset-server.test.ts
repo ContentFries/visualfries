@@ -182,6 +182,28 @@ describe('frames posted by a page', () => {
 		page.release();
 		await expect(received).rejects.toThrow('the page closed');
 	});
+
+	it('fails a frame half sent when its page closes, and takes it from one request only', async () => {
+		const page = server.allow({ roots: [project], files: [] }, []);
+		const received = page.receive('1', 8);
+		const failed = expect(received).rejects.toThrow('the page closed');
+		// The server answers "continue" as it takes the request.
+		const headers = { ...as(page.id), 'content-length': 8, expect: '100-continue' };
+		const half = http.request({
+			port: await server.port(),
+			path: framePath('1'),
+			method: 'POST',
+			headers
+		});
+		half.on('error', () => {});
+		half.flushHeaders();
+		await new Promise((taken) => half.once('continue', taken));
+		half.write(new Uint8Array(4));
+		expect((await post(page.id, '1', new Uint8Array(8))).status).toBe(400);
+		page.release();
+		await failed;
+		half.destroy();
+	});
 });
 
 describe('pageOf', () => {

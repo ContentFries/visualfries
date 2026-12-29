@@ -102,8 +102,15 @@ export async function answerFile(
 type Entry = {
 	allowed: Allowed;
 	errors: string[];
-	/** Frames a page was asked for and has not sent yet, by key. */
-	awaited: Map<string, { bytes: number; done(frame: Buffer): void; fail(error: Error): void }>;
+	/** Frames a page was asked for and has not sent whole yet, by key. */
+	awaited: Map<string, AwaitedFrame>;
+};
+type AwaitedFrame = {
+	bytes: number;
+	/** Whether the page is sending it: a frame is taken once. */
+	sending?: boolean;
+	done(frame: Buffer): void;
+	fail(error: Error): void;
 };
 
 /**
@@ -148,11 +155,11 @@ async function receiveFrame(
 	res: http.ServerResponse
 ) {
 	const wait = entry.awaited.get(pathname);
-	if (!wait || Number(req.headers['content-length']) !== wait.bytes) {
+	if (!wait || wait.sending || Number(req.headers['content-length']) !== wait.bytes) {
 		req.resume();
 		return void res.writeHead(400).end();
 	}
-	entry.awaited.delete(pathname);
+	wait.sending = true;
 	const frame = Buffer.allocUnsafe(wait.bytes);
 	let at = 0;
 	try {
@@ -161,6 +168,8 @@ async function receiveFrame(
 	} catch (error) {
 		wait.fail(error as Error);
 		return void res.destroy();
+	} finally {
+		entry.awaited.delete(pathname);
 	}
 	res.writeHead(204).end();
 	wait.done(frame);

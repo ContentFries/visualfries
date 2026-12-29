@@ -49,6 +49,15 @@ const SMOOTHED = `<script>
 </script>
 <div style="position:absolute;top:0;width:12px;height:90px;background:#f0f" style:left="{(box?.x ?? 0) * 160}px"></div>
 `;
+/** The same mark, still, from what the block waits for before its first frame. */
+const WAITING = `<script>
+	import { useClip, useReady } from 'visualfries/motion';
+	const clip = useClip();
+	let x = $state(0);
+	useReady((async () => { x = clip.subject('talk', 0, 6).x; })());
+</script>
+<div style="position:absolute;top:0;width:12px;height:90px;background:#f0f" style:left="{x * 160}px"></div>
+`;
 /** The speaker of ten seconds later, cut out: of another cut, which is shown without its matte. */
 const AHEAD = `<script>
 	import { Footage } from 'visualfries/motion';
@@ -129,6 +138,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			path.join(dir, 'Unguarded.svelte'),
 			SMOOTHED.replace('box?.x ?? 0', 'box.x')
 		);
+		await fs.writeFile(path.join(dir, 'Waiting.svelte'), WAITING);
 		await fs.writeFile(path.join(dir, 'Ahead.svelte'), AHEAD);
 		await fs.writeFile(path.join(dir, 'First.svelte'), FIRST);
 		await fs.writeFile(path.join(dir, 'Caught.svelte'), CAUGHT);
@@ -248,7 +258,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 	it.each([
 		['extracts nothing more for a clip not on screen that reads the subject', 'Smoothed.svelte', 0],
 		['extracts nothing more for a clip not on screen that asks what was', 'First.svelte', 0],
-		['extracts all for a clip not on screen that fails without the subject', 'Unguarded.svelte', 1]
+		['extracts all for a clip not on screen that fails without the subject', 'Unguarded.svelte', 1],
+		['extracts all for a clip not on screen that waits for the subject', 'Waiting.svelte', 1]
 	])(
 		'%s',
 		async (_, block, retries) => {

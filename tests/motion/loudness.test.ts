@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
+	BLOCK,
 	RATE,
 	integratedLoudness,
 	limiterGain,
@@ -28,6 +29,10 @@ const concat = (...parts: Float32Array[]) => {
 	}
 	return out;
 };
+
+/** The normalised sound in one piece. */
+const whole = (done: ReturnType<typeof normalizeLoudness>) =>
+	concat(...[...done.blocks()].map((block) => block.slice()));
 
 describe('loudness meter (BS.1770-4)', () => {
 	// EBU Tech 3341, cases 1 and 2: a stereo 1 kHz sine at −23 / −33 dBFS reads −23 / −33 LUFS.
@@ -86,23 +91,38 @@ describe('true-peak limiter and normalisation', () => {
 		expect(Math.abs(result.lufs + 14)).toBeLessThan(0.05);
 		expect(result.truePeak).toBeLessThanOrEqual(-1);
 		expect(result.reduction).toBeLessThan(-1);
-		expect(integratedLoudness(result.samples)).toBe(result.lufs);
+		expect(integratedLoudness(whole(result))).toBe(result.lufs);
 		// The reported gain and limiter curve are exactly what made the output (stems rely on it).
 		const g = Math.pow(10, result.gain / 20);
+		const [samples, limiter] = [whole(result), result.limiter()];
 		for (const i of [1000, 48000, 2 * Math.round(0.5 * RATE), 300001])
-			expect(result.samples[i]).toBeCloseTo(signal[i] * g * (result.limiter?.[i >> 1] ?? 1), 6);
+			expect(samples[i]).toBeCloseTo(signal[i] * g * (limiter?.[i >> 1] ?? 1), 6);
+	});
+
+	it('limits a peak on the edge of a block like any other', () => {
+		// Loud around the first edge. The same sound later has its edges in quiet passages.
+		const seconds = BLOCK / RATE;
+		const signal = concat(sine(seconds - 0.01, -12), sine(0.02, -0.5), sine(seconds, -12));
+		const late = Math.round(0.3 * RATE);
+		const gain = limiterGain(signal, -6)!;
+		const moved = limiterGain(concat(new Float32Array(late * 2), signal), -6)!;
+		expect(Math.min(...gain.subarray(BLOCK - 10, BLOCK + 10))).toBeLessThan(0.6);
+		expect(truePeak(signal.map((x, i) => x * gain[i >> 1]))).toBeLessThanOrEqual(-6 + 0.02);
+		let off = 0;
+		gain.forEach((g, n) => (off = Math.max(off, Math.abs(g - moved[late + n]))));
+		expect(off).toBeLessThan(1e-6);
 	});
 
 	it('gives the same bytes twice', () => {
 		const signal = concat(sine(2, -20, 300), sine(1, -3, 5000), sine(2, -25, 120));
-		const a = normalizeLoudness(signal, -14, -1).samples;
-		const b = normalizeLoudness(signal, -14, -1).samples;
+		const a = whole(normalizeLoudness(signal, -14, -1));
+		const b = whole(normalizeLoudness(signal, -14, -1));
 		expect(Buffer.from(a.buffer).equals(Buffer.from(b.buffer))).toBe(true);
 	});
 
 	it('leaves silence silent', () => {
 		const result = normalizeLoudness(new Float32Array(RATE * 2), -14, -1);
 		expect(result.gain).toBe(0);
-		expect(result.samples.every((x) => x === 0)).toBe(true);
+		expect(whole(result).every((x) => x === 0)).toBe(true);
 	});
 });

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs/promises';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -121,16 +122,17 @@ describe('createAssetServer', () => {
 		const { id, release } = server.allow({ roots: [project], files: [] }, []);
 		const open = async () => (await fs.readdir('/dev/fd')).length;
 		const before = await open();
-		for (let i = 0; i < 20; i++) {
-			const abort = new AbortController();
-			const port = await server.port();
-			const res = await fetch(`http://127.0.0.1:${port}${fsPath(big)}`, {
-				headers: as(id),
-				signal: abort.signal
+		const port = await server.port();
+		for (let i = 0; i < 20; i++)
+			await new Promise<void>((resolve, reject) => {
+				const asked = http.get({ port, path: fsPath(big), headers: as(id) }, (res) =>
+					res.once('data', () => {
+						asked.destroy();
+						resolve();
+					})
+				);
+				asked.on('error', reject);
 			});
-			await res.body!.getReader().read();
-			abort.abort();
-		}
 		await expect.poll(open, { timeout: 5000 }).toBeLessThan(before + 10);
 		release();
 	});

@@ -5,7 +5,14 @@ import { type FootageMap } from './footage-map.js';
  * `clean`: the picture with the subject removed (`footage.<name>.clean`).
  */
 export type FootageLayer = 'plate' | 'subject' | 'clean';
-/** Whether a message holds the error of `notForChunks`: the whole program's ranges draw it. */
+/**
+ * `footage` as a block gets it. When only what some chunks read was extracted (see
+ * `FootageFrames.whole`), `missed` hears of every read that a render of the whole program answers
+ * differently, also one whose error the block catches: a frame that was not extracted, or the
+ * fields that say what was, however the block's code (or a package) gets at them.
+ */
+export declare function forBlock(footage: FootageFrames, missed: (error: Error) => void): FootageFrames;
+/** Whether a message holds an error the whole program's ranges mend (`notForChunks`, `forBlock`). */
 export declare const isMissingFrame: (message: string) => boolean;
 /**
  * URL of source frame `frame` of the footage. A frame that was not extracted is an error:

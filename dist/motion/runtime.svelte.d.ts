@@ -167,9 +167,9 @@ export declare class Clip {
      */
     subject(name: string, frame?: number, smooth?: number): SubjectBox | null;
     /**
-     * The first subject read that only a render of the whole program answers (see
-     * `FootageFrames.whole`). Kept, not thrown: a block reads at setup also while its clip is not
-     * on screen. The stage throws it when it draws the clip.
+     * The first read of the footage that only a render of the whole program answers (see
+     * `forBlock`). Kept: a block reads at setup also while its clip is not on screen, and may
+     * catch the error of a picture. The stage throws it when it draws the clip.
      */
     missing: Error | null;
     /** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */

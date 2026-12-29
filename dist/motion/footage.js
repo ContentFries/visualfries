@@ -1,6 +1,33 @@
 import { programFootageAt, sourceFrameAt } from './footage-map.js';
+/** Fields that say what was extracted: a render of the whole program has others. */
+const EXTRACTED = ['url', 'first', 'last', 'ranges', 'boxes'];
+/** The footage behind what `forBlock` made, and who hears of a read only a whole render answers. */
+const guarded = new WeakMap();
+const bare = (footage) => guarded.get(footage)?.footage ?? footage;
+/**
+ * `footage` as a block gets it. When only what some chunks read was extracted (see
+ * `FootageFrames.whole`), `missed` hears of every read that a render of the whole program answers
+ * differently, also one whose error the block catches: a frame that was not extracted, or the
+ * fields that say what was, however the block's code (or a package) gets at them.
+ */
+export function forBlock(footage, missed) {
+    if (!footage.whole)
+        return footage;
+    const { whole: _, ...own } = footage;
+    for (const field of EXTRACTED)
+        Object.defineProperty(own, field, {
+            enumerable: true,
+            get() {
+                missed(new Error(`Footage field "${field}" does not tell the whole program's for these chunks.`));
+                return footage[field];
+            }
+        });
+    guarded.set(own, { footage, missed });
+    return own;
+}
 /** The extracted ranges; footage frames without `ranges` have the one in their own fields. */
-function rangesOf(footage) {
+function rangesOf(guard) {
+    const footage = bare(guard);
     if (footage.ranges)
         return footage.ranges;
     const { url, first, last, boxes } = footage;
@@ -19,11 +46,16 @@ function rangeNear(ranges, frame) {
 }
 /**
  * The error of a read that a render of the whole program answers and this one cannot, as only
- * what some chunks read was extracted (see `FootageFrames.whole`).
+ * what some chunks read was extracted (see `FootageFrames.whole`). A block's footage tells its
+ * clip too (see `forBlock`).
  */
-const notForChunks = (frame, part = '') => new Error(`Footage frame ${frame} was not extracted${part} for these chunks.`);
-/** Whether a message holds the error of `notForChunks`: the whole program's ranges draw it. */
-export const isMissingFrame = (message) => /Footage frame -?\d+ was not extracted[\w ]* for these chunks/.test(message);
+function notForChunks(footage, frame, part = '') {
+    const error = new Error(`Footage frame ${frame} was not extracted${part} for these chunks.`);
+    guarded.get(footage)?.missed(error);
+    return error;
+}
+/** Whether a message holds an error the whole program's ranges mend (`notForChunks`, `forBlock`). */
+export const isMissingFrame = (message) => /Footage (?:frame -?\d+ was not extracted[\w ]*|field "\w+" does not tell the whole program's) for these chunks/.test(message);
 const holds = (r, frame) => frame >= r.first && frame <= r.last;
 /**
  * URL of source frame `frame` of the footage. A frame that was not extracted is an error:
@@ -31,17 +63,18 @@ const holds = (r, frame) => frame >= r.first && frame <= r.last;
  */
 export function sourceFrameUrl(footage, frame, layer) {
     const ranges = rangesOf(footage);
+    const { whole } = bare(footage);
     const range = ranges.find((r) => holds(r, frame));
     if (!range) {
-        if (footage.whole?.some((r) => holds(r, frame)))
-            throw notForChunks(frame);
+        if (whole?.some((r) => holds(r, frame)))
+            throw notForChunks(footage, frame);
         const have = ranges.map((r) => `${r.first}–${r.last}`).join(', ') || 'none';
         throw new Error(`Footage frame ${frame} was not extracted (frames ${have}). Raise the footage's "margin" to cover the offset.`);
     }
     const name = String(frame).padStart(6, '0');
     // A chunk's range that no known read needs the matte in has none.
-    if (footage.whole && footage.subject && layer !== 'plate' && !range.boxes)
-        throw notForChunks(frame, ' with its matte');
+    if (whole && footage.subject && layer !== 'plate' && !range.boxes)
+        throw notForChunks(footage, frame, ' with its matte');
     if (layer === 'clean') {
         if (!range.clean)
             throw new Error('The footage has no clean plate. Add "clean": true to it (it needs a matte), see "Subject layers" in docs/MOTION.md.');
@@ -71,15 +104,16 @@ export function sourceSubjectBox(footage, frame, smooth = 0) {
 }
 /** The error of a box that needs frames, or their matte, only a whole render extracts; or null. */
 export function missingBoxes(footage, frame, smooth = 0) {
-    const whole = footage.subject && footage.whole ? rangeNear(footage.whole, frame) : null;
+    const ranges = footage.subject ? bare(footage).whole : null;
+    const whole = ranges ? rangeNear(ranges, frame) : null;
     if (!whole)
         return null;
     const at = (f) => Math.min(whole.last, Math.max(whole.first, f));
     const [from, to] = [at(frame - smooth), at(frame + smooth)];
     const range = rangesOf(footage).find((r) => holds(r, from) && holds(r, to));
     if (range)
-        return range.boxes ? null : notForChunks(at(frame), ' with its matte');
-    return notForChunks(rangesOf(footage).some((r) => holds(r, from)) ? to : from);
+        return range.boxes ? null : notForChunks(footage, at(frame), ' with its matte');
+    return notForChunks(footage, rangesOf(footage).some((r) => holds(r, from)) ? to : from);
 }
 /**
  * `sourceSubjectBox` on what was extracted, whatever a whole render has: for the framing, which

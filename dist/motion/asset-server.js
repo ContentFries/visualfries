@@ -98,11 +98,11 @@ export const framePath = (key) => `/@frame/${key}`;
 /** Takes a frame a page posts: only one it was asked for, of exactly the size expected. */
 async function receiveFrame(entry, pathname, req, res) {
     const wait = entry.awaited.get(pathname);
-    if (!wait || Number(req.headers['content-length']) !== wait.bytes) {
+    if (!wait || wait.sending || Number(req.headers['content-length']) !== wait.bytes) {
         req.resume();
         return void res.writeHead(400).end();
     }
-    entry.awaited.delete(pathname);
+    wait.sending = true;
     const frame = Buffer.allocUnsafe(wait.bytes);
     let at = 0;
     try {
@@ -114,6 +114,9 @@ async function receiveFrame(entry, pathname, req, res) {
     catch (error) {
         wait.fail(error);
         return void res.destroy();
+    }
+    finally {
+        entry.awaited.delete(pathname);
     }
     res.writeHead(204).end();
     wait.done(frame);

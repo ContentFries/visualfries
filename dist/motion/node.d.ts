@@ -455,7 +455,9 @@ export declare const EVERY_FRAME: string[];
  * puts every frame in the same program frame as a decode from the start does, and the range is
  * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
  * that starts after its file (sound first) has its first program frame where the fps filter
- * rounds that start to, and the window moves with it.
+ * rounds that start to, and the window moves with it. A seekable video is also read only to
+ * shortly after the range (`-t`): the filters drop later frames without ending the read, so ffmpeg
+ * went on downloading and decoding until its encoder was done.
  */
 export declare function frameWindow(range: {
     first: number;

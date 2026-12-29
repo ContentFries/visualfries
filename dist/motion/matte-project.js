@@ -55,18 +55,13 @@ function importCandidates(file) {
  */
 const FOOTAGE_USE = /[fF]ootage|\.picture\b|\boffset\b/;
 /**
- * A block that reads what was extracted by itself, not through `<Footage>`, `clip.picture` or
- * `clip.subject`: the ranges and their boxes, or a footage's own URL and first and last frame.
- */
-const RANGES_USE = /\.(?:ranges|boxes)\b|[fF]ootage\b[^;\n]*\.(?:url|first|last)\b/;
-/**
  * Whether a block's file, or a file of the project it imports, matches `use`, or the block
  * imports a package (other than the runtime, see `RUNTIME_PACKAGE`), or it imports more files
  * than are followed (or tries more paths than are tried). Files of VisualFries itself are not
  * followed (only its subject blocks name it). Any doubt counts as a match: a few frames matted
- * or extracted too many are cheap. With `packages` false an import of a package is no doubt.
+ * or extracted too many are cheap.
  */
-async function blockUses(dir, block, use, packages = true) {
+async function blockUses(dir, block, use) {
     const seen = new Set();
     let read = 0;
     // The engine's own folder (`motion/`, which holds `blocks/`).
@@ -83,7 +78,7 @@ async function blockUses(dir, block, use, packages = true) {
         if (++read > MAX_FILES || use.test(text))
             return true;
         for (const [, name] of text.matchAll(PACKAGE_IMPORT))
-            if (packages && !RUNTIME_PACKAGE.test(name))
+            if (!RUNTIME_PACKAGE.test(name))
                 return true;
         for (const [, ref] of text.matchAll(LOCAL_IMPORT)) {
             const next = path.resolve(path.dirname(file), ref);
@@ -128,10 +123,6 @@ export async function subjectClips(dir, program) {
 export async function offsetClips(dir, program) {
     const drawing = await blocksWhere(program, (block) => blockUses(dir, block, FOOTAGE_USE));
     return program.clips.filter((c) => drawing.has(c.block)).map((c) => c.id);
-}
-/** Whether a block of a program reads the extracted ranges themselves (see `RANGES_USE`). */
-export async function readsRanges(dir, program) {
-    return (await blocksWhere(program, (b) => blockUses(dir, b, RANGES_USE, false))).size > 0;
 }
 /**
  * Program frames an inserts export with `handles` draws holdouts over: each clip behind the

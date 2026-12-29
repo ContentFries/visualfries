@@ -535,6 +535,10 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         return m ? clipError(m.data.id, m.controller.clip.missing) : null;
     }
     const drawn = (m) => m.shown !== null;
+    /** What stopped the scene from mounting: a missing read, or `error` when there was none. */
+    const mountFailure = (error) => missingRead(() => true) ?? error;
+    /** The same for the clip that is being mounted. */
+    const clipFailure = ({ clip }, error) => clipError(clip.id, clip.missing ?? error);
     try {
         for (const [i, data] of seg.clips.entries()) {
             const Block = blocks[data.block];
@@ -597,7 +601,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
                 });
             }
             catch (error) {
-                throw clipError(data.id, controller.clip.missing ?? error);
+                throw clipFailure(controller, error);
             }
             mounted.push(m);
             ready.push(...controller.ready);
@@ -605,10 +609,10 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
         flushSync();
     }
     catch (error) {
-        const missing = missingRead(() => true);
+        const failure = mountFailure(error);
         for (const m of mounted)
             unmount(m.instance);
-        throw missing ?? error;
+        throw failure;
     }
     /** The plan of the frame last seeked. */
     let last = null;

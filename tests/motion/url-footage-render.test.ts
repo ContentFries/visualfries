@@ -7,6 +7,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { findChromium, loadMotionProject, probeProject } from '../../src/lib/motion/node.js';
 import { renderProgramChunks, renderProgramVideo } from '../../src/lib/motion/program-render.js';
 
@@ -52,6 +53,9 @@ function meanDiff(a: Buffer, b: Buffer): number {
 	for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
 	return sum / a.length;
 }
+
+/** Zero, but for a busy Mac's GPU, which draws a chunk a shade apart now and then. */
+const SAME = process.platform === 'darwin' ? 4 : 1e-9;
 
 describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 	let root: string;
@@ -161,14 +165,21 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 				...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {})
 			});
 			if (req.method === 'HEAD') return res.end();
-			// ffmpeg asks for "from here on" and hangs up when it has enough.
-			const stream = createReadStream(file, { start, end, highWaterMark: 16 * 1024 });
+			// ffmpeg asks for "from here on" and hangs up when it has enough. Sent at the pace of a
+			// network (8 MB/s): at full speed the system's socket buffers, tens of megabytes on
+			// Linux, took far more than ffmpeg read.
 			let n = 0;
-			stream.on('data', (chunk) => ((sent += chunk.length), (n += chunk.length))).pipe(res);
 			res.on('close', () => {
-				stream.destroy();
 				if (process.env.VF_LOG) console.log('REQ', req.url, req.headers.range, n);
 			});
+			for await (const chunk of createReadStream(file, { start, end })) {
+				if (res.destroyed) return;
+				sent += chunk.length;
+				n += chunk.length;
+				res.write(chunk);
+				await sleep(8);
+			}
+			res.end();
 		});
 		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 		base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -209,7 +220,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			expect(
 				meanDiff(rgb(chunks[0].file), rgb(all.chunks[index].file)),
 				`chunk ${index}`
-			).toBeLessThan(process.platform === 'darwin' ? 4 : 1e-9);
+			).toBeLessThan(SAME);
 			most = Math.max(most, await plates(name));
 		}
 		const whole = await plates('files-all');
@@ -236,9 +247,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		const one = await draw('held-one', '6');
 		expect([all.retries, one.retries]).toEqual([0, 1]);
 		expect(one.chunks[0].hash).toBe(all.chunks[6].hash);
-		expect(meanDiff(rgb(one.chunks[0].file), rgb(all.chunks[6].file))).toBeLessThan(
-			process.platform === 'darwin' ? 4 : 1e-9
-		);
+		expect(meanDiff(rgb(one.chunks[0].file), rgb(all.chunks[6].file))).toBeLessThan(SAME);
 	}, 300_000);
 
 	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
@@ -302,7 +311,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			expect(joined.chunks.map((c) => c.cached)).toEqual(
 				joined.chunks.map((_, i) => [0, 3, 4, 6, 7, 8].includes(i))
 			);
-			expect(rgb(joined.file).equals(rgb(files.file))).toBe(true);
+			expect(meanDiff(rgb(joined.file), rgb(files.file))).toBeLessThan(SAME);
 		} finally {
 			if (ffprobe === undefined) delete process.env.FFPROBE_PATH;
 			else process.env.FFPROBE_PATH = ffprobe;

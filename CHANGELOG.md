@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.18.2](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.1...visualfries-v0.18.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **motion:** an hour of sound mixes in a third of the memory ([#176](https://github.com/ContentFries/visualfries/issues/176)) ([da9b146](https://github.com/ContentFries/visualfries/commit/da9b146467592bdab014a9295ca3a152a3645a89))
+
 ## [0.18.1](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.0...visualfries-v0.18.1) (2026-12-28)
 
 

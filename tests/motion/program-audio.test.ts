@@ -349,6 +349,32 @@ describe.skipIf(!hasFfmpeg)('program audio mix', () => {
 		expect(off).toBeLessThan(1e-5);
 	});
 
+	it('adds a long take sample for sample, while it decodes', async () => {
+		const [from, to] = [1, 68];
+		await writeWav(path.join(dir, 'long.wav'), sine(70, -20, 311));
+		const program = await resolve({
+			footage: { v: { src: 'v.mp4', audio: 'long.wav' } },
+			cuts: [{ source: 'v', in: 0, out: 1 }]
+		});
+		const [take] = program.audio.speech;
+		program.audio.speech = [{ ...take, at: 0, srcIn: from, dur: to - from }];
+		program.frames = (to - from) * FPS;
+		const { samples } = await mix(program);
+		const said = sine(70, -20, 311).subarray(from * RATE * 2, to * RATE * 2);
+		expect(bytes(samples).equals(bytes(said))).toBe(true);
+	});
+
+	it('says which sound it could not read, wherever it is in the order', async () => {
+		const program = await resolve({
+			footage: footage({ v: 'tone.wav' }),
+			cuts: [{ source: 'v', in: 0, out: 1 }]
+		});
+		await fs.writeFile(path.join(dir, 'broken.wav'), 'not a sound');
+		const [take] = program.audio.speech;
+		program.audio.speech = [take, take, { ...take, file: 'broken.wav' }, take];
+		await expect(mix(program)).rejects.toThrow(/Could not read the sound of .*broken\.wav/);
+	});
+
 	it('reports a sound file that does not exist', async () => {
 		const file = path.join(dir, 'missing.vf.json');
 		await fs.writeFile(

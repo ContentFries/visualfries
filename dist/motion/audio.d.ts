@@ -71,7 +71,7 @@ export type MixOptions = {
 };
 /** Mixes the program's sound. Null when it has none. */
 export declare function mixProgram(program: ResolvedProgram, opts: MixOptions): Promise<MixedProgram | null>;
-export type EncodedMix = MixedProgram & {
+export type EncodedMix = Omit<MixedProgram, 'samples'> & {
     /** The encoded audio file (`opts.output`). */
     file: string;
 };
@@ -89,4 +89,4 @@ export declare function encodeProgramMix(program: ResolvedProgram, opts: MixOpti
     bitrate?: string;
 }): Promise<EncodedMix | null>;
 /** Writes interleaved stereo float samples as a 48 kHz 32-bit float WAV file. */
-export declare function writeWav(file: string, samples: Float32Array): Promise<void>;
+export declare const writeWav: (file: string, samples: Float32Array) => Promise<void>;

@@ -7,9 +7,11 @@ import {
 	SILENT,
 	applyGain,
 	integratedLoudness,
+	BLOCK,
 	maxShortLoudness,
 	normalizeLoudness,
-	truePeak,
+	soundMeter,
+	unchanged,
 	type Normalized
 } from './loudness.js';
 
@@ -111,13 +113,20 @@ export async function mixProgram(
 	if (!hasSound(program)) return null;
 	const raw = await mixStems(program, opts);
 	const ceiling = program.audio.master.truePeak - (opts.headroom ?? 0);
-	return finish(program, raw, normalized(program, raw, opts, ceiling), ceiling);
+	const done = normalized(raw, opts, program.audio.master.lufs, ceiling);
+	const samples = new Float32Array(raw.sum.length);
+	let at = 0;
+	for (const block of done.blocks()) {
+		samples.set(block, at);
+		at += block.length;
+	}
+	return { samples, ...finish(program, raw, done, ceiling) };
 }
 
 /**
  * Decodes and adds every piece. Each stem sums in its own buffer and the stems add up in one
  * fixed order, with or without `stems` (float sums depend on their order, and the mix must not
- * depend on the option). Pieces decode one stem at a time, so only one stem's sound is held.
+ * depend on the option). Only a few decoded pieces are held at a time.
  */
 async function mixStems(program: ResolvedProgram, opts: MixOptions): Promise<RawMix> {
 	const frames = programSamples(program);
@@ -127,28 +136,26 @@ async function mixStems(program: ResolvedProgram, opts: MixOptions): Promise<Raw
 		program.audio.sfx,
 		program.audio.music
 	].map((pieces) => pieces.map(fromFileStart));
-	const decodeStem = (pieces: AudioPiece[]) =>
-		decodeAll(
-			pieces.map((p) => ({
-				file: sourcePath(opts.dir, p.file),
-				srcIn: p.srcIn,
-				frames: pieceSpan(p, frames).frames
-			}))
-		);
+	const wanted = (pieces: AudioPiece[]): Decode[] =>
+		pieces.map((p) => ({
+			file: sourcePath(opts.dir, p.file),
+			srcIn: p.srcIn,
+			frames: pieceSpan(p, frames).frames
+		}));
 	const pieces: MixReport['pieces'] = [];
 
 	const speech = new Float32Array(frames * 2);
-	(await decodeStem(speechPieces)).forEach((sound, i) => {
-		const p = speechPieces[i];
-		addPiece(speech, sound, p, p.gain);
-		pieces.push({ owner: p.owner, stem: 'speech', gain: p.gain });
-	});
+	await decodeInOrder(wanted(speechPieces), LONG, (sound, i, from) =>
+		addPiece(speech, sound, speechPieces[i], speechPieces[i].gain, from)
+	);
+	for (const p of speechPieces) pieces.push({ owner: p.owner, stem: 'speech', gain: p.gain });
 	const speechLufs = integratedLoudness(speech);
 	const reference = speechLufs === SILENT ? master.lufs : speechLufs;
 
 	const keep = !!opts.stems;
 	const effects = sfx.length || keep ? new Float32Array(frames * 2) : null;
-	(await decodeStem(sfx)).forEach((sound, i) => {
+	// The level of these comes from the whole sound, so none is added in blocks.
+	await decodeInOrder(wanted(sfx), Infinity, (sound, i) => {
 		const p = sfx[i];
 		const own = maxShortLoudness(sound);
 		const gain = own === SILENT ? p.gain : reference + levels.sfx - own + p.gain;
@@ -156,7 +163,7 @@ async function mixStems(program: ResolvedProgram, opts: MixOptions): Promise<Raw
 		pieces.push({ owner: p.owner, stem: 'sfx', gain });
 	});
 	const bed = music.length || keep ? new Float32Array(frames * 2) : null;
-	(await decodeStem(music)).forEach((sound, i) => {
+	await decodeInOrder(wanted(music), Infinity, (sound, i) => {
 		const p = music[i];
 		const own = integratedLoudness(sound);
 		const level = own === SILENT ? maxShortLoudness(sound, 0.4) : own;
@@ -173,25 +180,8 @@ async function mixStems(program: ResolvedProgram, opts: MixOptions): Promise<Raw
 	return { speech, effects, bed, sum, speechLufs, reference, pieces };
 }
 
-function normalized(
-	program: ResolvedProgram,
-	raw: RawMix,
-	opts: MixOptions,
-	ceiling: number
-): Normalized {
-	if (opts.normalize !== false)
-		return normalizeLoudness(raw.sum, program.audio.master.lufs, ceiling);
-	const lufs = integratedLoudness(raw.sum);
-	return {
-		input: lufs,
-		gain: 0,
-		limiter: null,
-		reduction: 0,
-		lufs,
-		truePeak: truePeak(raw.sum),
-		samples: raw.sum
-	};
-}
+const normalized = (raw: RawMix, opts: MixOptions, target: number, ceiling: number): Normalized =>
+	opts.normalize === false ? unchanged(raw.sum) : normalizeLoudness(raw.sum, target, ceiling);
 
 /** Applies the master gain and limiter to the stems (in place) and writes the report. */
 function finish(
@@ -199,14 +189,15 @@ function finish(
 	raw: RawMix,
 	done: Normalized,
 	ceiling: number
-): MixedProgram {
+): Omit<MixedProgram, 'samples'> {
 	let stems: MixedProgram['stems'] = null;
 	if (raw.sum !== raw.speech) {
 		const g = linear(done.gain);
+		const limiter = done.limiter();
 		stems = { speech: raw.speech, sfx: raw.effects!, music: raw.bed! };
 		for (const stem of Object.values(stems)) {
 			for (let i = 0; i < stem.length; i++) stem[i] *= g;
-			if (done.limiter) applyGain(stem, done.limiter);
+			if (limiter) applyGain(stem, limiter);
 		}
 	}
 	const report: MixReport = {
@@ -222,7 +213,7 @@ function finish(
 		warnings: []
 	};
 	report.warnings = mixWarnings(program, report);
-	return { samples: done.samples, stems, report };
+	return { stems, report };
 }
 
 /** Loudness more than this many LU off the target is reported. */
@@ -249,7 +240,7 @@ const MAX_ENCODES = 4;
 /** LU the delivered loudness may differ from the target without another encode. */
 const DELIVERY_TOLERANCE = 0.1;
 
-export type EncodedMix = MixedProgram & {
+export type EncodedMix = Omit<MixedProgram, 'samples'> & {
 	/** The encoded audio file (`opts.output`). */
 	file: string;
 };
@@ -276,12 +267,9 @@ export async function encodeProgramMix(
 	let done!: Normalized;
 	let delivered!: { lufs: number; truePeak: number };
 	for (let attempt = 0; ; attempt++) {
-		done =
-			opts.normalize === false
-				? normalized(program, raw, opts, target - headroom)
-				: normalizeLoudness(raw.sum, aim, target - headroom);
+		done = normalized(raw, opts, aim, target - headroom);
 		try {
-			await writeWav(opts.wav, done.samples);
+			await writeWavBlocks(opts.wav, raw.sum.length, done.blocks());
 			await ffmpeg([
 				'-y',
 				'-i',
@@ -295,12 +283,10 @@ export async function encodeProgramMix(
 		} finally {
 			await fs.rm(opts.wav, { force: true });
 		}
-		const encoded = await decode({
-			file: opts.output,
-			srcIn: 0,
-			frames: (done.samples.length >> 1) + RATE
-		});
-		const measured = { lufs: integratedLoudness(encoded), truePeak: truePeak(encoded) };
+		const meter = soundMeter();
+		const encoded = { file: opts.output, srcIn: 0, frames: (raw.sum.length >> 1) + RATE };
+		await decodeBlocks(encoded, meter.push);
+		const measured = meter.result();
 		delivered = { lufs: round(measured.lufs), truePeak: round(measured.truePeak) };
 		const peakOver = measured.truePeak - target;
 		const loudnessOff = Number.isFinite(measured.lufs) ? loudness - measured.lufs : 0;
@@ -354,16 +340,23 @@ function pieceSpan(p: AudioPiece, programFrames: number) {
 /**
  * Adds a decoded piece into `target` at its program time: gain in dB, gain keys, and
  * equal-power fades (sin over the fade-in, its mirror over the fade-out, measured at sample
- * centres, so two fades over the same frames keep the power at every frame).
+ * centres, so two fades over the same frames keep the power at every frame). `from`: the
+ * piece's frame the samples start at, when it comes in blocks.
  */
-function addPiece(target: Float32Array, samples: Float32Array, p: AudioPiece, gain: number) {
+function addPiece(
+	target: Float32Array,
+	samples: Float32Array,
+	p: AudioPiece,
+	gain: number,
+	from = 0
+) {
 	const programFrames = target.length >> 1;
 	const span = pieceSpan(p, programFrames);
-	const count = Math.min(samples.length >> 1, span.frames);
+	const end = Math.min(from + (samples.length >> 1), span.frames);
 	const base = linear(gain);
 	const keys = p.gainKeys?.length ? p.gainKeys : null;
 	let k = 0;
-	for (let i = 0; i < count; i++) {
+	for (let i = from; i < end; i++) {
 		const n = span.start + i;
 		let w = base;
 		if (i < span.fadeIn) w *= Math.sin((Math.PI / 2) * ((i + 0.5) / span.fadeIn));
@@ -382,22 +375,41 @@ function addPiece(target: Float32Array, samples: Float32Array, p: AudioPiece, ga
 								(keys[k].at - keys[k - 1].at);
 			w *= linear(db);
 		}
-		target[2 * n] += samples[2 * i] * w;
-		target[2 * n + 1] += samples[2 * i + 1] * w;
+		target[2 * n] += samples[2 * (i - from)] * w;
+		target[2 * n + 1] += samples[2 * (i - from) + 1] * w;
 	}
 }
 
 type Decode = { file: string; srcIn: number; frames: number };
 
-/** Decodes every piece (a few ffmpeg processes at a time); results in the pieces' order. */
-async function decodeAll(pieces: Decode[], jobs = 4): Promise<Float32Array[]> {
-	const out: Float32Array[] = new Array(pieces.length);
+/** Pieces of more sample frames than this are added while they decode, never held whole. */
+const LONG = 60 * RATE;
+
+/**
+ * Decodes the pieces and gives them to `add` in their order, a few ffmpeg processes at a time.
+ * A piece longer than `long` sample frames comes in blocks, with the frame each starts at.
+ */
+async function decodeInOrder(
+	pieces: Decode[],
+	long: number,
+	add: (sound: Float32Array, i: number, from: number) => void,
+	jobs = 4
+) {
+	const ahead = new Map<number, Promise<Float32Array>>();
 	let next = 0;
-	const worker = async () => {
-		for (let i = next++; i < pieces.length; i = next++) out[i] = await decode(pieces[i]);
-	};
-	await Promise.all(Array.from({ length: Math.min(jobs, pieces.length) }, worker));
-	return out;
+	for (const [i, piece] of pieces.entries()) {
+		for (; next < Math.min(pieces.length, i + jobs); next++) {
+			if (pieces[next].frames > long) continue;
+			const sound = decode(pieces[next]);
+			// A failure is reported when the piece's turn comes.
+			sound.catch(() => {});
+			ahead.set(next, sound);
+		}
+		const sound = await ahead.get(i);
+		ahead.delete(i);
+		if (sound) add(sound, i, 0);
+		else await decodeBlocks(piece, (block, from) => add(block, i, from));
+	}
 }
 
 /**
@@ -406,14 +418,25 @@ async function decodeAll(pieces: Decode[], jobs = 4): Promise<Float32Array[]> {
  */
 const PREROLL = 0.2;
 
+/** A piece's sound in one buffer. */
+async function decode(piece: Decode): Promise<Float32Array> {
+	const out = new Float32Array(piece.frames * 2);
+	const frames = await decodeBlocks(piece, (block, from) => out.set(block, from * 2));
+	return frames === piece.frames ? out : out.slice(0, frames * 2);
+}
+
 /**
  * At most `frames` sample frames of a file's first audio stream from `srcIn` seconds, as
- * interleaved stereo float at 48 kHz (mono plays on both sides). Fewer when the file ends. The
- * decode starts up to 0.2 s earlier and drops exactly that many frames, so the first frame kept
- * is `srcIn` itself.
+ * interleaved stereo float at 48 kHz (mono plays on both sides), given to `take` in blocks with
+ * the frame each starts at; a block is only good during the call. Returns how many frames there
+ * were: fewer when the file ends. The decode starts up to 0.2 s earlier and drops exactly that
+ * many frames, so the first frame kept is `srcIn` itself.
  */
-function decode({ file, srcIn, frames }: Decode): Promise<Float32Array> {
-	if (frames <= 0) return Promise.resolve(new Float32Array(0));
+function decodeBlocks(
+	{ file, srcIn, frames }: Decode,
+	take: (block: Float32Array, from: number) => void
+): Promise<number> {
+	if (frames <= 0) return Promise.resolve(0);
 	const preroll = srcIn > 0 ? Math.min(PREROLL, srcIn) : 0;
 	const skip = Math.round(preroll * RATE) * 8;
 	const seek = srcIn - preroll;
@@ -442,19 +465,29 @@ function decode({ file, srcIn, frames }: Decode): Promise<Float32Array> {
 		const p = spawn(process.env.FFMPEG_PATH || 'ffmpeg', args, {
 			stdio: ['ignore', 'pipe', 'pipe']
 		});
-		// Straight into the result: bytes past the pre-roll, up to the frames asked for.
-		const out = new Float32Array(frames * 2);
-		const bytes = new Uint8Array(out.buffer);
-		let seen = 0;
+		// Bytes past the pre-roll, up to the frames asked for, gathered into whole blocks.
+		const block = new Float32Array(BLOCK * 2);
+		const bytes = new Uint8Array(block.buffer);
+		let skipped = 0;
+		let given = 0;
 		let filled = 0;
 		let err = '';
+		const give = () => {
+			const count = Math.min(filled >> 3, frames - given);
+			if (count > 0) take(block.subarray(0, count * 2), given);
+			given += count;
+			filled = 0;
+		};
 		p.stdout.on('data', (d: Buffer) => {
-			const from = Math.max(0, skip - seen);
-			seen += d.length;
-			if (from >= d.length || filled >= bytes.length) return;
-			const part = d.subarray(from, from + (bytes.length - filled));
-			bytes.set(part, filled);
-			filled += part.length;
+			let from = Math.min(d.length, skip - skipped);
+			skipped += from;
+			while (from < d.length) {
+				const part = d.subarray(from, from + (bytes.length - filled));
+				bytes.set(part, filled);
+				filled += part.length;
+				from += part.length;
+				if (filled === bytes.length) give();
+			}
 		});
 		p.stderr.on('data', (d) => (err = (err + d).slice(-2000)));
 		p.on('error', reject);
@@ -463,8 +496,8 @@ function decode({ file, srcIn, frames }: Decode): Promise<Float32Array> {
 				return reject(
 					new Error(`Could not read the sound of ${file} (ffmpeg ${code}): ${err.trim()}`)
 				);
-			const kept = (filled >> 3) * 2;
-			resolve(kept === out.length ? out : out.slice(0, kept));
+			give();
+			resolve(given);
 		});
 	});
 }
@@ -484,8 +517,12 @@ function ffmpeg(args: string[]): Promise<void> {
 }
 
 /** Writes interleaved stereo float samples as a 48 kHz 32-bit float WAV file. */
-export async function writeWav(file: string, samples: Float32Array) {
-	const data = samples.length * 4;
+export const writeWav = (file: string, samples: Float32Array) =>
+	writeWavBlocks(file, samples.length, [samples]);
+
+/** The same, from blocks that add up to `length` samples. */
+async function writeWavBlocks(file: string, length: number, blocks: Iterable<Float32Array>) {
+	const data = length * 4;
 	const header = Buffer.alloc(58);
 	header.write('RIFF', 0, 'ascii');
 	header.writeUInt32LE(50 + data, 4);
@@ -501,16 +538,18 @@ export async function writeWav(file: string, samples: Float32Array) {
 	header.writeUInt16LE(0, 36);
 	header.write('fact', 38, 'ascii');
 	header.writeUInt32LE(4, 42);
-	header.writeUInt32LE(samples.length >> 1, 46);
+	header.writeUInt32LE(length >> 1, 46);
 	header.write('data', 50, 'ascii');
 	header.writeUInt32LE(data, 54);
-	// The samples' own bytes, no copy (little-endian, as every platform Node runs on is).
-	const body = Buffer.from(samples.buffer, samples.byteOffset, data);
 	const handle = await fs.open(file, 'w');
 	try {
 		await handle.write(header);
-		for (let at = 0; at < data; at += 1 << 24)
-			await handle.write(body.subarray(at, Math.min(data, at + (1 << 24))));
+		for (const samples of blocks) {
+			// The samples' own bytes, no copy (little-endian, as every platform Node runs on is).
+			const body = Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength);
+			for (let at = 0; at < body.length; at += 1 << 24)
+				await handle.write(body.subarray(at, Math.min(body.length, at + (1 << 24))));
+		}
 	} finally {
 		await handle.close();
 	}

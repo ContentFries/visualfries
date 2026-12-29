@@ -3,6 +3,7 @@ import {
 	extractedSubjectBox,
 	footageFrameRange,
 	footageFrameUrl,
+	forBlock,
 	isMissingFrame,
 	sourceFrameUrl,
 	sourceSubjectBox,
@@ -104,6 +105,30 @@ describe('footage extracted for some chunks', () => {
 		expect(failure(() => sourceSubjectBox(part, 105))).toMatch(/with its matte/);
 		// The framing measures everything and uses a part: what is there, held at its edges.
 		expect(extractedSubjectBox(part, 45, 16)?.width).toBeCloseTo(0.3);
+	});
+
+	it('tells the clip of every read of a block a whole render answers otherwise', () => {
+		const told: string[] = [];
+		const block = forBlock(part, (error) => told.push(error.message));
+		expect(sourceFrameUrl(block, 105, 'plate')).toBe(`${url}plate/000105.jpg`);
+		expect(sourceSubjectBox(block, 45, 15)?.width).toBeCloseTo(0.3);
+		expect([block.total, block.subject, block.whole]).toEqual([
+			part.total,
+			part.subject,
+			undefined
+		]);
+		expect(told).toEqual([]);
+
+		expect(failure(() => sourceFrameUrl(block, 70, 'plate'))).toMatch(/was not extracted/);
+		expect(failure(() => sourceSubjectBox(block, 59, 2))).toMatch(/was not extracted/);
+		const { first } = block;
+		expect(first).toBe(part.first);
+		void block.boxes;
+		void { ...block };
+		expect(told).toHaveLength(9);
+		expect(told.every(isMissingFrame)).toBe(true);
+		// Footage extracted whole is the block's as it is.
+		expect(forBlock(frames, () => {})).toBe(frames);
 	});
 
 	it('holds the edge of the whole ranges as a whole render does', () => {

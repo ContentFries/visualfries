@@ -11,6 +11,7 @@ import { resolveMoment } from './moment.js';
 import {
 	extractedSubjectBox,
 	footageFrameAt,
+	forBlock,
 	missingBoxes,
 	subjectBox,
 	type FootageLayer
@@ -181,7 +182,12 @@ export class Clip {
 		this.slot = data.slot ?? null;
 		this.programStart = data.start;
 		this.programStartFrame = data.startFrame;
-		this.footage = data.footage ?? {};
+		this.footage = Object.fromEntries(
+			Object.entries(data.footage ?? {}).map(([name, footage]) => [
+				name,
+				forBlock(footage, (error) => (this.missing ??= error))
+			])
+		);
 		this.beats = data.beats ?? [];
 		this.#noBeats = data.noBeats;
 		this.#grid = this.beats.map((b) => ({
@@ -232,15 +238,15 @@ export class Clip {
 	}
 
 	/**
-	 * The first subject read that only a render of the whole program answers (see
-	 * `FootageFrames.whole`). Kept, not thrown: a block reads at setup also while its clip is not
-	 * on screen. The stage throws it when it draws the clip.
+	 * The first read of the footage that only a render of the whole program answers (see
+	 * `forBlock`). Kept: a block reads at setup also while its clip is not on screen, and may
+	 * catch the error of a picture. The stage throws it when it draws the clip.
 	 */
 	missing: Error | null = null;
 
 	/** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */
 	subjectAt(footage: FootageFrames, frame: number, around: number): SubjectBox | null {
-		this.missing ??= missingBoxes(footage, frame, around);
+		missingBoxes(footage, frame, around); // kept in `missing`
 		return extractedSubjectBox(footage, frame, around);
 	}
 

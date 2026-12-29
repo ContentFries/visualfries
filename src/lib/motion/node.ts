@@ -2296,7 +2296,7 @@ const isRemote = (s: { src: string; matte?: string | null }) =>
  * The sources extracted only where the program frames of `only` read them, by name: their ranges
  * of `wanted` (the whole program's), and whether a range needs the matte. Those behind a URL, and
  * with `only.files` files too, unless a render extracted the whole program's ranges here already.
- * None when a block reads the extracted ranges themselves (see `readsRanges`): it would see others.
+ * A block that reads something else there draws from the whole ranges (see `forBlock`).
  */
 async function narrowToDrawn(
 	loaded: LoadedMotionProject,
@@ -2313,10 +2313,7 @@ async function narrowToDrawn(
 		);
 	const narrowed = sources.filter((s) => isRemote(s) || (only.files && !extracted(s)));
 	if (!narrowed.length) return {};
-	const { subjectClips, offsetClips, programReads, readsRanges } = await import(
-		'./matte-project.js'
-	);
-	if (await readsRanges(loaded.dir, program)) return {};
+	const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
 	const subject = await subjectClips(loaded.dir, program);
 	const read = drawnFootage(
 		program,
@@ -2596,6 +2593,12 @@ const BOX_SAMPLE_WIDTH = 160;
 const SEEK_LEAD_SECONDS = 2;
 
 /**
+ * Seconds read after a range: the frame that ends the range's last one can come this late, as a
+ * seekable video has no longer gap between frames.
+ */
+const READ_PAST_SECONDS = 2;
+
+/**
  * Output options that write every frame the filters pass, once. Images and raw video are written
  * at a constant rate, and after `setpts` ffmpeg 7 no longer knows the rate and takes 25 fps: a
  * 30 fps range lost every sixth frame and a 24 fps one repeated every 24th. ffmpeg 8 keeps the
@@ -2610,20 +2613,25 @@ export const EVERY_FRAME = ['-fps_mode', 'passthrough'];
  * puts every frame in the same program frame as a decode from the start does, and the range is
  * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
  * that starts after its file (sound first) has its first program frame where the fps filter
- * rounds that start to, and the window moves with it.
+ * rounds that start to, and the window moves with it. A seekable video is also read only to
+ * shortly after the range (`-t`): the filters drop later frames without ending the read, so ffmpeg
+ * went on downloading and decoding until its encoder was done.
  */
 export function frameWindow(
 	range: { first: number; last: number },
 	fps: number,
 	video: SeekableVideo
 ): { input: string[]; pick: string } {
-	const from = video.seekable ? Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps)) : 0;
-	if (!from)
-		return { input: [], pick: `trim=start_frame=${range.first}:end_frame=${range.last + 1}` };
+	const whole = `trim=start_frame=${range.first}:end_frame=${range.last + 1}`;
+	if (!video.seekable) return { input: [], pick: whole };
+	const from = Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps));
 	const offset = Math.round(video.start * fps);
+	const seconds = (range.last + 1 + offset - from) / fps + READ_PAST_SECONDS;
+	const limit = ['-t', seconds.toFixed(6)];
+	if (!from) return { input: limit, pick: whole };
 	const edge = (frame: number) => ((frame + offset - 0.5) / fps).toFixed(6);
 	return {
-		input: ['-copyts', '-ss', (from / fps).toFixed(6)],
+		input: ['-copyts', '-ss', (from / fps).toFixed(6), ...limit],
 		pick: `select='between(t,${edge(range.first)},${edge(range.last + 1)})'`
 	};
 }

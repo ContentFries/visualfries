@@ -57,6 +57,32 @@ const AHEAD = `<script>
 	<Footage name="talk" layer="subject" offset={10} />
 </div>
 `;
+/** Red when the footage is extracted from its first frame on, blue otherwise. */
+const FIRST = `<script>
+	import { useClip } from 'visualfries/motion';
+	const { talk } = useClip().footage;
+	const { first } = talk;
+</script>
+<div style="position:absolute;inset:0" style:background={first === 0 ? '#f00' : '#00f'}></div>
+`;
+/** The picture of ten seconds later, or magenta when it cannot be had. */
+const CAUGHT = `<script>
+	import { useClip, useFrame } from 'visualfries/motion';
+	const clip = useClip();
+	let canvas;
+	useFrame(async () => {
+		const ctx = canvas.getContext('2d');
+		try {
+			const { image } = await clip.picture('plate', { offset: 10 });
+			ctx.drawImage(image, 0, 0, 80, 45);
+		} catch {
+			ctx.fillStyle = '#f0f';
+			ctx.fillRect(0, 0, 80, 45);
+		}
+	});
+</script>
+<canvas bind:this={canvas} width="80" height="45" style="position:absolute;left:0;top:0"></canvas>
+`;
 
 /**
  * A farm draws each chunk on a machine of its own, from footage files it extracts only in part:
@@ -104,6 +130,8 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			SMOOTHED.replace('box?.x ?? 0', 'box.x')
 		);
 		await fs.writeFile(path.join(dir, 'Ahead.svelte'), AHEAD);
+		await fs.writeFile(path.join(dir, 'First.svelte'), FIRST);
+		await fs.writeFile(path.join(dir, 'Caught.svelte'), CAUGHT);
 		await fs.writeFile(
 			path.join(dir, 'p.vf.json'),
 			JSON.stringify({
@@ -184,6 +212,20 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			},
 			chunks: '0-1',
 			told: /was not extracted with its matte for these chunks/
+		},
+		{
+			what: 'a block that asks what was extracted',
+			clip: { id: 'first', block: 'First.svelte', from: 0, until: 24 },
+			over: { cuts: [{ source: 'talk', in: 0, out: 24 }] },
+			chunks: '2',
+			told: /Footage field "first" does not tell the whole program's for these chunks/
+		},
+		{
+			what: 'a block that catches the error of a picture',
+			clip: { id: 'caught', block: 'Caught.svelte', from: 0, until: 12 },
+			over: {},
+			chunks: '0',
+			told: /Footage frame \d+ was not extracted for these chunks/
 		}
 	])(
 		'draws $what as a render of the whole does',
@@ -205,18 +247,24 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 
 	it.each([
 		['extracts nothing more for a clip not on screen that reads the subject', 'Smoothed.svelte', 0],
+		['extracts nothing more for a clip not on screen that asks what was', 'First.svelte', 0],
 		['extracts all for a clip not on screen that fails without the subject', 'Unguarded.svelte', 1]
 	])(
 		'%s',
 		async (_, block, retries) => {
 			const clips = [{ id: 'later', block, from: 20, until: 23 }];
 			const logs: string[] = [];
-			const name = `later-${retries}`;
+			const name = `later-${path.basename(block, '.svelte')}`;
 			await renderProgramChunks(await machine(name, clips, { footage: walk }), {
 				chunks: '0',
 				onProgress: (m) => logs.push(m)
 			});
 			expect(logs.filter((m) => /Extracting all/.test(m))).toHaveLength(retries);
+			// The whole program shows 240 frames in one range.
+			const folder = path.join(root, name, '.visualfries', 'footage');
+			const plates = (await extracted(name)).map((dir) => path.join(folder, dir, 'plate'));
+			const counts = await Promise.all(plates.map(async (dir) => (await fs.readdir(dir)).length));
+			expect(Math.max(...counts) >= 240).toBe(retries > 0);
 		},
 		120_000
 	);

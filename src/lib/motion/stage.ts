@@ -347,13 +347,18 @@ export function createMotionStage(options: StageOptions) {
 		if (!answer.ok) throw new Error(`the frame could not be handed over (HTTP ${answer.status})`);
 	}
 
-	/** The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. */
-	function imageOf(
+	/**
+	 * The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. With `{ raw: url }`
+	 * its pixels are posted there and there is no image.
+	 */
+	async function imageOf(
 		source: HTMLCanvasElement,
 		from: CanvasRenderingContext2D,
-		capture: true | { jpeg: number }
-	) {
-		return capture === true ? source.toDataURL('image/png') : jpegOf(source, from, capture.jpeg);
+		capture: true | { jpeg: number } | { raw: string }
+	): Promise<string | undefined> {
+		if (capture === true) return source.toDataURL('image/png');
+		if ('jpeg' in capture) return jpegOf(source, from, capture.jpeg);
+		await postPixels(source, from, capture.raw);
 	}
 
 	/**
@@ -394,9 +399,7 @@ export function createMotionStage(options: StageOptions) {
 			const t1 = performance.now();
 			drawMs = t1 - t0 - paintMs;
 			if (capture) {
-				if (typeof capture === 'object' && 'raw' in capture)
-					await postPixels(canvas, ctx, capture.raw);
-				else image = imageOf(canvas, ctx, capture);
+				image = await imageOf(canvas, ctx, capture);
 				encodeMs = performance.now() - t1;
 			}
 		}

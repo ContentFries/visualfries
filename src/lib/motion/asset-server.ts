@@ -1,8 +1,9 @@
 /**
  * The files render pages load (bundle, fonts, images, footage frames), served by a real HTTP
- * server on 127.0.0.1 instead of Playwright's request interception. Pages keep their origin,
- * `http://visualfries.local`: Chromium is launched with a host resolver rule that sends that host
- * to this server, so URLs, bundles and chunk hashes stay as they are.
+ * server on 127.0.0.1 instead of Playwright's request interception. Pages have one fixed origin,
+ * `http://visualfries.localhost`, whatever port the server got: Chromium is launched with a host
+ * resolver rule that sends that host to it. Under `.localhost` because Chromium never asks a proxy
+ * for such a host, where any other name would go to the machine's `http_proxy`.
  *
  * Interception sends every file through the Chrome DevTools Protocol as base64, on the Node
  * thread that also receives every captured frame; a footage frame then waited about 100 ms to be
@@ -12,6 +13,7 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -104,8 +106,18 @@ type Entry = {
 	awaited: Map<string, { bytes: number; done(frame: Buffer): void; fail(error: Error): void }>;
 };
 
-/** The request header that names the page asking (set with `page.setExtraHTTPHeaders`). */
-export const PAGE_HEADER = 'x-visualfries-page';
+/**
+ * The cookie that names the page asking. A cookie of the pages' own origin and not a header: a
+ * header of the page goes to every host it asks, and makes a font from a CDN need a preflight the
+ * CDN may refuse. A sandboxed iframe (an origin of its own) sends no cookie and gets no files.
+ */
+export const PAGE_COOKIE = 'visualfries-page';
+
+/** The page id in a `Cookie` header, or '' without one. */
+export function pageOf(cookies = ''): string {
+	const own = cookies.split('; ').find((c) => c.startsWith(`${PAGE_COOKIE}=`));
+	return own ? own.slice(PAGE_COOKIE.length + 1) : '';
+}
 
 export type ServedPage = {
 	id: string;
@@ -121,7 +133,7 @@ export type AssetServer = {
 	port(): Promise<number>;
 	/**
 	 * Registers a page that may load `allowed`; blocked requests go to `errors`. Returns the id the
-	 * page sends in `PAGE_HEADER`, and the release to call when the page closes. `receive` waits
+	 * page sends in `PAGE_COOKIE`, and the release to call when the page closes. `receive` waits
 	 * for the page to post exactly `bytes` bytes to `framePath(key)`.
 	 */
 	allow(allowed: Allowed, errors: string[]): ServedPage;
@@ -170,9 +182,9 @@ export function createAssetServer(
 	let server: http.Server | null = null;
 
 	async function handle(req: http.IncomingMessage, res: http.ServerResponse) {
-		const entry = entries.get(String(req.headers[PAGE_HEADER] ?? ''));
+		const entry = entries.get(pageOf(req.headers.cookie));
 		if (!entry) return void res.writeHead(403).end();
-		const { pathname } = new URL(req.url ?? '/', 'http://visualfries.local');
+		const { pathname } = new URL(req.url ?? '/', 'http://localhost');
 		if (req.method === 'POST') return receiveFrame(entry, pathname, req, res);
 		// Chromium asks a real server for one; a 404 would land in the page's console errors.
 		if (pathname === '/favicon.ico') return void res.writeHead(204).end();
@@ -197,9 +209,8 @@ export function createAssetServer(
 				'cache-control': 'no-store'
 			});
 			if (req.method === 'HEAD') return void res.end();
-			const stream = createReadStream(file);
-			stream.on('error', () => res.destroy());
-			stream.pipe(res);
+			// Closes the file too when the page drops the request halfway.
+			pipeline(createReadStream(file), res, () => {});
 		} catch {
 			if (!res.headersSent) res.writeHead(404);
 			res.end();

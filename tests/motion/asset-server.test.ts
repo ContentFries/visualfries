@@ -8,19 +8,21 @@ import {
 	contentType,
 	createAssetServer,
 	framePath,
-	PAGE_HEADER
+	PAGE_COOKIE,
+	pageOf
 } from '../../src/lib/motion/asset-server.js';
 
 let dir: string;
 let project: string;
 let outside: string;
 const server = createAssetServer();
+const as = (id: string) => ({ cookie: `${PAGE_COOKIE}=${id}` });
 const fsPath = (abs: string) => `/@fs${pathToFileURL(abs).pathname}`;
 
 async function get(abs: string, id?: string) {
 	const port = await server.port();
 	return fetch(`http://127.0.0.1:${port}${fsPath(abs)}`, {
-		headers: id ? { [PAGE_HEADER]: id } : {}
+		headers: id ? as(id) : {}
 	});
 }
 
@@ -113,6 +115,26 @@ describe('createAssetServer', () => {
 		expect((await get(path.join(project, 'page.html'), id)).status).toBe(403);
 	});
 
+	it('closes the file when a page drops the request halfway', async () => {
+		const big = path.join(project, 'big.bin');
+		await fs.writeFile(big, Buffer.alloc(40_000_000));
+		const { id, release } = server.allow({ roots: [project], files: [] }, []);
+		const open = async () => (await fs.readdir('/dev/fd')).length;
+		const before = await open();
+		for (let i = 0; i < 20; i++) {
+			const abort = new AbortController();
+			const port = await server.port();
+			const res = await fetch(`http://127.0.0.1:${port}${fsPath(big)}`, {
+				headers: as(id),
+				signal: abort.signal
+			});
+			await res.body!.getReader().read();
+			abort.abort();
+		}
+		await expect.poll(open, { timeout: 5000 }).toBeLessThan(before + 10);
+		release();
+	});
+
 	it('answers 404 for a missing file', async () => {
 		const { id, release } = server.allow({ roots: [project], files: [] }, []);
 		expect((await get(path.join(project, 'missing.png'), id)).status).toBe(404);
@@ -124,7 +146,7 @@ describe('frames posted by a page', () => {
 	const post = async (id: string, key: string, body: Uint8Array<ArrayBuffer>) =>
 		fetch(`http://127.0.0.1:${await server.port()}${framePath(key)}`, {
 			method: 'POST',
-			headers: { [PAGE_HEADER]: id },
+			headers: as(id),
 			body
 		});
 
@@ -160,6 +182,14 @@ describe('frames posted by a page', () => {
 	});
 });
 
+describe('pageOf', () => {
+	it('finds the page among the cookies a block set', () => {
+		expect(pageOf(`theme=dark; ${PAGE_COOKIE}=12-1-ab; x=1`)).toBe('12-1-ab');
+		expect(pageOf(`not-${PAGE_COOKIE}=12`)).toBe('');
+		expect(pageOf(undefined)).toBe('');
+	});
+});
+
 describe('contentType', () => {
 	it('maps known extensions case-insensitively and falls back to octet-stream', () => {
 		expect(contentType('/a/b.HTML')).toBe('text/html; charset=utf-8');
@@ -173,7 +203,7 @@ describe('favicon', () => {
 		const port = await server.port();
 		const { id, release } = server.allow({ roots: [project], files: [] }, []);
 		const res = await fetch(`http://127.0.0.1:${port}/favicon.ico`, {
-			headers: { [PAGE_HEADER]: id }
+			headers: as(id)
 		});
 		expect(res.status).toBe(204);
 		release();

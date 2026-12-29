@@ -86,7 +86,7 @@ import {
 	contentType,
 	createAssetServer,
 	framePath,
-	PAGE_HEADER,
+	PAGE_COOKIE,
 	type ServedPage
 } from './asset-server.js';
 
@@ -98,10 +98,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHROMIUM_FLAGS = ['--enable-blink-features=CanvasDrawElement', '--font-render-hinting=none'];
 /**
  * Pages load the bundle, fonts, styles and footage frames from this one origin (served by
- * Playwright from disk): HTML-in-Canvas leaves cross-origin images, such as file:// frames,
- * out of the captured frame.
+ * asset-server.ts from disk, which says why `.localhost`): HTML-in-Canvas leaves cross-origin
+ * images, such as file:// frames, out of the captured frame.
  */
-const ORIGIN = 'http://visualfries.local';
+const ORIGIN = 'http://visualfries.localhost';
 /** The URL a page reads the file at `abs` from (`openStagePage` serves it). */
 export const originUrl = (abs: string) => `${ORIGIN}/@fs${pathToFileURL(abs).pathname}`;
 
@@ -1203,8 +1203,8 @@ export type DrawnSpans = { spans: { startFrame: number; frames: number }[]; file
 
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
- * program the pages draw when it is not the project's own (an excerpt): its footage map then
- * decides which footage frames are extracted. `only`: the program frames the pages will draw
+ * program the pages draw when it is not the project's own (another format, an excerpt): its
+ * footage map then decides which footage frames are extracted. `only`: the program frames the pages will draw
  * (see `extractFootage`).
  */
 export async function bundleMotionProject(
@@ -1384,7 +1384,9 @@ type RouteLike = {
 type PageLike = {
 	goto(url: string): Promise<unknown>;
 	route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
-	setExtraHTTPHeaders?(headers: Record<string, string>): Promise<void>;
+	context?(): {
+		addCookies(cookies: { name: string; value: string; url: string }[]): Promise<void>;
+	};
 	evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 	locator(sel: string): {
 		screenshot(opts: {
@@ -1455,9 +1457,9 @@ async function serveBundle(
 	bundle: Pick<BundleResult, 'roots' | 'files'>,
 	errors: string[]
 ): Promise<Pick<ServedPage, 'release'> & Partial<Pick<ServedPage, 'receive'>>> {
-	if (servedBrowsers.has(browser) && page.setExtraHTTPHeaders) {
+	if (servedBrowsers.has(browser) && page.context) {
 		const served = assets.allow(bundle, errors);
-		await page.setExtraHTTPHeaders({ [PAGE_HEADER]: served.id });
+		await page.context().addCookies([{ name: PAGE_COOKIE, value: served.id, url: ORIGIN }]);
 		return served;
 	}
 	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
@@ -2148,9 +2150,9 @@ const footageMargins = (
  * `prepareFootage`, also returning the extracted frames and the footage map. `only`: the program
  * frames that will be drawn; footage read from a URL is then extracted only where they read it
  * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. With
- * `only.files` footage files are too: a machine that draws a few chunks decodes about those.
- * Without it files keep the whole program's ranges, whose cache folders every later render finds
- * again.
+ * `only.files` footage files are too (see `narrowToDrawn`): a machine that draws a few chunks
+ * decodes about those. Without it files keep the whole program's ranges, whose cache folders every
+ * later render finds again.
  */
 async function extractFootage(
 	loaded: LoadedMotionProject,
@@ -2229,38 +2231,19 @@ async function extractFootage(
 	const whole = excerpt?.footage ? excerptFootage(excerpt.footage) : null;
 	if (whole) wanted = mergeRanges(unite(wanted, whole.wanted), gap);
 	// An excerpt's ranges are already its own.
-	const programWanted = { ...wanted };
-	/** Sources extracted only where the drawn frames read them, and where those read the matte. */
-	let matteRead: Record<string, FrameRange[]> | null = null;
-	const narrowed = (s: FootageSource) =>
-		!!only?.files || isUrl(s.src) || (!!s.matte && isUrl(s.matte));
-	if (only && !excerpt && sources.some(narrowed)) {
-		const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
-		const subject = await subjectClips(loaded.dir, program);
-		const read = drawnFootage(
-			program,
-			map,
-			only.spans,
-			new Set([...wholeShotMeasures(program), ...subject]),
-			footageMargins(loaded, sources),
-			new Set([...subject, ...(await offsetClips(loaded.dir, program))])
-		);
-		for (const s of sources.filter(narrowed))
-			wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
-		matteRead = await programReads(loaded, program);
-	}
-	const near = smoothReach(program);
+	const drawnOnly =
+		only && !excerpt ? await narrowToDrawn(loaded, program, map, sources, wanted, only) : {};
 	for (const source of sources) {
+		const own = drawnOnly[source.name] ?? {
+			ranges: wanted[source.name] ?? [],
+			readsMatte: () => true
+		};
 		// A range the program never reads the matte in (see `matteReads`) is drawn the same
 		// without it: a chunk that only shows the speaker downloads and decodes no matte.
 		const plain = { ...source, matte: null, clean: null, sizes: [source.sizes[0]] };
-		const reads = (range: FrameRange) =>
-			!matteRead ||
-			!narrowed(source) ||
-			readsMatteNear(range, programWanted[source.name] ?? [], matteRead[source.name] ?? [], near);
 		const ranges: FootageRange[] = [];
-		for (const range of wanted[source.name] ?? [])
-			ranges.push(await extract(reads(range) ? source : plain, range));
+		for (const range of own.ranges)
+			ranges.push(await extract(own.readsMatte(range) ? source : plain, range));
 		attach(source, 0, ranges);
 	}
 	for (const clip of clips) {
@@ -2274,6 +2257,56 @@ async function extractFootage(
 		warnings,
 		...(whole ? { heads: whole.heads(frames), tops: whole.tops(frames) } : {})
 	};
+}
+
+const isRemote = (s: { src: string; matte?: string | null }) =>
+	isUrl(s.src) || (!!s.matte && isUrl(s.matte));
+
+/** Whether the project has footage read from disk alone, which `DrawnSpans.files` is about. */
+export const hasFootageFiles = (loaded: LoadedMotionProject) =>
+	Object.values(loaded.project.footage ?? {}).some((spec) => !isRemote(spec));
+
+/**
+ * The sources extracted only where the program frames of `only` read them, by name: their ranges
+ * of `wanted` (the whole program's), and whether a range needs the matte. Those behind a URL, and
+ * with `only.files` files too, unless a render extracted the whole program's ranges here already.
+ */
+async function narrowToDrawn(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	map: FootageMap,
+	sources: FootageSource[],
+	wanted: Record<string, FrameRange[]>,
+	only: DrawnSpans
+): Promise<Record<string, { ranges: FrameRange[]; readsMatte(range: FrameRange): boolean }>> {
+	const rangesOf = (s: FootageSource) => wanted[s.name] ?? [];
+	const extracted = (s: FootageSource) =>
+		rangesOf(s).every((range) =>
+			existsSync(path.join(footageFolder(loaded.dir, s, loaded.project.fps, range), 'done.json'))
+		);
+	const narrowed = sources.filter((s) => isRemote(s) || (only.files && !extracted(s)));
+	if (!narrowed.length) return {};
+	const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
+	const subject = await subjectClips(loaded.dir, program);
+	const read = drawnFootage(
+		program,
+		map,
+		only.spans,
+		new Set([...wholeShotMeasures(program), ...subject]),
+		footageMargins(loaded, sources),
+		new Set([...subject, ...(await offsetClips(loaded.dir, program))])
+	);
+	const matteRead = await programReads(loaded, program);
+	const near = smoothReach(program);
+	return Object.fromEntries(
+		narrowed.map((s) => [
+			s.name,
+			{
+				ranges: intersectRanges(rangesOf(s), read[s.name] ?? []),
+				readsMatte: (range) => readsMatteNear(range, rangesOf(s), matteRead[s.name] ?? [], near)
+			}
+		])
+	);
 }
 
 /** Ranges of both lists per source (not merged). */
@@ -2349,7 +2382,8 @@ export async function cleanPlateWarnings(loaded: LoadedMotionProject): Promise<s
 			...(options.image ? { image: path.resolve(loaded.dir, options.image) } : {}),
 			...(options.grow !== undefined ? { grow: options.grow } : {})
 		};
-		const full: number[] = [];
+		// Folders overlap once chunks were drawn on their own, or a cut moved.
+		const full = new Set<number>();
 		for (const folder of folders.filter((f) => f.startsWith(`${name}-`)).sort()) {
 			const done = await fs
 				.readFile(path.join(root, folder, 'done.json'), 'utf8')
@@ -2367,9 +2401,10 @@ export async function cleanPlateWarnings(loaded: LoadedMotionProject): Promise<s
 			const built = await fs
 				.readFile(path.join(plates, 'done.json'), 'utf8')
 				.then(JSON.parse, () => null);
-			if (built?.full?.length) full.push(...built.full);
+			for (const frame of built?.full ?? []) full.add(frame);
 		}
-		if (full.length) out.push(cleanFullWarning(name, full, loaded.project.fps));
+		const frames = [...full].sort((a, b) => a - b);
+		if (frames.length) out.push(cleanFullWarning(name, frames, loaded.project.fps));
 	}
 	return out;
 }
@@ -2389,6 +2424,13 @@ function frameList(frames: number[], fps: number): string {
 		.concat(' of the source');
 }
 
+/** The cache folder of a range of `source`: complete once it holds a `done.json`. */
+function footageFolder(projectDir: string, source: FootageSource, fps: number, range: FrameRange) {
+	const { name, src, matte, sizes } = source;
+	const key = footageCacheKey({ src, matte, sizes, fps, range });
+	return path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
+}
+
 /** Extracts one range of a footage (plate, subject and boxes), or reuses the cached one. */
 async function extractFootageRange(
 	projectDir: string,
@@ -2397,8 +2439,7 @@ async function extractFootageRange(
 	range: FrameRange
 ): Promise<{ dir: string; range: FootageRange; cleanFull: number[] }> {
 	const { name, src, matte, info, matteVideo, total } = source;
-	const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
-	const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
+	const dir = footageFolder(projectDir, source, fps, range);
 	if (!existsSync(path.join(dir, 'done.json'))) {
 		// Ranges a killed run left half extracted.
 		await removeOrphans(path.dirname(dir), /\.tmp-(\d+)-[0-9a-f-]{36}$/);

@@ -13,6 +13,7 @@ import {
 	bundleMotionProject,
 	chromiumExecutable,
 	ffmpegFramePipe,
+	hasFootageFiles,
 	launch,
 	motionProgram,
 	pipeFrames,
@@ -22,6 +23,7 @@ import {
 } from './node.js';
 import type { ProgramSegment, ResolvedProgram } from './program.js';
 import { chunkRange, type ProgramChunk } from './chunks.js';
+import { isMissingFrame } from './footage.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav, type MixReport, type StemName } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
@@ -232,7 +234,13 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 	return { program, cacheDir, capture, chunks };
 }
 
-/** Draws and encodes `todo` into the cache; returns how the pages shared the work. */
+/**
+ * Draws and encodes `todo` into the cache; returns how the pages shared the work. Footage behind
+ * a URL is extracted only where these chunks read it, files too when only some chunks are asked
+ * for. A block may still read a frame the whole program extracts for another moment (an `offset`
+ * beyond the margin, an earlier frame it holds): the chunks left are then drawn from the files'
+ * whole ranges, so a chunk never fails that a render of the whole draws.
+ */
 async function drawChunks(
 	loaded: LoadedMotionProject,
 	program: ResolvedProgram,
@@ -242,14 +250,34 @@ async function drawChunks(
 	log: (msg: string) => void
 ): Promise<string> {
 	if (!todo.length) return 'cached';
-	const bundle = await bundleMotionProject(
-		loaded,
-		program.clips,
-		opts.excerpt === undefined ? undefined : program,
-		// Footage behind a URL is extracted only where these chunks read it; files too when this
-		// machine draws only some chunks.
-		{ spans: todo, files: opts.chunks !== undefined }
-	);
+	const draw = (chunks: RenderedChunk[], files: boolean) =>
+		drawFromFootage(loaded, program, chunks, files, capture, opts, log);
+	const files = opts.chunks !== undefined && hasFootageFiles(loaded);
+	try {
+		return await draw(todo, files);
+	} catch (error) {
+		const { message } = error as Error;
+		if (!files || !isMissingFrame(message)) throw error;
+		log(`warning: ${message} Extracting all the footage the program shows instead.`);
+		return draw(
+			todo.filter((c) => !c.seconds),
+			false
+		);
+	}
+}
+
+/** Draws `todo` from the footage it reads (`files`: files narrowed too, see `DrawnSpans`). */
+async function drawFromFootage(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	todo: RenderedChunk[],
+	files: boolean,
+	capture: CaptureFormat,
+	opts: ProgramChunksOptions,
+	log: (msg: string) => void
+): Promise<string> {
+	// The program as it is drawn: another format or an excerpt frames, and so reads, differently.
+	const bundle = await bundleMotionProject(loaded, program.clips, program, { spans: todo, files });
 	for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
 	const browser = await launch();
 	try {

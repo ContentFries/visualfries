@@ -26,6 +26,10 @@ function rangeNear(footage: FootageFrames, frame: number): FootageRange | null {
 	return best;
 }
 
+/** Whether an error's message is that of a footage frame no range holds (see `sourceFrameUrl`). */
+export const isMissingFrame = (message: string) =>
+	/Footage frame -?\d+ was not extracted/.test(message);
+
 /**
  * URL of source frame `frame` of the footage. A frame that was not extracted is an error:
  * raise the footage's `margin` (it happens with an `offset` larger than the margin).

@@ -576,7 +576,10 @@ minute of a 20-minute, 900 MB recording: 61 MB) instead of the file. Three thing
   read: what they show, their transition windows, two seconds around every frame for
   the subject's smoothing, and the whole of each shot framed by the head (`headroom`, `cutout`,
   …) and of each clip whose block reads the subject (it may freeze an earlier frame) that they
-  show. Files keep the whole program's ranges.
+  show. `render --chunks` extracts from files the same way, unless a render already extracted the
+  whole program's ranges there; a render without `--chunks` keeps those for files. A block that
+  reads further than the footage's `margin` from what its chunk shows costs `--chunks` a second
+  try with the files' whole ranges (it says so); from a URL it is an error. Raise `margin`.
 - **Keep the sound a file.** `"audio": "talk.wav"` on the footage (or `false`) keeps the mix and
   the speech-edge measure off the URL; they run where the video is joined.
 
@@ -2066,7 +2069,7 @@ every segment's `parts`, is saved beside the video as `<name>.program.json`.
 
 `render --chunks 4-7` (0-based chunk indices; no `--output` or `--stems`) draws only those chunks into the
 cache, with no sound and no join, and prints their files and the program's `chunkCount`;
-`--dry-run` prints the same without drawing. Several machines can so draw one program at once:
+`--dry-run` prints the same without drawing. It extracts only the footage those chunks read. Several machines can so draw one program at once:
 the machine that gets every chunk file in its `.visualfries/segments/` renders as usual and
 only mixes and joins. The file names match across machines that share the project files
 (footage with the same modification times, which a download or a copy changes) and the same install of VisualFries, Chromium and

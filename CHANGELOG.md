@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.19.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.2...visualfries-v0.19.0) (2026-12-30)
+
+
+### Features
+
+* **motion:** showcase blocks wall, kinetic, arrows and screen ([#182](https://github.com/ContentFries/visualfries/issues/182)) ([6635cc0](https://github.com/ContentFries/visualfries/commit/6635cc001e1f93b5cf8ab7ee81605a23ac1c9d89))
+
+
+### Performance Improvements
+
+* **motion:** draw a few chunks of a program about 2.5 times faster ([#178](https://github.com/ContentFries/visualfries/issues/178)) ([44acbab](https://github.com/ContentFries/visualfries/commit/44acbabde437140a4a731c8d29d44051e6f915b5))
+
+
+### Documentation
+
+* say what belongs in this repository ([#180](https://github.com/ContentFries/visualfries/issues/180)) ([abcab8c](https://github.com/ContentFries/visualfries/commit/abcab8caabb6e3c0277cc6601fc3ab85aef923bd))
+
 ## [0.18.2](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.1...visualfries-v0.18.2) (2026-12-29)
 
 

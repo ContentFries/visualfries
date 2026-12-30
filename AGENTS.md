@@ -9,13 +9,14 @@ Write everything in this repository in English: docs, the site, skills, examples
 This repository is public and MIT licensed, and a published version cannot be taken back.
 
 - **Here:** the engine (programs, shots, transitions, captions, sound, mattes, the live player), its
-  command line, including drawing a program in chunks (`render --chunks`), basic built-in blocks,
-  examples, docs and the agent skill.
-- **Not here:** the library of ready-made motion blocks, and hosted or cloud rendering: spreading
-  chunks over rented machines, storing and reusing them between machines, provider adapters, queues
-  and billing. Those are part of ContentFries and stay in its private repositories.
+  command line, including drawing a program in chunks (`render --chunks`), a small set of built-in
+  blocks, examples, docs and the agent skill.
+- **Not here:** the larger library of ready-made motion blocks, and hosted or cloud rendering. Those
+  are part of ContentFries and stay in its private repositories.
 
-Ask the maintainer before adding a built-in block or merging a branch that adds one.
+The set of built-in blocks stays at 20 or fewer. A block belongs in it when it is useful in almost any
+video and shows what VisualFries can do. Blocks inside an example project do not count. Ask the
+maintainer before adding one to the set.
 
 ## Before a PR: CRAP check
 

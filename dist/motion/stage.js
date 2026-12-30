@@ -332,6 +332,8 @@ export function createMotionStage(options) {
                 encodeMs = performance.now() - t1;
             }
         }
+        else
+            segment?.painted();
         return { frame: n, t, image, paintMs, drawMs, encodeMs, mode };
     }
     /**

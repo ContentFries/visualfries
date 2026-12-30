@@ -4,6 +4,19 @@
 
 Write everything in this repository in English: docs, the site, skills, examples and demo projects, code comments, commit messages and pull requests. In examples this covers the content too — transcripts, cue phrases, on-screen words and captions. When an example starts from a real recording in another language, translate its words and keep the timings plausible.
 
+## What belongs here
+
+This repository is public and MIT licensed, and a published version cannot be taken back.
+
+- **Here:** the engine (programs, shots, transitions, captions, sound, mattes, the live player), its
+  command line, including drawing a program in chunks (`render --chunks`), basic built-in blocks,
+  examples, docs and the agent skill.
+- **Not here:** the library of ready-made motion blocks, and hosted or cloud rendering: spreading
+  chunks over rented machines, storing and reusing them between machines, provider adapters, queues
+  and billing. Those are part of ContentFries and stay in its private repositories.
+
+Ask the maintainer before adding a built-in block or merging a branch that adds one.
+
 ## Before a PR: CRAP check
 
 Run `pnpm exec crap-check` before showing a change for approval and before opening or updating a PR

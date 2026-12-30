@@ -87,6 +87,11 @@ const PAINTED = `<script>
 </script>
 <div bind:this={el} style="position:absolute;inset:0"></div>
 `;
+/** The same in a browser without HTML-in-Canvas, where a screenshot takes the frame. */
+const PAINTED_DOM = `<script module>
+	delete CanvasRenderingContext2D.prototype.drawElementImage;
+</script>
+${PAINTED}`;
 /** The picture of ten seconds later, or magenta when it cannot be had. */
 const CAUGHT = `<script>
 	import { useClip, useFrame } from 'visualfries/motion';
@@ -155,6 +160,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 		await fs.writeFile(path.join(dir, 'Ahead.svelte'), AHEAD);
 		await fs.writeFile(path.join(dir, 'First.svelte'), FIRST);
 		await fs.writeFile(path.join(dir, 'Painted.svelte'), PAINTED);
+		await fs.writeFile(path.join(dir, 'PaintedDom.svelte'), PAINTED_DOM);
 		await fs.writeFile(path.join(dir, 'Caught.svelte'), CAUGHT);
 		await fs.writeFile(
 			path.join(dir, 'p.vf.json'),
@@ -248,6 +254,13 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 			// On screen for the chunk's last frame alone: no later frame can report the read.
 			what: 'a block that asks it while the last frame is painted',
 			clip: { id: 'painted', block: 'Painted.svelte', from: 11.9, until: 12 },
+			over: { cuts: [{ source: 'talk', in: 0, out: 24 }] },
+			chunks: '2',
+			told: /Footage field "first" does not tell the whole program's for these chunks/
+		},
+		{
+			what: 'the same in a browser that takes screenshots',
+			clip: { id: 'painted-dom', block: 'PaintedDom.svelte', from: 11.9, until: 12 },
 			over: { cuts: [{ source: 'talk', in: 0, out: 24 }] },
 			chunks: '2',
 			told: /Footage field "first" does not tell the whole program's for these chunks/

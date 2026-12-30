@@ -1056,10 +1056,14 @@ export type BundleResult = {
 const BUILTIN_PREFIX = '@visualfries/';
 /** Blocks that ship with VisualFries; a clip names them as `"block": "@visualfries/captions"`. */
 const BUILTIN_BLOCKS: Record<string, string> = {
+	arrows: 'Arrows.svelte',
 	captions: 'Captions.svelte',
 	'end-card': 'EndCard.svelte',
+	kinetic: 'Kinetic.svelte',
+	screen: 'Screen.svelte',
 	'speaker-depth': 'SpeakerDepth.svelte',
-	subject: 'SubjectLayer.svelte'
+	subject: 'SubjectLayer.svelte',
+	wall: 'Wall.svelte'
 };
 
 export function blockFile(dir: string, block: string): string {

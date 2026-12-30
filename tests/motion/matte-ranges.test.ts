@@ -1133,6 +1133,8 @@ describe('blockReadsSubject', () => {
 		expect(await blockReadsSubject(dir, '@visualfries/speaker-depth')).toBe(true);
 		expect(await blockReadsSubject(dir, '@visualfries/captions')).toBe(false);
 		expect(await blockReadsSubject(dir, '@visualfries/end-card')).toBe(false);
+		for (const name of ['arrows', 'kinetic', 'screen', 'wall'])
+			expect(await blockReadsSubject(dir, `@visualfries/${name}`), name).toBe(false);
 		await fs.rm(dir, { recursive: true, force: true });
 	});
 });

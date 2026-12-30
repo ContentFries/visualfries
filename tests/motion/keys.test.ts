@@ -263,7 +263,13 @@ describe('animatable declarations', () => {
 	});
 
 	it('marks the built-in blocks’ backgrounds animatable', async () => {
-		for (const file of ['Captions.svelte', 'SpeakerDepth.svelte']) {
+		for (const file of [
+			'Captions.svelte',
+			'SpeakerDepth.svelte',
+			'Kinetic.svelte',
+			'Screen.svelte',
+			'Wall.svelte'
+		]) {
 			const abs = path.join(__dirname, '../../src/lib/motion/blocks', file);
 			expect(await readAnimatable(fs.readFileSync(abs, 'utf8'), abs)).toEqual({
 				props: { background: 'gradient' }

@@ -1,0 +1,74 @@
+{
+	"size": [1920, 1080],
+	"fps": 30,
+	"brand": "../reel/brand.json",
+	"footage": { "talk": { "src": "talk.mp4", "transcript": "talk.transcript.json" } },
+	"cuts": [{ "id": "talk", "source": "talk", "in": 0, "out": 16 }],
+	"clips": [
+		{
+			"id": "wall",
+			"block": "@visualfries/wall",
+			"from": 0,
+			"until": 4,
+			"cues": { "all": "everything we baked" },
+			"props": {
+				"out": "all",
+				"label": "This month",
+				"tiles": [
+					{ "image": { "file": "pictures/loaves.jpg" }, "label": "Sourdough" },
+					{ "image": { "file": "pictures/croissants.jpg" }, "label": "Croissants" },
+					{ "image": { "file": "pictures/oven.jpg" } },
+					{ "image": { "file": "pictures/dough.jpg" } },
+					{ "image": { "file": "pictures/counter.jpg" } },
+					{ "image": { "file": "pictures/berries.jpg" } }
+				]
+			}
+		},
+		{
+			"id": "kinetic",
+			"block": "@visualfries/kinetic",
+			"from": "Small steps",
+			"until": 8.9,
+			"words": { "kinetic": "clip" },
+			"props": {
+				"background": "rgb(8 9 12 / 0.72)",
+				"phrases": [
+					"Small steps",
+					{ "say": "every single day", "enter": "rise" },
+					{ "say": "That changes", "size": 0.16 },
+					{ "say": "absolutely everything", "color": "accent", "enter": "slam", "exit": "burst" }
+				]
+			}
+		},
+		{
+			"id": "arrows",
+			"block": "@visualfries/arrows",
+			"from": "I wear this",
+			"until": 11.2,
+			"cues": { "badge": "badge" },
+			"props": {
+				"on": "footage",
+				"dim": 0.45,
+				"rings": [{ "at": "badge", "rect": [0.569, 0.744, 0.062, 0.11] }],
+				"arrows": [
+					{ "at": "badge+0.2", "from": [0.47, 0.62], "to": [0.561, 0.8], "bend": 0.3, "label": "Baker since 2019" }
+				]
+			}
+		},
+		{
+			"id": "screen",
+			"block": "@visualfries/screen",
+			"from": 11.2,
+			"until": 16,
+			"cues": { "day": "Saturday", "web": "web shop" },
+			"props": {
+				"image": { "file": "pictures/orders.png" },
+				"title": "Orders",
+				"stops": [
+					{ "at": "day", "rect": [0.16, 0.32, 0.54, 0.64], "label": "Saturday is the busiest day" },
+					{ "at": "web-0.6", "rect": [0.71, 0.32, 0.27, 0.32], "label": "58 % from the web shop" }
+				]
+			}
+		}
+	]
+}

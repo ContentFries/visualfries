@@ -5,6 +5,8 @@ export const ENTERS = ['flip', 'rise', 'slam'];
 export const EXITS = ['fold', 'burst', 'drop'];
 /** A pause longer than this ends a phrase (seconds). */
 const PAUSE = 0.45;
+/** Punctuation that ends a phrase, also inside closing quotes or brackets. */
+const ENDS = /[.,?!;:…]["'”“’‘»«)\]}]*$/;
 /** Phrases of up to `maxWords` words, broken where the speaker breaks: punctuation and pauses. */
 export function autoPhrases(words, maxWords) {
     const phrases = [];
@@ -14,7 +16,7 @@ export function autoPhrases(words, maxWords) {
         const next = words[i + 1];
         const breaks = !next ||
             current.length >= maxWords ||
-            /[.,?!;:…]$/.test(word.raw) ||
+            ENDS.test(word.raw) ||
             next.localStart - word.localEnd > PAUSE;
         if (!breaks)
             return;

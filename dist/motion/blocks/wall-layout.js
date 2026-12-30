@@ -1,4 +1,3 @@
-// Layout and tiles of the wall block, kept out of the component so they can be tested.
 /** The tiles around the middle one of a 3 × 3 wall. */
 const AROUND = 8;
 /** How far the side columns are shifted against the middle one, as a share of a row. */
@@ -39,12 +38,21 @@ export function wallTiles(tiles) {
     return Array.from({ length: AROUND }, (_, i) => i < tiles.length ? tiles[i] : { ...tiles[i % tiles.length], label: undefined });
 }
 /**
+ * The frame of footage `name` that is due at clip frame `frame`. Without a cut list it can lie
+ * outside the footage: `<Footage>` adds a tile's offset first and clamps after it.
+ */
+export function dueFrame(clip, name, frame) {
+    if (clip.footageMap)
+        return clip.shown(name, frame)?.frame ?? 0;
+    return clip.programStartFrame + frame - (clip.footage[name]?.startFrame ?? 0);
+}
+/**
  * `offset` (seconds) for a tile's `<Footage>`, so that the tile shows second `at` of its footage
- * when the wall opens. `shown` is the footage's frame that would be on screen then. Without `at`
+ * when the wall opens. `due` is the footage's frame for that moment (`dueFrame`). Without `at`
  * the tile plays in step with the edit.
  */
-export function tileOffset(at, shown, fps) {
-    return at === undefined ? 0 : at - shown / fps;
+export function tileOffset(at, due, fps) {
+    return at === undefined ? 0 : at - due / fps;
 }
 /** How far the wall's plane turns when it is open, in degrees. */
 const TURN = 3.5;

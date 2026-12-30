@@ -22,6 +22,8 @@ export type Phrase = PhraseProps & { words: MotionWordRef[] };
 
 /** A pause longer than this ends a phrase (seconds). */
 const PAUSE = 0.45;
+/** Punctuation that ends a phrase, also inside closing quotes or brackets. */
+const ENDS = /[.,?!;:…]["'”“’‘»«)\]}]*$/;
 
 /** Phrases of up to `maxWords` words, broken where the speaker breaks: punctuation and pauses. */
 export function autoPhrases(words: MotionWordRef[], maxWords: number): Phrase[] {
@@ -33,7 +35,7 @@ export function autoPhrases(words: MotionWordRef[], maxWords: number): Phrase[] 
 		const breaks =
 			!next ||
 			current.length >= maxWords ||
-			/[.,?!;:…]$/.test(word.raw) ||
+			ENDS.test(word.raw) ||
 			next.localStart - word.localEnd > PAUSE;
 		if (!breaks) return;
 		phrases.push({ say: current.map((w) => w.text).join(' '), words: current });

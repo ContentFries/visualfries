@@ -1,3 +1,4 @@
+import type { Clip } from '../runtime.svelte.js';
 /** One entry of the `tiles` prop. */
 export type WallTile = {
     image?: string;
@@ -20,11 +21,16 @@ export declare function wallSlots(width: number, height: number, gap: number): {
  */
 export declare function wallTiles(tiles: unknown): WallTile[];
 /**
+ * The frame of footage `name` that is due at clip frame `frame`. Without a cut list it can lie
+ * outside the footage: `<Footage>` adds a tile's offset first and clamps after it.
+ */
+export declare function dueFrame(clip: Pick<Clip, 'footage' | 'footageMap' | 'programStartFrame' | 'shown'>, name: string, frame: number): number;
+/**
  * `offset` (seconds) for a tile's `<Footage>`, so that the tile shows second `at` of its footage
- * when the wall opens. `shown` is the footage's frame that would be on screen then. Without `at`
+ * when the wall opens. `due` is the footage's frame for that moment (`dueFrame`). Without `at`
  * the tile plays in step with the edit.
  */
-export declare function tileOffset(at: number | undefined, shown: number, fps: number): number;
+export declare function tileOffset(at: number | undefined, due: number, fps: number): number;
 /** How the wall stands: how far it is open (0–1), a tile's size on it, and its lean in degrees. */
 export type WallPose = {
     open: number;

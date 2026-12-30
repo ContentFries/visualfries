@@ -1,4 +1,5 @@
 // Layout and tiles of the wall block, kept out of the component so they can be tested.
+import type { Clip } from '../runtime.svelte.js';
 
 /** One entry of the `tiles` prop. */
 export type WallTile = { image?: string; footage?: string; at?: number; label?: string };
@@ -48,12 +49,25 @@ export function wallTiles(tiles: unknown): WallTile[] {
 }
 
 /**
+ * The frame of footage `name` that is due at clip frame `frame`. Without a cut list it can lie
+ * outside the footage: `<Footage>` adds a tile's offset first and clamps after it.
+ */
+export function dueFrame(
+	clip: Pick<Clip, 'footage' | 'footageMap' | 'programStartFrame' | 'shown'>,
+	name: string,
+	frame: number
+): number {
+	if (clip.footageMap) return clip.shown(name, frame)?.frame ?? 0;
+	return clip.programStartFrame + frame - (clip.footage[name]?.startFrame ?? 0);
+}
+
+/**
  * `offset` (seconds) for a tile's `<Footage>`, so that the tile shows second `at` of its footage
- * when the wall opens. `shown` is the footage's frame that would be on screen then. Without `at`
+ * when the wall opens. `due` is the footage's frame for that moment (`dueFrame`). Without `at`
  * the tile plays in step with the edit.
  */
-export function tileOffset(at: number | undefined, shown: number, fps: number): number {
-	return at === undefined ? 0 : at - shown / fps;
+export function tileOffset(at: number | undefined, due: number, fps: number): number {
+	return at === undefined ? 0 : at - due / fps;
 }
 
 /** How far the wall's plane turns when it is open, in degrees. */

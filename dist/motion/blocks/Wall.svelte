@@ -37,6 +37,7 @@
 	import { loadPicture } from '../subject-canvas.js';
 	import { blockArea, coverBox, filmOf, fitWords, textMeasurer } from './block-layout.js';
 	import {
+		dueFrame,
 		tileOffset,
 		wallDistance,
 		wallPoint,
@@ -77,8 +78,8 @@
 	}
 	const own = $derived(label(props.label));
 	const pictures = wallTiles(props.tiles).map((tile) => {
-		const shown = tile.footage ? clip.shown(tile.footage, Math.round(out * clip.fps)) : null;
-		return { ...tile, offset: tileOffset(tile.at, shown?.frame ?? 0, clip.fps) };
+		const due = tile.footage ? dueFrame(clip, tile.footage, Math.round(out * clip.fps)) : 0;
+		return { ...tile, offset: tileOffset(tile.at, due, clip.fps) };
 	});
 	for (const tile of pictures) if (tile.image) useReady(loadPicture(tile.image));
 	const tiles = $derived.by(() => {

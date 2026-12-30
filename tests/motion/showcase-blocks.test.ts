@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { NEUTRAL_BRAND } from '../../src/lib/motion/brand.js';
+import { footageFrameAt } from '../../src/lib/motion/footage.js';
 import { slotArea } from '../../src/lib/motion/format.js';
 import {
 	blockArea,
@@ -42,6 +43,7 @@ import {
 	WHOLE
 } from '../../src/lib/motion/blocks/screen-camera.js';
 import {
+	dueFrame,
 	tileOffset,
 	wallPoint,
 	wallSlots,
@@ -184,6 +186,16 @@ describe('kinetic phrases', () => {
 	it('breaks at punctuation, pauses and the word limit', () => {
 		const words = say('One,', 'two', 'three', 0.6, 'four', 'five', 'six', 'seven');
 		expect(said(autoPhrases(words, 3))).toEqual(['One', 'two three', 'four five six', 'seven']);
+	});
+
+	it('breaks at punctuation inside closing quotes and brackets too', () => {
+		for (const close of ['"', '”', '“', '»', '’', ')', '."', '”)']) {
+			const [first, next] = say('Hello', 'Next');
+			const words = [{ ...first, raw: `Hello.${close}` }, next];
+			expect(said(autoPhrases(words, 4)), close).toEqual(['Hello', 'Next']);
+		}
+		const [first, next] = say('"Hello"', 'Next');
+		expect(autoPhrases([{ ...first, raw: '"Hello"' }, next], 4)).toHaveLength(1);
 	});
 
 	it('finds the phrases in order, so a repeated word means the next one', () => {
@@ -480,6 +492,35 @@ describe('wall layout', () => {
 	it('shifts a footage tile so it shows its second when the wall opens', () => {
 		expect(tileOffset(undefined, 90, 30)).toBe(0);
 		expect(tileOffset(5, 90, 30)).toBe(2);
+	});
+
+	it('shows the asked second without a cut list, also when the footage has not begun or is over', () => {
+		const talk = { startFrame: 150, total: 300, first: 0, last: 299, url: 'talk/' } as never;
+		for (const start of [0, 200, 600]) {
+			const clip = {
+				footage: { talk },
+				footageMap: null,
+				programStartFrame: start,
+				shown: () => null
+			};
+			const offset = tileOffset(2, dueFrame(clip, 'talk', 6), 30);
+			const drawn = footageFrameAt(
+				clip.footage,
+				null,
+				'talk',
+				start + 6,
+				'plate',
+				Math.round(offset * 30)
+			);
+			expect(drawn.frame, `clip at frame ${start}`).toBe(60);
+		}
+	});
+
+	it('takes the frame from the cut list when there is one', () => {
+		const clip = { footage: {}, footageMap: {} as never, programStartFrame: 600 };
+		const shown = (_?: string, frame = 0) => ({ source: 'talk', frame: 40 + frame });
+		expect(dueFrame({ ...clip, shown }, 'talk', 6)).toBe(46);
+		expect(dueFrame({ ...clip, shown: () => null }, 'talk', 6)).toBe(0);
 	});
 
 	it('leaves the picture alone while the wall is closed', () => {

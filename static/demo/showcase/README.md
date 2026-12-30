@@ -21,6 +21,6 @@ npx visualfries render showcase.vf.json --output showcase.mp4
 Swap `talk.mp4` and its transcript for your own take, the phrases for yours, and the pictures for
 your screenshots. The props are in `docs/MOTION.md`, "Showcase blocks".
 
-All media here is drawn by a script: the speaker, the pictures and the bakery's orders are made up,
-and the take is silent. Brand and fonts come from the `reel` example next to it (`../reel`; Anton
+The photos were made with an image generator and the take is one of them with a slow push-in: the
+speaker does not exist, the bakery and its orders are made up, and there is no sound. Brand and fonts come from the `reel` example next to it (`../reel`; Anton
 and the other fonts under the SIL Open Font License 1.1).

@@ -12,6 +12,11 @@ export type ProgramScene = {
     seek(f: number): void;
     /** Draws the footage and runs `useFrame` of the clips on screen; resolves once all settle. */
     draw(f: number): Promise<void>;
+    /**
+     * To call once the frame is painted: throws a clip's read since `draw` that only a whole render
+     * answers. An effect, an animation frame or a nested canvas's `paint` still reads after it.
+     */
+    painted(): void;
     /** What `check` should warn about at the frame last drawn (see `pushGaps`). */
     warnings(f: number): string[];
     /**

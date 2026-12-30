@@ -1763,6 +1763,11 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
             out.push(...frameFit(f, read), ...movingCaptions(f, read), ...awayInFrame(f));
             return out;
         },
+        painted() {
+            const missing = missingRead(drawn);
+            if (missing)
+                throw missing;
+        },
         covers() {
             const page = textReader(stage, seg.size);
             const out = {};
@@ -1811,17 +1816,12 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
     // A missing read of a clip on screen is the frame's error, also when the block then failed on
     // what it read instead.
     const { seek, draw } = scene;
-    const failOnMissing = () => {
-        const missing = missingRead(drawn);
-        if (missing)
-            throw missing;
-    };
     scene.seek = (f) => {
         try {
             seek(f);
         }
         finally {
-            failOnMissing();
+            scene.painted();
         }
     };
     scene.draw = async (f) => {
@@ -1829,7 +1829,7 @@ export function createProgramScene(stage, seg, blocks, animatable = {}, pictures
             await draw(f);
         }
         finally {
-            failOnMissing();
+            scene.painted();
         }
     };
     return scene;

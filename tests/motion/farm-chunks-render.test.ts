@@ -74,6 +74,19 @@ const FIRST = `<script>
 </script>
 <div style="position:absolute;inset:0" style:background={first === 0 ? '#f00' : '#00f'}></div>
 `;
+/** The same question, asked only while the frame is painted. */
+const PAINTED = `<script>
+	import { useClip, useFrame } from 'visualfries/motion';
+	const clip = useClip();
+	let el;
+	useFrame(() => {
+		requestAnimationFrame(() => {
+			el.style.background = clip.footage.talk.first === 0 ? '#f00' : '#00f';
+		});
+	});
+</script>
+<div bind:this={el} style="position:absolute;inset:0"></div>
+`;
 /** The picture of ten seconds later, or magenta when it cannot be had. */
 const CAUGHT = `<script>
 	import { useClip, useFrame } from 'visualfries/motion';
@@ -141,6 +154,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 		await fs.writeFile(path.join(dir, 'Waiting.svelte'), WAITING);
 		await fs.writeFile(path.join(dir, 'Ahead.svelte'), AHEAD);
 		await fs.writeFile(path.join(dir, 'First.svelte'), FIRST);
+		await fs.writeFile(path.join(dir, 'Painted.svelte'), PAINTED);
 		await fs.writeFile(path.join(dir, 'Caught.svelte'), CAUGHT);
 		await fs.writeFile(
 			path.join(dir, 'p.vf.json'),
@@ -226,6 +240,14 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 		{
 			what: 'a block that asks what was extracted',
 			clip: { id: 'first', block: 'First.svelte', from: 0, until: 24 },
+			over: { cuts: [{ source: 'talk', in: 0, out: 24 }] },
+			chunks: '2',
+			told: /Footage field "first" does not tell the whole program's for these chunks/
+		},
+		{
+			// On screen for the chunk's last frame alone: no later frame can report the read.
+			what: 'a block that asks it while the last frame is painted',
+			clip: { id: 'painted', block: 'Painted.svelte', from: 11.9, until: 12 },
 			over: { cuts: [{ source: 'talk', in: 0, out: 24 }] },
 			chunks: '2',
 			told: /Footage field "first" does not tell the whole program's for these chunks/

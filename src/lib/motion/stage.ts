@@ -396,6 +396,7 @@ export function createMotionStage(options: StageOptions) {
 			ctx.drawElementImage!(stage!, 0, 0);
 			await holdoutPass(ctx);
 			await frontPass(ctx);
+			segment?.painted();
 			const t1 = performance.now();
 			drawMs = t1 - t0 - paintMs;
 			if (capture) {

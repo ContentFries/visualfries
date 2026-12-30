@@ -221,6 +221,11 @@ export type ProgramScene = {
 	seek(f: number): void;
 	/** Draws the footage and runs `useFrame` of the clips on screen; resolves once all settle. */
 	draw(f: number): Promise<void>;
+	/**
+	 * To call once the frame is painted: throws a clip's read since `draw` that only a whole render
+	 * answers. An effect, an animation frame or a nested canvas's `paint` still reads after it.
+	 */
+	painted(): void;
 	/** What `check` should warn about at the frame last drawn (see `pushGaps`). */
 	warnings(f: number): string[];
 	/**
@@ -2106,6 +2111,10 @@ export function createProgramScene(
 			out.push(...frameFit(f, read), ...movingCaptions(f, read), ...awayInFrame(f));
 			return out;
 		},
+		painted() {
+			const missing = missingRead(drawn);
+			if (missing) throw missing;
+		},
 		covers() {
 			const page = textReader(stage, seg.size);
 			const out: Record<string, number> = {};
@@ -2149,22 +2158,18 @@ export function createProgramScene(
 	// A missing read of a clip on screen is the frame's error, also when the block then failed on
 	// what it read instead.
 	const { seek, draw } = scene;
-	const failOnMissing = () => {
-		const missing = missingRead(drawn);
-		if (missing) throw missing;
-	};
 	scene.seek = (f) => {
 		try {
 			seek(f);
 		} finally {
-			failOnMissing();
+			scene.painted();
 		}
 	};
 	scene.draw = async (f) => {
 		try {
 			await draw(f);
 		} finally {
-			failOnMissing();
+			scene.painted();
 		}
 	};
 	return scene;

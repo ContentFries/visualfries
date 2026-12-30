@@ -34,6 +34,11 @@ Before writing a block, check this list: each need below has a built-in.
 - Entrances, exits, emphasis, counters: `use:motion={{ enter: 'pop', at: 'cue', exit: 'fade' }}`
   from `visualfries/motion`, never hand-written enter animations.
 - Labels in front of a scene behind the speaker: one `"layer": "behind"` clip with `<Front>`.
+- The picture as one of many: `@visualfries/wall` (shrinks into a wall of pictures and back). A sentence
+  for the whole frame: `@visualfries/kinetic` with `"words": { "kinetic": "clip" }`. Pointing at
+  something: `@visualfries/arrows` (positions in fractions 0–1; `"on": "footage"` keeps them on target
+  in every format). A screenshot or screen recording with zooms and captions: `@visualfries/screen`.
+  Props: `docs/MOTION.md` → "Showcase blocks"; example: `static/demo/showcase`.
 - Body gags: `@visualfries/subject` clip; captions: `@visualfries/captions`; picture after the
   last word: `"hold"` on the cut; teasers: `excerpts` with an `end` card (`@visualfries/end-card`).
 

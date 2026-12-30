@@ -1,7 +1,7 @@
 ---
 title: 'Programs: from a raw take to a finished reel'
 description: A program is one motion project that describes a whole edit. It holds the cut list over raw takes, the shots that frame the speaker, the clips, the transitions, the captions and the sound, and it renders as one video per format. Retakes follow without edits.
-updated: 2026-10-25
+updated: 2026-12-30
 ---
 
 A program is one project that describes a whole edit:
@@ -35,8 +35,14 @@ Before writing a block, check this list: each need below has a built-in.
 | Labels in front of a scene that sits behind the speaker | one clip with `"layer": "behind"` and the front markup in `<Front>` ([Blocks](/docs/blocks)) |
 | Gags on the body (head flying off, a hole) | a clip with `"block": "@visualfries/subject"`, footage `"clean": true` ([Footage](/docs/footage)) |
 | Captions | a clip with `"block": "@visualfries/captions"` ([Captions](/docs/captions)) |
+| The picture as one of many (a month of videos, a team) | a clip with `"block": "@visualfries/wall"` over a `full` or `punch` shot: the picture shrinks into a wall of others and comes back |
+| A sentence that deserves the whole frame | a clip with `"block": "@visualfries/kinetic"`: the spoken words as large type |
+| Pointing at something in the picture | a clip with `"block": "@visualfries/arrows"`: arrows with labels, rings, a spotlight |
+| A screenshot or a screen recording with zooms | a clip with `"block": "@visualfries/screen"` |
 | Picture after the last word | `"hold"` on the last cut |
 | A teaser from the long video | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`), see [Excerpts](#excerpts-teasers-from-the-same-program) |
+
+The props of `wall`, `kinetic`, `arrows` and `screen` are in [docs/MOTION.md](https://github.com/ContentFries/visualfries/blob/main/docs/MOTION.md#showcase-blocks), with an example of all four in [`static/demo/showcase`](https://github.com/ContentFries/visualfries/tree/main/static/demo/showcase).
 
 Shots, `away` and transitions are on [Shots and transitions](/docs/shots-and-transitions). Pitfalls to avoid are on [VisualFries for agents](/docs/agents#known-pitfalls).
 

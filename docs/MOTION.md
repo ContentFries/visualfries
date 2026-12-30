@@ -29,6 +29,10 @@ Before writing a block, check this list: each need below has a built-in.
 | Labels in front of a scene that sits behind the speaker       | one clip with `"layer": "behind"` and the front markup in `<Front>`                                                                                                                                                    |
 | Gags on the body (head flying off, a hole)                    | a clip with `"block": "@visualfries/subject"`, footage `"clean": true`                                                                                                                                                 |
 | Captions                                                      | a clip with `"block": "@visualfries/captions"`                                                                                                                                                                         |
+| The picture as one of many (a month of videos, a team)        | a clip with `"block": "@visualfries/wall"` over a `full` or `punch` shot: the picture shrinks into a wall of others and comes back                                                                                     |
+| A sentence that deserves the whole frame                      | a clip with `"block": "@visualfries/kinetic"`: the spoken words as large type                                                                                                                                          |
+| Pointing at something in the picture                          | a clip with `"block": "@visualfries/arrows"`: arrows with labels, rings, a spotlight                                                                                                                                   |
+| A screenshot or a screen recording with zooms                 | a clip with `"block": "@visualfries/screen"`                                                                                                                                                                           |
 | Picture after the last word                                   | `"hold"` on the last cut                                                                                                                                                                                               |
 | A teaser from the long video                                  | `excerpts` in the same project, `end` for the end card (`@visualfries/end-card`)                                                                                                                                       |
 
@@ -1061,8 +1065,9 @@ change what a block draws:
   block that does not parse is reported as such. On every frame the stage
   sets the keyed props on `clip.props`, so the block must read them live (in markup, `$derived`
   or `useFrame`), not copy them once at setup; before the first frame they hold the value of
-  the clip's first frame. Built-in `@visualfries/captions` and `@visualfries/speaker-depth`
-  mark `background` animatable.
+  the clip's first frame. Built-in `@visualfries/captions`, `@visualfries/speaker-depth`,
+  `@visualfries/kinetic`, `@visualfries/screen` and `@visualfries/wall` mark `background`
+  animatable.
 
 - **Brand colours:** `"brand.primary"`, `"brand.accent"`, `"brand.background"`,
   `"brand.surface"`, `"brand.text"`, `"brand.muted"`, `"brand.onPrimary"`, `"brand.onAccent"`
@@ -1516,9 +1521,10 @@ Snap warnings are left out while the cut list itself has errors.
 ## Built-in blocks and captions
 
 `"block": "@visualfries/captions"`, `"block": "@visualfries/speaker-depth"`,
-`"block": "@visualfries/subject"` (see [Subject layers](#subject-layers)) and
-`"block": "@visualfries/end-card"` (see [Excerpts](#excerpts)) ship with VisualFries; their
-`props` replace a hand-written block. In your own blocks, `<Captions>`
+`"block": "@visualfries/subject"` (see [Subject layers](#subject-layers)),
+`"block": "@visualfries/end-card"` (see [Excerpts](#excerpts)) and the
+[showcase blocks](#showcase-blocks) ship with VisualFries; their `props` replace a hand-written
+block. In your own blocks, `<Captions>`
 (`import { Captions } from 'visualfries/motion'`) draws word-timed captions with the presets
 `bold`, `karaoke`, `pill`, `punch` and `neon`, and `clip.subject('talk')` returns where the
 speaker is (box and top of the head, from the matte). See the Captions and Footage docs pages.
@@ -1535,6 +1541,124 @@ draws the inner contours that variable fonts and many serifs keep inside their l
 sets the element's text colours and a CSS `filter`, so put it on the text element itself (never
 on an ancestor of a canvas) and animate blur on a parent. `filled` keeps the text colour.
 When the options change or the element unmounts, the element's own inline values come back.
+
+### Showcase blocks
+
+Four built-ins for the moments a talking head is not enough. They take everything from `props`,
+the bound words and the brand (colours, fonts, corner radius), fit every frame size, and draw text
+in props as plain text. Moments (`at`, `out`, …) are cues, `"cue+0.2"`, `"end-0.6"` or seconds of
+the clip, as in any block. Worked example with all four: `static/demo/showcase`.
+
+**`@visualfries/wall`**: the picture shrinks into the middle of a wall of other pictures, and
+comes back. Before and after the move the block draws exactly what is under it, so put the clip
+over a `full` or `punch` shot without a transition.
+
+```json
+{
+	"id": "wall",
+	"block": "@visualfries/wall",
+	"from": "all of these",
+	"until": 4,
+	"props": {
+		"label": "This month",
+		"tiles": [{ "image": { "file": "one.jpg" }, "label": "Monday" }]
+	}
+}
+```
+
+| Prop                   | Meaning                                                                                                                                                                                                                                      | Default                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `tiles`                | `[{ image \| footage, at?, label? }]`, nearest first; up to 8 are shown, fewer are repeated. In a program a footage must be on screen during the clip: use an image for any other. `at`: the second of the footage shown when the wall opens | required               |
+| `out`, `back`          | when the picture starts to shrink, and to come back (`false`: the clip ends on the wall)                                                                                                                                                     | `start+0.2`, `end-0.6` |
+| `label`                | text on the middle tile                                                                                                                                                                                                                      | none                   |
+| `footage`              | the middle picture of a project without `cuts` and `shots`                                                                                                                                                                                   | the first footage      |
+| `scale`, `gap`, `tilt` | tile size (share of the frame), space between tiles (share of the shorter side), lean in degrees                                                                                                                                             | 0.3, 0.07, 9           |
+| `background`           | CSS background behind the wall                                                                                                                                                                                                               | the brand's            |
+
+A larger `scale` lets the outer tiles run off the frame on purpose; `check` then warns that content
+lies outside the frame.
+
+**`@visualfries/kinetic`**: the spoken words as large type, phrase by phrase, each word as it is
+said. The type is as large as the safe area allows; a long word makes it smaller. Bind the words:
+
+```json
+{
+	"id": "line",
+	"block": "@visualfries/kinetic",
+	"from": "small steps",
+	"until": "everything",
+	"words": { "kinetic": "clip" },
+	"props": {
+		"phrases": ["small steps", { "say": "change everything", "color": "accent", "exit": "burst" }]
+	}
+}
+```
+
+| Prop         | Meaning                                                                                                                                                                                                                                                                                                            | Default                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `phrases`    | what is shown, in the order it is said: a phrase, or `{ say, color?, enter?, exit?, size?, x?, y? }`. `color`: `text`, `accent`, `primary` or a CSS colour; `enter`: `flip`, `rise`, `slam`; `exit`: `fold`, `burst`, `drop`; `size`: largest type as a share of the shorter side (0.3); `x`, `y`: its centre, 0–1 | every word, broken at punctuation and pauses |
+| `maxWords`   | words per phrase without `phrases`                                                                                                                                                                                                                                                                                 | 4                                            |
+| `emphasis`   | words in the accent colour                                                                                                                                                                                                                                                                                         | none                                         |
+| `hold`       | seconds a phrase stays after its last word when nobody speaks                                                                                                                                                                                                                                                      | 0.6                                          |
+| `words`      | name of the clip's `words` selection                                                                                                                                                                                                                                                                               | `kinetic`                                    |
+| `uppercase`  |                                                                                                                                                                                                                                                                                                                    | true                                         |
+| `background` | CSS background; a translucent one darkens the picture                                                                                                                                                                                                                                                              | none                                         |
+
+With `"layer": "behind"` the words stand behind the speaker (needs a matte).
+
+**`@visualfries/arrows`**: arrows that draw themselves on, rings and a spotlight, over anything.
+Positions are fractions 0–1, never pixels.
+
+```json
+{
+	"id": "point",
+	"block": "@visualfries/arrows",
+	"from": "this badge",
+	"until": 8,
+	"props": {
+		"on": "footage",
+		"dim": 0.45,
+		"rings": [{ "at": 0, "rect": [0.54, 0.72, 0.07, 0.12] }],
+		"arrows": [{ "at": 0.2, "from": [0.4, 0.6], "to": [0.53, 0.78], "label": "Since 2019" }]
+	}
+}
+```
+
+| Prop     | Meaning                                                                                                                                                                                                       | Default    |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `arrows` | `[{ at, until?, from, to, label?, bend?, color? }]`: `from` is the tail, where the label sits (kept in the safe area), `to` the tip; `bend` is the curve as a share of the length, negative to the other side | `bend` 0.2 |
+| `rings`  | `[{ at, until?, rect: [x, y, width, height], color? }]`                                                                                                                                                       | none       |
+| `dim`    | how dark it gets outside the rings, 0–1                                                                                                                                                                       | 0          |
+| `on`     | what the fractions are of: `"frame"`, or `"footage"`, the picture on screen: marks then stay on their target in every format and follow the shot's keys                                                       | `"frame"`  |
+| `color`  | colour of arrows and rings                                                                                                                                                                                    | the accent |
+
+**`@visualfries/screen`**: a screenshot or a screen recording in a window, with a camera that
+glides to the part being talked about and a caption per stop.
+
+```json
+{
+	"id": "app",
+	"block": "@visualfries/screen",
+	"from": 11,
+	"until": 16,
+	"cues": { "chart": "Saturday" },
+	"props": {
+		"image": { "file": "orders.png" },
+		"title": "Orders",
+		"stops": [{ "at": "chart", "rect": [0.16, 0.32, 0.54, 0.64], "label": "The busiest day" }]
+	}
+}
+```
+
+| Prop                 | Meaning                                                                                                                                                             | Default               |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `image` or `footage` | a screenshot, or the name of a recording. In a program the block shows the footage on screen: give the shot under the clip the recording as its `source`            | the project's footage |
+| `stops`              | `[{ at, rect?, label? }]` in time order; `rect` is `[x, y, width, height]` in fractions of the picture                                                              | the whole picture     |
+| `title`, `bar`       | text in the window's bar; `false` leaves the bar out                                                                                                                | none, true            |
+| `aspect`             | shape of the picture in the window, `"16:9"` or a number; another shape than the picture's own is filled. `"4:5"` makes a wide recording larger in a portrait frame | the picture's own     |
+| `background`         | CSS background; `"none"` lays the window over the picture                                                                                                           | the brand's           |
+
+Captions stand beside the window in a landscape frame and above it in the others.
 
 ## Brand, style and format
 

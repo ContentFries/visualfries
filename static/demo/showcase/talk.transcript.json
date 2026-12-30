@@ -1,0 +1,179 @@
+{
+	"words": [
+		{
+			"text": "This",
+			"start": 0.3,
+			"end": 0.57
+		},
+		{
+			"text": "is",
+			"start": 0.62,
+			"end": 0.82
+		},
+		{
+			"text": "everything",
+			"start": 0.87,
+			"end": 1.35
+		},
+		{
+			"text": "we",
+			"start": 1.4,
+			"end": 1.6
+		},
+		{
+			"text": "baked",
+			"start": 1.65,
+			"end": 1.96
+		},
+		{
+			"text": "this",
+			"start": 2,
+			"end": 2.27
+		},
+		{
+			"text": "month.",
+			"start": 2.32,
+			"end": 2.66
+		},
+		{
+			"text": "Small",
+			"start": 4.2,
+			"end": 4.5
+		},
+		{
+			"text": "steps,",
+			"start": 4.56,
+			"end": 4.9
+		},
+		{
+			"text": "every",
+			"start": 4.95,
+			"end": 5.25
+		},
+		{
+			"text": "single",
+			"start": 5.3,
+			"end": 5.64
+		},
+		{
+			"text": "day.",
+			"start": 5.69,
+			"end": 5.96
+		},
+		{
+			"text": "That",
+			"start": 6.5,
+			"end": 6.77
+		},
+		{
+			"text": "changes",
+			"start": 6.82,
+			"end": 7.2
+		},
+		{
+			"text": "absolutely",
+			"start": 7.25,
+			"end": 7.73
+		},
+		{
+			"text": "everything.",
+			"start": 7.78,
+			"end": 8.29
+		},
+		{
+			"text": "I",
+			"start": 9.1,
+			"end": 9.26
+		},
+		{
+			"text": "wear",
+			"start": 9.31,
+			"end": 9.58
+		},
+		{
+			"text": "this",
+			"start": 9.63,
+			"end": 9.9
+		},
+		{
+			"text": "badge",
+			"start": 9.96,
+			"end": 10.26
+		},
+		{
+			"text": "every",
+			"start": 10.31,
+			"end": 10.62
+		},
+		{
+			"text": "day.",
+			"start": 10.67,
+			"end": 10.94
+		},
+		{
+			"text": "Saturday",
+			"start": 11.4,
+			"end": 11.81
+		},
+		{
+			"text": "is",
+			"start": 11.86,
+			"end": 12.06
+		},
+		{
+			"text": "the",
+			"start": 12.11,
+			"end": 12.35
+		},
+		{
+			"text": "busiest",
+			"start": 12.4,
+			"end": 12.77
+		},
+		{
+			"text": "day,",
+			"start": 12.82,
+			"end": 13.09
+		},
+		{
+			"text": "and",
+			"start": 13.4,
+			"end": 13.63
+		},
+		{
+			"text": "most",
+			"start": 13.69,
+			"end": 13.96
+		},
+		{
+			"text": "orders",
+			"start": 14.01,
+			"end": 14.35
+		},
+		{
+			"text": "come",
+			"start": 14.4,
+			"end": 14.67
+		},
+		{
+			"text": "from",
+			"start": 14.72,
+			"end": 14.99
+		},
+		{
+			"text": "the",
+			"start": 15.04,
+			"end": 15.27
+		},
+		{
+			"text": "web",
+			"start": 15.32,
+			"end": 15.56
+		},
+		{
+			"text": "shop.",
+			"start": 15.61,
+			"end": 15.91
+		}
+	]
+}

@@ -14,7 +14,10 @@ export declare function wallSlots(width: number, height: number, gap: number): {
     x: number;
     y: number;
 }[];
-/** Eight tiles from the `tiles` prop: fewer are repeated, so the wall has no holes. */
+/**
+ * Eight tiles from the `tiles` prop: fewer are repeated, so the wall has no holes. A label stands
+ * on the first of them only.
+ */
 export declare function wallTiles(tiles: unknown): WallTile[];
 /**
  * `offset` (seconds) for a tile's `<Footage>`, so that the tile shows second `at` of its footage

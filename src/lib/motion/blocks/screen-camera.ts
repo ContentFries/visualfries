@@ -1,6 +1,5 @@
 // Layout and camera of the screen block, kept out of the component so they can be tested.
-import type { SafeInsets } from '../format.js';
-import type { Box } from './block-layout.js';
+import type { Area, Box } from './block-layout.js';
 
 type Size = { width: number; height: number };
 
@@ -12,6 +11,9 @@ const BAR = 0.045;
 const ABOVE = 0.17;
 const BESIDE = 0.24;
 
+/** From this width over height the caption stands beside the window: in less it would be small. */
+const WIDE = 1.3;
+
 /** The window (bar included), the bar's height and where captions go; all in clip pixels. */
 export type ScreenLayout = { window: Box; bar: number; caption: Box | null; beside: boolean };
 
@@ -19,7 +21,7 @@ const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(ma
 
 /** The largest window of the picture's `aspect` in `room`, in its middle. */
 function windowIn(room: Box, aspect: number, bar: number): Box {
-	const width = Math.min(room.width, (room.height - bar) * aspect);
+	const width = Math.max(0, Math.min(room.width, (room.height - bar) * aspect));
 	const height = width / aspect + bar;
 	return {
 		x: room.x + (room.width - width) / 2,
@@ -35,23 +37,21 @@ function windowIn(room: Box, aspect: number, bar: number): Box {
  * the others. `aspect` is width over height of the picture in the window.
  */
 export function screenLayout(
-	frame: Size,
-	safe: SafeInsets,
+	{ width: W, height: H, safe }: Area,
 	aspect: number,
 	opts: { bar: boolean; caption: boolean }
 ): ScreenLayout {
-	const { width: W, height: H } = frame;
 	const unit = Math.min(W, H);
 	const [margin, gap] = [MARGIN * unit, GAP * unit];
 	const bar = opts.bar ? Math.round(BAR * unit) : 0;
 	const room = { x: margin, y: margin, width: W - 2 * margin, height: H - 2 * margin };
-	const beside = W > H * 1.1;
+	const beside = W > H * WIDE;
 	if (!opts.caption) return { window: windowIn(room, aspect, bar), bar, caption: null, beside };
 	if (beside) {
 		const width = BESIDE * W;
 		const x = W - safe.right - width;
 		const window = windowIn({ ...room, width: x - gap - margin }, aspect, bar);
-		const height = Math.min(H - safe.top - safe.bottom, 0.5 * H);
+		const height = Math.max(0, Math.min(H - safe.top - safe.bottom, 0.5 * H));
 		const y = clamp((H - height) / 2, safe.top, H - safe.bottom - height);
 		return { window, bar, caption: { x, y, width, height }, beside };
 	}
@@ -63,7 +63,7 @@ export function screenLayout(
 	const middle = safe.top + (H - safe.top - safe.bottom) / 2;
 	const y = Math.max(safe.top, middle - (head + window.height) / 2);
 	// Centred over the window, clear of what a platform draws at the sides so high in the frame.
-	const half = W / 2 - Math.max(safe.left, safe.rightUpper);
+	const half = Math.max(0, W / 2 - Math.max(safe.left, safe.rightUpper));
 	return {
 		window: { ...window, y: y + head },
 		bar,
@@ -87,7 +87,7 @@ export function partOf(rect: unknown, stop: number): Part {
 		rect[3] > 0;
 	if (ok) return rect as Part;
 	throw new Error(
-		`screen: stop ${stop + 1} needs "rect": [x, y, width, height] in fractions of the picture (0–1), not pixels (got ${JSON.stringify(rect)}).`
+		`screen: stops[${stop}] needs "rect": [x, y, width, height] in fractions of the picture (0–1), not pixels (got ${JSON.stringify(rect)}).`
 	);
 }
 

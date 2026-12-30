@@ -1,5 +1,4 @@
-import type { SafeInsets } from '../format.js';
-import type { Box } from './block-layout.js';
+import type { Area, Box } from './block-layout.js';
 type Size = {
     width: number;
     height: number;
@@ -16,7 +15,7 @@ export type ScreenLayout = {
  * margin; the caption stays in the safe area: beside the window in a landscape frame, above it in
  * the others. `aspect` is width over height of the picture in the window.
  */
-export declare function screenLayout(frame: Size, safe: SafeInsets, aspect: number, opts: {
+export declare function screenLayout({ width: W, height: H, safe }: Area, aspect: number, opts: {
     bar: boolean;
     caption: boolean;
 }): ScreenLayout;

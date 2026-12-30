@@ -5,32 +5,37 @@
 	recording or another clip. Props:
 
 	  arrows  [{ at, until?, from: [x, y], to: [x, y], label?, bend?, color? }]
-	            from, to  the tail and the tip, 0–1 of the frame; a label sits on the tail, inside
-	                      the safe area
+	            from, to  the tail and the tip, 0–1 of the picture (see `on`); a label (a few
+	                      words) sits on the tail, inside the safe area
 	            bend      sideways curve as a share of the length, negative: the other side
 	                      (default 0.2; 0: straight)
-	  rings   [{ at, until?, rect: [x, y, width, height], color? }], 0–1 of the frame
-	  dim     0–1, how dark everything outside the rings gets while one shows (default 0)
-	  on      what the fractions are of: "frame" (default), or "footage": the picture on screen,
-	          so the marks stay on their target in every format and follow the shot's moves
-	  color   default colour of arrows and rings (default: the brand's accent)
+	  rings   [{ at, until?, rect: [x, y, width, height], color? }], 0–1 of the picture
+	  dim     0–1, how dark everything outside the rings gets while one shows (default 0; without
+	          a ring nothing gets dark)
+	  on      what the fractions are of: "footage", the picture on screen: use it for anything in
+	          the picture, so the marks stay on their target in every format and follow the shot's
+	          moves; or "frame" (default): the frame, or the clip's slot
+	  color   default colour of arrows and rings: "accent" (default), "primary", "text" or another
+	          role of the brand, or a CSS colour
 
 	`at` and `until` are moments of the clip; without `until` a mark stays. Labels use the brand's
 	body font.
 -->
-<script module lang="ts">
-	/** Blocks mounted so far: an SVG mask needs an id no other clip on the page has. */
-	let mounted = 0;
-</script>
-
 <script lang="ts">
 	import { useClip, type At } from '../runtime.svelte.js';
-	import { readableOn, toHex } from '../brand.js';
-	import { coverBox, fitWords, safeBox, textMeasurer } from './block-layout.js';
+	import {
+		blockArea,
+		coverBox,
+		filmOf,
+		fitWords,
+		keepIn,
+		safeBox,
+		textMeasurer
+	} from './block-layout.js';
+	import { colorOf, needsAt, oneOf, pageId, share, textOn } from './block-props.js';
 	import {
 		arrowAt,
 		fractions,
-		keepIn,
 		onPlane,
 		rectOn,
 		type FractionRect,
@@ -51,38 +56,48 @@
 		on?: 'frame' | 'footage';
 		color?: string;
 	};
-	const color = props.color ?? brand.colors.accent;
-	const dim = Math.max(0, Math.min(1, props.dim ?? 0));
-	const unit = Math.min(clip.width, clip.height);
-	const line = unit * 0.009;
-	const spot = `vf-arrows-spot-${mounted++}`;
+	oneOf('arrows: "on"', props.on, ['frame', 'footage']);
+	const dim = share('arrows: "dim"', props.dim, 0);
+	const ink = (color: unknown, prop: string) =>
+		colorOf(`arrows: "${prop}"`, color ?? props.color ?? 'accent', brand);
+	/** An SVG mask needs an id no other clip on the page has. */
+	const spot = pageId('vf-arrows-spot');
 
-	const safe = safeBox(clip);
-	const measure = textMeasurer(brand.fonts.body, 800);
 	const arrows = (props.arrows ?? []).map((a, i) => {
+		needsAt(`arrows: arrows[${i}]`, a);
 		fractions(a.from, 2, `arrows[${i}].from`);
 		fractions(a.to, 2, `arrows[${i}].to`);
-		if (!a.label) return { ...a, pill: null };
-		// The label on one line; a long one gets smaller type instead of leaving the frame.
-		const text = String(a.label);
-		const { size } = fitWords([text], {
-			box: { width: safe.width * 0.8, height: unit },
-			max: unit * 0.045,
-			measure
-		});
-		const pill = { width: (measure(text) + 1.1) * size, height: 1.75 * size };
-		return { ...a, pill: { ...pill, size, text } };
+		return { ...a, ink: ink(a.color, a.color ? `arrows[${i}].color` : 'color') };
 	});
 	const rings = (props.rings ?? []).map((r, i) => {
+		needsAt(`arrows: rings[${i}]`, r);
 		fractions(r.rect, 4, `rings[${i}].rect`);
-		return r;
+		return { ...r, ink: ink(r.color, r.color ? `rings[${i}].color` : 'color') };
 	});
 
-	const frame: Plane = { x: 0, y: 0, width: clip.width, height: clip.height };
-	const footage = Object.values(clip.footage)[0];
-	const inserted = footage ? coverBox(footage, clip.width, clip.height) : frame;
+	const area = $derived(blockArea(clip));
+	const unit = $derived(Math.min(area.width, area.height));
+	const line = $derived(unit * 0.009);
+	const safe = $derived(safeBox(area));
+	const measure = textMeasurer(brand.fonts.body, 800);
+	/** The label on one line; a long one gets smaller type instead of leaving the frame. */
+	const pills = $derived(
+		arrows.map((a) => {
+			if (!a.label) return null;
+			const text = String(a.label);
+			const box = { width: safe.width * 0.8, height: unit };
+			const { size, width } = fitWords([text], { box, max: unit * 0.045, measure });
+			return { text, size, width: width + 1.1 * size, height: 1.75 * size };
+		})
+	);
+
 	/** What the fractions are of now: a shot's keys move the picture. */
-	const plane: Plane = $derived(props.on === 'footage' ? (clip.camera ?? inserted) : frame);
+	const plane: Plane = $derived.by(() => {
+		const frame = { x: 0, y: 0, width: area.width, height: area.height };
+		if (props.on !== 'footage') return frame;
+		const film = filmOf(clip);
+		return clip.camera ?? (film ? coverBox(film, area.width, area.height) : frame);
+	});
 	const turn = $derived(
 		plane.rotation && plane.pivot
 			? `rotate(${plane.rotation} ${plane.pivot.x} ${plane.pivot.y})`
@@ -105,15 +120,15 @@
 		};
 	}
 
-	function arrow(a: (typeof arrows)[number]) {
+	function arrow(a: Arrow, pill: { width: number; height: number } | null) {
 		const to = onPlane(a.to, plane);
 		const tail = onPlane(a.from, plane);
-		const from = a.pill ? keepIn(tail, a.pill, safe) : tail;
+		const from = pill ? keepIn(tail, pill, safe) : tail;
 		return { from, ...arrowAt(from, to, a.bend ?? 0.2, clip.p(a.at, 0.55, 'power2.inOut')) };
 	}
 </script>
 
-<svg class="vf-arrows" font-size={unit * 0.04} viewBox="0 0 {clip.width} {clip.height}">
+<svg class="vf-arrows" font-size={unit * 0.04} viewBox="0 0 {area.width} {area.height}">
 	{#if dim > 0}
 		<mask id={spot}>
 			<rect width="100%" height="100%" fill="white" />
@@ -136,7 +151,7 @@
 			<rect
 				{...ringBox(r)}
 				class="vf-arrows-line"
-				stroke={r.color ?? color}
+				stroke={r.ink}
 				stroke-width={line * 0.85}
 				opacity={lit(r)}
 			/>
@@ -144,34 +159,29 @@
 	</g>
 	{#each arrows as a, i (i)}
 		{#if clip.after(a.at)}
-			{@const { from, d, tip, angle } = arrow(a)}
+			{@const pill = pills[i]}
+			{@const { from, d, tip, angle } = arrow(a, pill)}
 			{@const head = line * 3.6 * clip.p(a.at, 0.2)}
-			{@const ink = a.color ?? color}
 			<g opacity={fade(a)}>
-				<g class="vf-arrows-line" stroke={ink} stroke-width={line}>
+				<g class="vf-arrows-line" stroke={a.ink} stroke-width={line}>
 					<path {d} />
 					<path
 						d="M {-head} {-head * 0.72} L 0 0 L {-head} {head * 0.72}"
 						transform="translate({tip[0]} {tip[1]}) rotate({angle})"
 					/>
 				</g>
-				{#if a.pill}
+				{#if pill}
 					<g transform="translate({from[0]} {from[1]}) scale({clip.p(a.at, 0.3, 'back.out(1.8)')})">
 						<rect
-							x={-a.pill.width / 2}
-							y={-a.pill.height / 2}
-							width={a.pill.width}
-							height={a.pill.height}
-							rx={a.pill.height * 0.3}
-							fill={ink}
+							x={-pill.width / 2}
+							y={-pill.height / 2}
+							width={pill.width}
+							height={pill.height}
+							rx={pill.height * 0.3}
+							fill={a.ink}
 						/>
-						<text
-							y="0.36em"
-							text-anchor="middle"
-							font-size={a.pill.size}
-							fill={a.color
-								? readableOn(toHex(a.color), [brand.colors.text, brand.colors.background])
-								: brand.colors.onAccent}>{a.pill.text}</text
+						<text y="0.36em" text-anchor="middle" font-size={pill.size} fill={textOn(a.ink, brand)}
+							>{pill.text}</text
 						>
 					</g>
 				{/if}

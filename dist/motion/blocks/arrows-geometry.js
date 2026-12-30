@@ -48,10 +48,3 @@ export function arrowAt(a, b, bend, part) {
         angle: (Math.atan2(far[1] - near[1], far[0] - near[0]) * 180) / Math.PI
     };
 }
-/** The middle of a `width` × `height` label, moved as little as needed to keep it in `area`. */
-export function keepIn([x, y], size, area) {
-    const clamp = (v, from, length, own) => own >= length
-        ? from + length / 2
-        : Math.min(from + length - own / 2, Math.max(from + own / 2, v));
-    return [clamp(x, area.x, area.width, size.width), clamp(y, area.y, area.height, size.height)];
-}

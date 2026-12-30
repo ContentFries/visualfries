@@ -1,13 +1,27 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { NEUTRAL_BRAND } from '../../src/lib/motion/brand.js';
+import { slotArea } from '../../src/lib/motion/format.js';
 import {
+	blockArea,
 	coverBox,
+	filmOf,
 	fitWords,
+	keepIn,
 	safeBox,
-	safeInsets,
 	textMeasurer
 } from '../../src/lib/motion/blocks/block-layout.js';
 import {
+	colorOf,
+	needsAt,
+	oneOf,
+	pageId,
+	share,
+	textOn
+} from '../../src/lib/motion/blocks/block-props.js';
+import {
 	autoPhrases,
+	fallen,
+	flown,
 	LEAD,
 	namedPhrases,
 	phraseBox,
@@ -16,7 +30,6 @@ import {
 import {
 	arrowAt,
 	fractions,
-	keepIn,
 	onPlane,
 	rectOn
 } from '../../src/lib/motion/blocks/arrows-geometry.js';
@@ -70,17 +83,51 @@ const said = (phrases: { words: MotionWordRef[] }[]) =>
 	phrases.map((p) => p.words.map((w) => w.text).join(' '));
 
 describe('block layout', () => {
-	it('uses the format’s safe area, or a small inset in a slot', () => {
-		const clip = { ...portrait, slot: null, format: { safe: insets(288, 300, 672, 120) } };
-		expect(safeInsets(clip)).toBe(clip.format.safe);
-		expect(safeBox(clip)).toEqual({ x: 120, y: 288, width: 660, height: 960 });
-		const slot = { ...clip, width: 800, height: 400, slot: 'panel' };
-		expect(safeBox(slot)).toEqual({ x: 20, y: 20, width: 760, height: 360 });
+	it('uses the frame and the format’s safe area', () => {
+		const clip = { ...portrait, slotArea: null, format: { safe: insets(288, 300, 672, 120) } };
+		expect(blockArea(clip)).toEqual({ ...portrait, safe: clip.format.safe });
+		expect(safeBox(blockArea(clip))).toEqual({ x: 120, y: 288, width: 660, height: 960 });
+	});
+
+	it('uses the slot and its own insets for a clip in a slot, whose size is the frame’s', () => {
+		const format = { ...portrait, safe: insets(288, 300, 672, 120) };
+		const at = (slot: { x: number; y: number; width: number; height: number }) =>
+			blockArea({ ...portrait, format, slotArea: slotArea(slot, format) });
+		// The panel under a 9:16 strip: a part of it lies under the platform's bottom UI.
+		const panel = at({ x: 0, y: 864, width: 1080, height: 1056 });
+		expect(panel).toMatchObject({ width: 1080, height: 1056 });
+		expect(panel.safe).toMatchObject({ right: 300, bottom: 672, left: 120, rightUpper: 300 });
+		// An edge inside the safe area still gets a small inset.
+		expect(panel.safe.top).toBeCloseTo(52.8);
+		const box = safeBox(panel);
+		expect(box.y + box.height).toBeCloseTo(384);
+		// A slot that is still outside the safe area leaves no room, never a negative one.
+		const below = safeBox(at({ x: 0, y: 1900, width: 1080, height: 1056 }));
+		expect(below.height).toBe(0);
 	});
 
 	it('stands in the middle of the frame where that costs little width', () => {
-		const clip = { ...landscape, slot: null, format: { safe: insets(100, 162, 100, 38) } };
-		expect(safeBox(clip)).toEqual({ x: 162, y: 100, width: 1596, height: 880 });
+		expect(safeBox({ ...landscape, safe: insets(100, 162, 100, 38) })).toEqual({
+			x: 162,
+			y: 100,
+			width: 1596,
+			height: 880
+		});
+	});
+
+	it('takes the footage on screen, not the project’s first one', () => {
+		const footage = { talk: { width: 640 }, rec: { width: 360 } };
+		expect(filmOf({ footage, shown: () => ({ source: 'rec' }) })).toBe(footage.rec);
+		expect(filmOf({ footage, shown: () => null })).toBe(footage.talk);
+		expect(filmOf({ footage: {}, shown: () => null })).toBeUndefined();
+	});
+
+	it('moves a box into the area only as far as needed', () => {
+		const area = { x: 100, y: 100, width: 400, height: 200 };
+		const size = { width: 100, height: 40 };
+		expect(keepIn([300, 200], size, area)).toEqual([300, 200]);
+		expect(keepIn([0, 900], size, area)).toEqual([150, 280]);
+		expect(keepIn([0, 200], { width: 900, height: 40 }, area)).toEqual([300, 200]);
 	});
 
 	it('covers a frame with a picture of another shape', () => {
@@ -96,12 +143,14 @@ describe('block layout', () => {
 		const box = { width: 400, height: 400 };
 		expect(fitWords(['aaaa', 'bbbb'], { box, max: 500, measure })).toEqual({
 			size: 100,
-			lines: [[0], [1]]
+			lines: [[0], [1]],
+			width: 400
 		});
 		// Small type fits on one line: no needless break.
 		expect(fitWords(['aaaa', 'bbbb'], { box, max: 20, measure })).toEqual({
 			size: 20,
-			lines: [[0, 1]]
+			lines: [[0, 1]],
+			width: 170
 		});
 	});
 
@@ -110,7 +159,20 @@ describe('block layout', () => {
 		const { size, lines } = fitWords(words, { box: { width: 400, height: 90 }, max: 80, measure });
 		expect(size).toBeCloseTo(10, 5);
 		expect(lines.flat()).toEqual([0, 1]);
-		expect(fitWords([], { box: landscape, max: 80, measure }).lines).toEqual([]);
+		const nothing = { size: 0, lines: [], width: 0 };
+		expect(fitWords([], { box: landscape, max: 80, measure })).toEqual(nothing);
+		expect(fitWords(words, { box: { width: 0, height: 0 }, max: 80, measure })).toEqual(nothing);
+	});
+
+	it('fits a font that is wider at small sizes, and gives the width it really has', () => {
+		// 1 em per letter at 200 px, a fifth more below 20 px.
+		const optical = (text: string, px = 200) => measure(text) * (px < 20 ? 1.2 : 1);
+		const box = { width: 400, height: 400 };
+		const small = fitWords(['x'.repeat(40)], { box, max: 80, measure: optical });
+		expect(small.width).toBeCloseTo(400, 5);
+		expect(small.size).toBeCloseTo(400 / 48, 5);
+		const large = fitWords(['xx', 'xx'], { box, max: 80, measure: optical });
+		expect(large).toEqual({ size: 80, lines: [[0, 1]], width: 360 });
 	});
 
 	it('still measures where there is no canvas', () => {
@@ -138,6 +200,9 @@ describe('kinetic phrases', () => {
 		expect(() => namedPhrases(words, [{ say: 'small', enter: 'spin' as never }])).toThrow(
 			/"enter" must be one of flip, rise, slam/
 		);
+		expect(() => namedPhrases(words, ['small', { text: 'steps' } as never])).toThrow(
+			/phrases\[1\] needs "say"/
+		);
 		expect(() => namedPhrases(words, [{ say: 'small', exit: 'spin' as never }])).toThrow(
 			/"exit" must be one of fold, burst, drop/
 		);
@@ -158,12 +223,109 @@ describe('kinetic phrases', () => {
 		expect(time.gone).toBeCloseTo(0.8);
 	});
 
-	it('centres a phrase where it is asked to, inside the safe area', () => {
+	it('leaves only when the last word has landed, also in fast speech and at the end', () => {
+		/** Words of `each` seconds without a pause between them. */
+		const fast = (count: number, each: number) =>
+			Array.from({ length: count }, (_, i) => ({
+				...say('go')[0],
+				localStart: i * each,
+				localEnd: (i + 1) * each
+			}));
+		for (const each of [0.12, 0.15, 0.2, 0.35, 0.6])
+			for (const exit of ['fold', 'burst', 'drop'] as const)
+				for (const perPhrase of [1, 2]) {
+					const phrases = autoPhrases(fast(4, each), perPhrase).map((p) => ({ ...p, exit }));
+					// The clip ends with the last word: no time for a whole burst after it.
+					const times = phraseTimes(phrases, 4 * each, 0.6);
+					times.forEach((time, i) => {
+						const last = phrases[i].words[perPhrase - 1].localStart - LEAD;
+						const label = `${exit}, ${perPhrase} × ${each} s, phrase ${i}`;
+						// A word fades in within 0.08 s: it is fully drawn before it leaves.
+						expect(time.leave - last, label).toBeGreaterThan(0.075);
+						expect(time.gone, label).toBeGreaterThanOrEqual(time.leave);
+						expect(time.gone, label).toBeLessThanOrEqual(4 * each + 1e-9);
+					});
+				}
+	});
+
+	it('flies and falls the same way in a shorter exit, every word of it', () => {
+		expect(flown(0)).toBe(0);
+		expect(flown(1)).toBe(0.5);
+		expect(fallen(0.1, 0, 3)).toBeCloseTo(0.05);
+		expect(fallen(0.1, 2, 3)).toBe(0);
+		// The last of many words falls too, before the phrase is gone.
+		expect(fallen(0.6, 24, 25)).toBeGreaterThan(0);
+	});
+
+	it('centres a phrase where it is asked to, moved into the safe area', () => {
 		const safe = { x: 100, y: 200, width: 800, height: 1000 };
-		expect(phraseBox(safe, portrait)).toEqual(safe);
-		const low = phraseBox(safe, portrait, 0.25, 0.5);
-		expect(low).toEqual({ x: 100, y: 720, width: 340, height: 480 });
-		expect(() => phraseBox(safe, portrait, 0.99)).toThrow(/outside the safe area/);
+		const size = { width: 400, height: 200 };
+		expect(phraseBox(safe, portrait, size)).toEqual({ x: 300, y: 600, ...size });
+		expect(phraseBox(safe, portrait, size, 0.5, 0.5)).toEqual({ x: 340, y: 860, ...size });
+		// Every value works in every format; the type keeps its size.
+		expect(phraseBox(safe, portrait, size, 0, 0)).toEqual({ x: 100, y: 200, ...size });
+		expect(phraseBox(safe, portrait, size, 1, 0.75)).toEqual({ x: 500, y: 1000, ...size });
+		expect(() => phraseBox(safe, portrait, size, 540)).toThrow(/"x" must be a number from 0 to 1/);
+	});
+});
+
+describe('block props', () => {
+	const brand = {
+		...NEUTRAL_BRAND,
+		colors: {
+			...NEUTRAL_BRAND.colors,
+			primary: 'linear-gradient(90deg, #1e3a8a, #000)',
+			onPrimary: '#fefefe',
+			extra: { sky: '#00aaff' }
+		}
+	};
+	const { accent, onAccent } = brand.colors;
+
+	it('names a wrong option, share or missing moment', () => {
+		oneOf('arrows: "on"', undefined, ['frame']);
+		oneOf('arrows: "on"', 'frame', ['frame']);
+		expect(() => oneOf('arrows: "on"', 'fotage', ['frame', 'footage'])).toThrow(
+			'arrows: "on" must be one of frame, footage (got "fotage").'
+		);
+		expect(share('dim', undefined, 0)).toBe(0);
+		expect(share('dim', 0.4, 0)).toBe(0.4);
+		for (const bad of ['half', 1.5, -1, NaN, null])
+			expect(() => share('arrows: "dim"', bad, 0)).toThrow(/"dim" must be a number from 0 to 1/);
+		for (const at of [0, 1.5, 'cue+0.2'])
+			expect(() => needsAt('arrows: rings[0]', { at })).not.toThrow();
+		for (const bad of [{}, { at: ' ' }, { at: null }, null, undefined])
+			expect(() => needsAt('arrows: rings[0]', bad)).toThrow(/^arrows: rings\[0\] needs "at"/);
+	});
+
+	it('reads the brand’s colours by every name they have, and CSS colours', () => {
+		for (const name of ['accent', 'brand.accent', 'var(--brand-accent)'])
+			expect(colorOf('color', name, brand)).toBe(accent);
+		expect(colorOf('color', 'var(--brand-on-accent)', brand)).toBe(onAccent);
+		expect(colorOf('color', 'var(--brand-extra-sky)', brand)).toBe('#00aaff');
+		// A line cannot be a gradient: its first colour.
+		expect(colorOf('color', 'primary', brand)).toBe('#1e3a8a');
+		for (const css of ['gold', '#1e3a8a', 'rgb(1 2 3 / 0.5)', 'hsl(20 50% 50%)'])
+			expect(colorOf('color', css, brand)).toBe(css);
+		for (const bad of ['acent', 'var(--mine)', 12, ''])
+			expect(() => colorOf('arrows: "color"', bad, brand)).toThrow(
+				/^arrows: "color" must be text, accent, primary/
+			);
+		expect(() => colorOf('color', 'brand.acent', brand)).toThrow(/Unknown brand colour/);
+	});
+
+	it('writes on a colour in one that is readable on it', () => {
+		expect(textOn(accent, brand)).toBe(onAccent);
+		expect(textOn('#1e3a8a', brand)).toBe('#fefefe');
+		expect(textOn('navy', brand)).toBe('#ffffff');
+		expect(textOn('gold', brand)).toBe(brand.colors.background);
+	});
+
+	it('gives ids no other copy of the module on the page gives', async () => {
+		const first = pageId('spot');
+		vi.resetModules();
+		const other = await import('../../src/lib/motion/blocks/block-props.js');
+		expect(other.pageId).not.toBe(pageId);
+		expect(new Set([first, other.pageId('spot'), pageId('spot')]).size).toBe(3);
 	});
 });
 
@@ -198,14 +360,6 @@ describe('arrows geometry', () => {
 		expect(arrowAt([0, 0], [100, 0], 0.2, 1).angle).toBeGreaterThan(0);
 		expect(arrowAt([0, 0], [100, 0], -0.2, 1).angle).toBeLessThan(0);
 	});
-
-	it('moves a label into the area only as far as needed', () => {
-		const area = { x: 100, y: 100, width: 400, height: 200 };
-		const size = { width: 100, height: 40 };
-		expect(keepIn([300, 200], size, area)).toEqual([300, 200]);
-		expect(keepIn([0, 900], size, area)).toEqual([150, 280]);
-		expect(keepIn([0, 200], { width: 900, height: 40 }, area)).toEqual([300, 200]);
-	});
 });
 
 describe('screen camera', () => {
@@ -220,10 +374,10 @@ describe('screen camera', () => {
 		box.y + box.height <= frame.height;
 
 	it('puts the caption beside the window in landscape and above it in portrait', () => {
-		const wide = screenLayout(landscape, insets(184, 162, 386, 38), 16 / 9, both);
+		const wide = screenLayout({ ...landscape, safe: insets(184, 162, 386, 38) }, 16 / 9, both);
 		expect(wide.beside).toBe(true);
 		expect(wide.window.x + wide.window.width).toBeLessThan(wide.caption!.x);
-		const tall = screenLayout(portrait, insets(288, 300, 672, 120), 16 / 9, both);
+		const tall = screenLayout({ ...portrait, safe: insets(288, 300, 672, 120) }, 16 / 9, both);
 		expect(tall.beside).toBe(false);
 		expect(tall.caption!.y).toBeGreaterThanOrEqual(288);
 		expect(tall.caption!.y + tall.caption!.height).toBeLessThan(tall.window.y);
@@ -235,7 +389,7 @@ describe('screen camera', () => {
 			for (const aspect of [16 / 9, 1, 9 / 19.5])
 				for (const caption of [true, false])
 					for (const bar of [true, false]) {
-						const at = screenLayout(frame, safe, aspect, { bar, caption });
+						const at = screenLayout({ ...frame, safe }, aspect, { bar, caption });
 						expect(inside(at.window, frame)).toBe(true);
 						expect(at.window.width / (at.window.height - at.bar)).toBeCloseTo(aspect, 5);
 						expect(at.bar > 0).toBe(bar);
@@ -244,11 +398,22 @@ describe('screen camera', () => {
 					}
 	});
 
+	it('never has a negative size in a slot that is still opening', () => {
+		for (const [width, height] of [
+			[1080, 4],
+			[4, 1080]
+		]) {
+			const at = screenLayout({ width, height, safe: insets(9, 9, 9, 9) }, 16 / 9, both);
+			for (const box of [at.window, at.caption!])
+				expect(Math.min(box.width, box.height), `${width} × ${height}`).toBeGreaterThanOrEqual(0);
+		}
+	});
+
 	it('reads the rect of a stop', () => {
 		expect(partOf(undefined, 0)).toBe(WHOLE);
 		expect(partOf([0, 0.5, 0.5, 0.5], 0)).toEqual([0, 0.5, 0.5, 0.5]);
 		for (const bad of [[100, 200, 300, 400], [0, 0, 0, 1], [0, 0, 1, 0], [0, 0], 'all'])
-			expect(() => partOf(bad, 1)).toThrow(/stop 2 needs "rect"/);
+			expect(() => partOf(bad, 1)).toThrow(/stops\[1\] needs "rect"/);
 	});
 
 	it('glides from the whole picture through the stops', () => {
@@ -301,6 +466,9 @@ describe('wall layout', () => {
 	it('repeats few tiles and names a wrong one', () => {
 		const [a, b] = [{ image: 'a.png' }, { footage: 'b' }];
 		expect(wallTiles([a, b])).toEqual([a, b, a, b, a, b, a, b]);
+		// A label stands once: a repeated picture is decoration.
+		const labels = wallTiles([{ ...a, label: 'Monday' }, b]).map((tile) => tile.label);
+		expect(labels.filter(Boolean)).toEqual(['Monday']);
 		expect(wallTiles(Array(12).fill(a))).toHaveLength(8);
 		expect(() => wallTiles([])).toThrow(/needs at least one/);
 		expect(() => wallTiles(undefined)).toThrow(/needs at least one/);

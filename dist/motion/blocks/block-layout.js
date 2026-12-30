@@ -1,30 +1,49 @@
-/** Inset of a clip in a slot, as a share of its shorter side: the slot is already placed. */
+/** The least inset of a clip in a slot, as a share of the slot's shorter side. */
 const SLOT_INSET = 0.05;
 /** The safe area is narrowed to stand in the middle of the frame if that costs less than this. */
 const CENTRE_COST = 0.1;
-/** Insets of the part of a clip where text may go: the format's, or a small one in a slot. */
-export function safeInsets(clip) {
-    if (!clip.slot)
-        return clip.format.safe;
-    const inset = SLOT_INSET * Math.min(clip.width, clip.height);
-    const [top, right, bottom, left] = [inset, inset, inset, inset];
-    return { top, right, bottom, left, notchY: clip.height - inset, rightUpper: inset };
+/**
+ * The area a clip fills now: the frame with the format's safe insets, or its slot with the
+ * slot's own (a slotted clip's `width` and `height` are the frame's). A slot moves and grows with
+ * a shot's morph, so read it in a `$derived`.
+ */
+export function blockArea(clip) {
+    if (!clip.slotArea)
+        return { width: clip.width, height: clip.height, safe: clip.format.safe };
+    const { width, height, safe } = clip.slotArea;
+    const least = SLOT_INSET * Math.min(width, height);
+    const [top, right, bottom, left] = [safe.top, safe.right, safe.bottom, safe.left].map((v) => Math.max(v, least));
+    const notchY = height - bottom;
+    return { width, height, safe: { top, right, bottom, left, notchY, rightUpper: right } };
 }
 /**
- * The part of a clip where text may go. Platforms keep more of one side free than of the other;
+ * The part of an area where text may go. Platforms keep more of one side free than of the other;
  * where that is little, the box stands in the middle of the frame instead.
  */
-export function safeBox(clip) {
-    const safe = safeInsets(clip);
-    const room = clip.width - safe.left - safe.right;
+export function safeBox({ width, height, safe }) {
+    const room = Math.max(0, width - safe.left - safe.right);
     const side = Math.max(safe.left, safe.right);
-    const centred = clip.width - 2 * side >= room * (1 - CENTRE_COST);
+    const centred = width - 2 * side >= room * (1 - CENTRE_COST);
     return {
         x: centred ? side : safe.left,
         y: safe.top,
-        width: centred ? clip.width - 2 * side : room,
-        height: clip.height - safe.top - safe.bottom
+        width: centred ? width - 2 * side : room,
+        height: Math.max(0, height - safe.top - safe.bottom)
     };
+}
+/**
+ * The middle of a box of `size`, moved as little as needed to keep it in `area`; one that is too
+ * large stands in the middle of it.
+ */
+export function keepIn([x, y], size, area) {
+    const clamp = (v, from, length, own) => own >= length
+        ? from + length / 2
+        : Math.min(from + length - own / 2, Math.max(from + own / 2, v));
+    return [clamp(x, area.x, area.width, size.width), clamp(y, area.y, area.height, size.height)];
+}
+/** The footage on screen now, else the project's first one (undefined without footage). */
+export function filmOf(clip) {
+    return clip.footage[clip.shown()?.source ?? ''] ?? Object.values(clip.footage)[0];
 }
 /** A picture of `source` size covering a `width` × `height` frame, centred (`object-fit: cover`). */
 export function coverBox(source, width, height) {
@@ -39,8 +58,10 @@ export function textMeasurer(font, weight) {
     const ctx = document.createElement('canvas').getContext('2d');
     if (!ctx)
         return (text) => 0.6 * text.length;
-    ctx.font = `${weight} ${MEASURE_PX}px ${font}`;
-    return (text) => ctx.measureText(text).width / MEASURE_PX;
+    return (text, px = MEASURE_PX) => {
+        ctx.font = `${weight} ${px}px ${font}`;
+        return ctx.measureText(text).width / px;
+    };
 }
 /** Breaks words (widths in em) into lines at most `limit` em wide. */
 function wrap(widths, space, limit) {
@@ -68,7 +89,7 @@ function wrap(widths, space, limit) {
  */
 export function fitWords(words, opts) {
     const { box, max, measure, lineHeight = 1 } = opts;
-    const widths = words.map(measure);
+    const widths = words.map((word) => measure(word));
     const space = measure(' ');
     let best = { size: 0, lines: [] };
     for (let from = 0; from < words.length; from++) {
@@ -82,5 +103,11 @@ export function fitWords(words, opts) {
                 best = { size, lines };
         }
     }
-    return best;
+    // The widths above are those of large type: measure the lines again at the size they get.
+    const texts = best.lines.map((line) => line.map((i) => words[i]).join(' '));
+    const widest = (px) => Math.max(0, ...texts.map((text) => measure(text, px)));
+    if (best.size <= 0)
+        return { ...best, width: 0 };
+    const size = Math.min(best.size, box.width / widest(best.size));
+    return { size, lines: best.lines, width: size * widest(size) };
 }

@@ -245,4 +245,146 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('the showcase blocks on the stage', 
 		expect(light(after)).toBeGreaterThan(5 * light(before));
 		expect(near(after.at(4, 4), [0, 0, 192])).toBe(true);
 	});
+
+	/** Smallest box around the points. */
+	const bounds = (points: [number, number][]) => {
+		const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
+		const [x, y] = [Math.min(...xs), Math.min(...ys)];
+		return { x, y, right: Math.max(...xs), bottom: Math.max(...ys) };
+	};
+	const capture = async (name: string, content: object, frames: number[], width: number) => {
+		const at = path.join(dir, `${name}.vf.json`);
+		await fs.writeFile(at, JSON.stringify(content));
+		const pngs = await captureProgramFrames(await loadMotionProject(at), frames);
+		return frames.map((f) => rgb(pngs.get(f)!, width));
+	};
+
+	it.each(FORMATS)('lays each block out inside its slot, at %i × %i', async (...format) => {
+		const [width, height] = format;
+		const base = project(format);
+		const extra = {
+			wall: { back: false },
+			kinetic: {
+				background: '#101010',
+				phrases: [{ say: 'small steps', color: '#00ff00' }]
+			},
+			arrows: {
+				rings: [{ at: 0, rect: [0.4, 0.4, 0.2, 0.2] }],
+				arrows: [{ at: 0, from: [1, 1], to: [0.6, 0.6], label: 'A label', color: '#00ff00' }]
+			},
+			screen: { stops: [{ at: 0, label: 'The caption' }], background: '#101010', title: '' }
+		} as Record<string, object>;
+		const clips = base.clips.map((c) => {
+			const props = 'props' in c ? (c.props as object) : {};
+			const own = c.id === 'wall' || c.id === 'screen' ? { ...props, ...extra[c.id] } : extra[c.id];
+			return { ...c, slot: 'panel', props: own };
+		});
+		const [wall, kinetic, arrows, screen] = await capture(
+			`slot-${width}`,
+			{ ...base, clips, shots: [{ shot: 'strip', from: 0, until: 'end' }] },
+			[50, 84, 155, 200],
+			width
+		);
+		// The panel: right of the camera strip in landscape, under it in portrait.
+		const wide = width > height;
+		const panel = wide
+			? { x: width / 3, y: 0, right: width, bottom: height }
+			: { x: 0, y: height * 0.45, right: width, bottom: height };
+		const inside = (points: [number, number][], what: string) => {
+			expect(points.length, what).toBeGreaterThan(40);
+			const box = bounds(points);
+			expect(box.x, what).toBeGreaterThan(panel.x + 4);
+			expect(box.y, what).toBeGreaterThan(panel.y + 4);
+			expect(box.right, what).toBeLessThan(panel.right - 4);
+			expect(box.bottom, what).toBeLessThan(panel.bottom - 4);
+			return box;
+		};
+		const vivid = (p: Pixels) => find(p, ([r, g, b]) => g > 200 && r < 60 && b < 60);
+		inside(vivid(kinetic), 'the type');
+		inside(vivid(arrows), 'the arrow and its label');
+		// The ring stands in the middle of the panel.
+		const ring = bounds(find(arrows, (c) => near(c, ACCENT, 25)));
+		expect(Math.abs((ring.x + ring.right) / 2 - (panel.x + panel.right) / 2)).toBeLessThan(4);
+		expect(Math.abs((ring.y + ring.bottom) / 2 - (panel.y + panel.bottom) / 2)).toBeLessThan(4);
+		// The whole picture is in the panel, in its own shape, and its caption over or beside it.
+		const blue = (c: number[]) => near(c, [0, 0, 192]) || near(c, GREEN);
+		const picture = inside(find(screen, blue), 'the picture');
+		expect((picture.right - picture.x) / (picture.bottom - picture.y)).toBeCloseTo(16 / 9, 0);
+		inside(
+			find(screen, (c) => c.every((v) => v > 230)).filter(([x, y]) => x > panel.x && y > panel.y),
+			'the caption'
+		);
+		// The picture stands in the middle tile of the wall: its light square in the panel's middle.
+		const [cx, cy] = [(panel.x + panel.right) / 2, (panel.y + panel.bottom) / 2].map(Math.round);
+		expect(near(wall.at(cx, cy), [220, 220, 220], 20)).toBe(true);
+	});
+
+	it('gives the screen the shape of the recording on screen, not of the first footage', async () => {
+		// A tall recording with a square: 80 × 80 of 200 × 400.
+		ffmpeg([
+			'-f',
+			'lavfi',
+			'-i',
+			'color=black:s=200x400:r=30:d=4',
+			'-vf',
+			"geq=lum='if(lt(abs(X-100),40)*lt(abs(Y-200),40),220,60)':cb=128:cr=128",
+			'-pix_fmt',
+			'yuv420p',
+			path.join(dir, 'rec.mp4')
+		]);
+		const base = project(FORMATS[0]);
+		const [shown] = await capture(
+			'tall-recording',
+			{
+				...base,
+				footage: { ...base.footage, rec: { src: 'rec.mp4' } },
+				cuts: [
+					{ source: 'talk', out: 2 },
+					{ source: 'rec', in: 0, out: 3 }
+				],
+				clips: [
+					{
+						id: 'screen',
+						block: '@visualfries/screen',
+						from: { frame: 60 },
+						until: { frame: 150 },
+						props: { bar: false, background: '#101010' }
+					}
+				]
+			},
+			[120],
+			640
+		);
+		const square = bounds(find(shown, (c) => near(c, [220, 220, 220], 20)));
+		const [w, h] = [square.right - square.x, square.bottom - square.y];
+		expect(w).toBeGreaterThan(20);
+		expect(Math.abs(w - h)).toBeLessThanOrEqual(4);
+	});
+
+	it('starts the wall as what is under it, also where the picture leaves the frame open', async () => {
+		const base = { ...project(FORMATS[0]), background: '#ffffff' };
+		const shots = [{ shot: 'full', from: 0, until: 'end', keys: [{ at: 0, scale: 0.8 }] }];
+		const [closed] = await capture('open', { ...base, clips: [base.clips[0]], shots }, [2], 640);
+		const [under] = await capture('open-bare', { ...base, clips: [], shots }, [2], 640);
+		expect(near(under.at(4, 4), [255, 255, 255]), 'the picture leaves an edge free').toBe(true);
+		let off = 0;
+		for (let y = 0; y < 360; y += 3)
+			for (let x = 0; x < 640; x += 3)
+				off = Math.max(off, ...closed.at(x, y).map((v, i) => Math.abs(v - under.at(x, y)[i])));
+		expect(off).toBeLessThanOrEqual(2);
+	});
+
+	it('refuses a mark it could not draw', async () => {
+		const base = project(FORMATS[0]);
+		const arrow = { at: 0, from: [0, 0.1], to: [0.4, 0.4] };
+		for (const [props, message] of [
+			[{ arrows: [arrow], on: 'fotage' }, /"on" must be one of frame, footage/],
+			[{ arrows: [arrow], dim: 'half' }, /"dim" must be a number from 0 to 1/],
+			[{ arrows: [{ ...arrow, color: 'acent' }] }, /"arrows\[0\]\.color" must be text, accent/],
+			[{ arrows: [{ ...arrow, at: undefined }] }, /arrows\[0\] needs "at"/]
+		] as const)
+			await expect(
+				capture('wrong', { ...base, clips: [{ ...base.clips[2], props }] }, [130], 640)
+			).rejects.toThrow(message);
+	});
 });

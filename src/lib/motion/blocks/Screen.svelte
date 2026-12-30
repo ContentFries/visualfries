@@ -9,7 +9,8 @@
 	           recording as its "source")
 	  stops    [{ at, rect?, label? }], in time order: at `at` the camera glides to `rect`,
 	           [x, y, width, height] in fractions 0–1 of the picture (default: all of it), and
-	           `label` is the caption (plain text)
+	           `label` is the caption (plain text). A `rect` wider than the window's shape is
+	           cropped to it
 	  title    text in the window's bar, e.g. an address
 	  bar      false: a bare picture without the bar (a phone recording)
 	  aspect   shape of the picture in the window, "16:9" or a number; a shape other than the
@@ -29,7 +30,8 @@
 	import { useClip, useReady, type At } from '../runtime.svelte.js';
 	import Footage from '../Footage.svelte';
 	import { loadPicture } from '../subject-canvas.js';
-	import { fitWords, safeInsets, textMeasurer } from './block-layout.js';
+	import { blockArea, filmOf, fitWords, textMeasurer } from './block-layout.js';
+	import { needsAt } from './block-props.js';
 	import { aspectOf, cameraOn, glide, partOf, screenLayout } from './screen-camera.js';
 
 	const clip = useClip();
@@ -43,25 +45,27 @@
 		background?: string;
 	};
 	const recording = props.footage ?? (clip.footageMap ? undefined : Object.keys(clip.footage)[0]);
-	const film = props.image
-		? null
-		: (clip.footage[recording ?? ''] ?? Object.values(clip.footage)[0]);
-	if (!props.image && !film)
+	if (!props.image && !filmOf(clip))
 		throw new Error('screen: give the block an "image" or the project a footage to show.');
 
-	/** Size of the picture; an image has none until it is loaded, before the first frame. */
-	let source = $state.raw({ width: film?.width ?? 16, height: film?.height ?? 9 });
+	/** Size of the image: known when it is loaded, before the first frame. */
+	let image = $state.raw({ width: 16, height: 9 });
 	if (props.image)
 		useReady(
 			loadPicture(props.image).then((img) => {
-				source = { width: img.naturalWidth, height: img.naturalHeight };
+				image = { width: img.naturalWidth, height: img.naturalHeight };
 			})
 		);
+	/** Size of the picture; a cut to another source under the clip changes it. */
+	const source = $derived(props.image ? image : (clip.footage[recording ?? ''] ?? filmOf(clip)!));
 
-	const stops = (props.stops ?? []).map((s, i) => ({ ...s, part: partOf(s.rect, i) }));
-	const safe = safeInsets(clip);
+	const stops = (props.stops ?? []).map((s, i) => {
+		needsAt(`screen: stops[${i}]`, s);
+		return { ...s, part: partOf(s.rect, i) };
+	});
+	const area = $derived(blockArea(clip));
 	const layout = $derived(
-		screenLayout(clip, safe, aspectOf(props.aspect, source), {
+		screenLayout(area, aspectOf(props.aspect, source), {
 			bar: props.bar ?? true,
 			caption: stops.some((s) => s.label)
 		})
@@ -88,7 +92,7 @@
 			if (!box || !words.length) return null;
 			const { size, lines } = fitWords(words, {
 				box,
-				max: 0.1 * Math.min(clip.width, clip.height),
+				max: 0.1 * Math.min(area.width, area.height),
 				measure,
 				lineHeight: 1.08
 			});

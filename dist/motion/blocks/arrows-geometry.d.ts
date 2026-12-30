@@ -27,8 +27,3 @@ export declare function arrowAt(a: Point, b: Point, bend: number, part: number):
     tip: Point;
     angle: number;
 };
-/** The middle of a `width` × `height` label, moved as little as needed to keep it in `area`. */
-export declare function keepIn([x, y]: Point, size: {
-    width: number;
-    height: number;
-}, area: Box): Point;

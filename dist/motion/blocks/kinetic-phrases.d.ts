@@ -1,5 +1,5 @@
 import type { MotionWordRef } from '../resolve.js';
-import type { Box } from './block-layout.js';
+import { type Box } from './block-layout.js';
 export declare const ENTERS: readonly ["flip", "rise", "slam"];
 export declare const EXITS: readonly ["fold", "burst", "drop"];
 /** One phrase of the `phrases` prop. */
@@ -33,11 +33,22 @@ export type PhraseTimes = {
 /**
  * When each phrase shows: from its first word until the next phrase, or `hold` seconds after its
  * last word when nobody speaks. Letters that burst or drop still fly over the next phrase, but
- * are gone by the end of the clip.
+ * are gone by the end of the clip. No phrase leaves before its last word has landed: where there
+ * is little time, it leaves faster.
  */
 export declare function phraseTimes(phrases: Phrase[], duration: number, hold: number): PhraseTimes[];
-/** The largest box centred on (`x`, `y`) (0–1 of the clip) that stays inside `safe`. */
+/** Seconds a letter has flown when its phrase is `gone` (0–1): a short exit flies faster. */
+export declare const flown: (gone: number) => number;
+/** Seconds word `i` of `count` has fallen: they fall one by one, all of them within the exit. */
+export declare const fallen: (gone: number, i: number, count: number) => number;
+/**
+ * Where type of `size` stands: centred on (`x`, `y`) (0–1 of the clip; default: the middle of the
+ * safe area), moved as little as needed to stay inside `safe`.
+ */
 export declare function phraseBox(safe: Box, clip: {
+    width: number;
+    height: number;
+}, size: {
     width: number;
     height: number;
 }, x?: number, y?: number): Box;

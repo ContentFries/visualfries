@@ -1545,13 +1545,15 @@ When the options change or the element unmounts, the element's own inline values
 ### Showcase blocks
 
 Four built-ins for the moments a talking head is not enough. They take everything from `props`,
-the bound words and the brand (colours, fonts, corner radius), fit every frame size, and draw text
-in props as plain text. Moments (`at`, `out`, …) are cues, `"cue+0.2"`, `"end-0.6"` or seconds of
+the bound words and the brand (colours, fonts, corner radius), fit every frame size and every slot
+(`"slot": "panel"`), and draw text in props as plain text. A colour is a role of the brand
+(`accent`, `primary`, `text`, `muted`, `surface`, `background`; `brand.accent` works too) or a CSS
+colour. Moments (`at`, `out`, …) are cues, `"cue+0.2"`, `"end-0.6"` or seconds of
 the clip, as in any block. Worked example with all four: `static/demo/showcase`.
 
 **`@visualfries/wall`**: the picture shrinks into the middle of a wall of other pictures, and
 comes back. Before and after the move the block draws exactly what is under it, so put the clip
-over a `full` or `punch` shot without a transition.
+over a `full` or `punch` shot without a transition. In a slot the picture first fills the slot.
 
 ```json
 {
@@ -1561,22 +1563,27 @@ over a `full` or `punch` shot without a transition.
 	"until": 4,
 	"props": {
 		"label": "This month",
-		"tiles": [{ "image": { "file": "one.jpg" }, "label": "Monday" }]
+		"tiles": [
+			{ "image": { "file": "one.jpg" }, "label": "Monday" },
+			{ "image": { "file": "two.jpg" }, "label": "Tuesday" },
+			{ "image": { "file": "three.jpg" } }
+		]
 	}
 }
 ```
 
-| Prop                   | Meaning                                                                                                                                                                                                                                      | Default                |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| `tiles`                | `[{ image \| footage, at?, label? }]`, nearest first; up to 8 are shown, fewer are repeated. In a program a footage must be on screen during the clip: use an image for any other. `at`: the second of the footage shown when the wall opens | required               |
-| `out`, `back`          | when the picture starts to shrink, and to come back (`false`: the clip ends on the wall)                                                                                                                                                     | `start+0.2`, `end-0.6` |
-| `label`                | text on the middle tile                                                                                                                                                                                                                      | none                   |
-| `footage`              | the middle picture of a project without `cuts` and `shots`                                                                                                                                                                                   | the first footage      |
-| `scale`, `gap`, `tilt` | tile size (share of the frame), space between tiles (share of the shorter side), lean in degrees                                                                                                                                             | 0.3, 0.07, 9           |
-| `background`           | CSS background behind the wall                                                                                                                                                                                                               | the brand's            |
+| Prop                   | Meaning                                                                                                                                                                                                                                                                                                                          | Default                |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| `tiles`                | `[{ image \| footage, at?, label? }]`, nearest first; up to 8 are shown, fewer are repeated without their label. Keep a label to two or three words: a long one gets small type. In a program a footage must be on screen during the clip: use an image for any other. `at`: the second of the footage shown when the wall opens | required               |
+| `out`, `back`          | when the picture starts to shrink, and to come back (`false`: the clip ends on the wall)                                                                                                                                                                                                                                         | `start+0.2`, `end-0.6` |
+| `label`                | text on the middle tile                                                                                                                                                                                                                                                                                                          | none                   |
+| `footage`              | the middle picture of a project without `cuts` and `shots`                                                                                                                                                                                                                                                                       | the first footage      |
+| `scale`, `gap`, `tilt` | tile size (share of the frame), space between tiles (share of the shorter side), lean in degrees                                                                                                                                                                                                                                 | 0.3, 0.07, 9           |
+| `background`           | CSS background behind the wall                                                                                                                                                                                                                                                                                                   | the brand's            |
 
 A larger `scale` lets the outer tiles run off the frame on purpose; `check` then warns that content
-lies outside the frame.
+lies outside the frame. With `--format` it also warns that labels of the outer tiles lie outside the
+safe zone: they are decoration, so keep what must be read on the middle tile.
 
 **`@visualfries/kinetic`**: the spoken words as large type, phrase by phrase, each word as it is
 said. The type is as large as the safe area allows; a long word makes it smaller. Bind the words:
@@ -1586,28 +1593,35 @@ said. The type is as large as the safe area allows; a long word makes it smaller
 	"id": "line",
 	"block": "@visualfries/kinetic",
 	"from": "small steps",
-	"until": "everything",
+	"until": { "say": "change everything", "offset": 0.7 },
 	"words": { "kinetic": "clip" },
 	"props": {
+		"background": "rgb(8 9 12 / 0.72)",
 		"phrases": ["small steps", { "say": "change everything", "color": "accent", "exit": "burst" }]
 	}
 }
 ```
 
-| Prop         | Meaning                                                                                                                                                                                                                                                                                                            | Default                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
-| `phrases`    | what is shown, in the order it is said: a phrase, or `{ say, color?, enter?, exit?, size?, x?, y? }`. `color`: `text`, `accent`, `primary` or a CSS colour; `enter`: `flip`, `rise`, `slam`; `exit`: `fold`, `burst`, `drop`; `size`: largest type as a share of the shorter side (0.3); `x`, `y`: its centre, 0–1 | every word, broken at punctuation and pauses |
-| `maxWords`   | words per phrase without `phrases`                                                                                                                                                                                                                                                                                 | 4                                            |
-| `emphasis`   | words in the accent colour                                                                                                                                                                                                                                                                                         | none                                         |
-| `hold`       | seconds a phrase stays after its last word when nobody speaks                                                                                                                                                                                                                                                      | 0.6                                          |
-| `words`      | name of the clip's `words` selection                                                                                                                                                                                                                                                                               | `kinetic`                                    |
-| `uppercase`  |                                                                                                                                                                                                                                                                                                                    | true                                         |
-| `background` | CSS background; a translucent one darkens the picture                                                                                                                                                                                                                                                              | none                                         |
+| Prop         | Meaning                                                                                                                                                                                                                                                                                                | Default                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `phrases`    | what is shown, in the order it is said: a phrase, or `{ say, color?, enter?, exit?, size?, x?, y? }`. `enter`: `flip`, `rise`, `slam`; `exit`: `fold`, `burst`, `drop`; `size`: largest type as a share of the shorter side (0.3), not px as in `speaker-depth`; `x`, `y`: its centre, 0–1 of the clip | every word, broken at punctuation and pauses |
+| `maxWords`   | words per phrase without `phrases`                                                                                                                                                                                                                                                                     | 4                                            |
+| `emphasis`   | words in the accent colour                                                                                                                                                                                                                                                                             | none                                         |
+| `hold`       | seconds a phrase stays after its last word when nobody speaks                                                                                                                                                                                                                                          | 0.6                                          |
+| `words`      | name of the clip's `words` selection                                                                                                                                                                                                                                                                   | `kinetic`                                    |
+| `uppercase`  |                                                                                                                                                                                                                                                                                                        | true                                         |
+| `background` | CSS background; a translucent one darkens the picture                                                                                                                                                                                                                                                  | none                                         |
 
-With `"layer": "behind"` the words stand behind the speaker (needs a matte).
+Over a speaker, darken the picture with a translucent `background` as above, or put the words behind
+the speaker with `"layer": "behind"` (needs a matte): bare type covers the face. Let the clip run
+about 0.7 s past the last word, so the last phrase can be read and leave; in less time it leaves
+faster. A phrase never leaves the safe area: `x` and `y` move it as far as its type leaves room
+there, so give a phrase that stands aside a smaller `size`. In portrait the safe area lies left of
+the middle, clear of the platform's buttons, and so does the type.
 
 **`@visualfries/arrows`**: arrows that draw themselves on, rings and a spotlight, over anything.
-Positions are fractions 0–1, never pixels.
+Positions are fractions 0–1, never pixels. **To point at something in the picture, set
+`"on": "footage"`**: with the default, `"frame"`, a mark that fits in 16:9 misses its target in 9:16.
 
 ```json
 {
@@ -1624,13 +1638,13 @@ Positions are fractions 0–1, never pixels.
 }
 ```
 
-| Prop     | Meaning                                                                                                                                                                                                       | Default    |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| `arrows` | `[{ at, until?, from, to, label?, bend?, color? }]`: `from` is the tail, where the label sits (kept in the safe area), `to` the tip; `bend` is the curve as a share of the length, negative to the other side | `bend` 0.2 |
-| `rings`  | `[{ at, until?, rect: [x, y, width, height], color? }]`                                                                                                                                                       | none       |
-| `dim`    | how dark it gets outside the rings, 0–1                                                                                                                                                                       | 0          |
-| `on`     | what the fractions are of: `"frame"`, or `"footage"`, the picture on screen: marks then stay on their target in every format and follow the shot's keys                                                       | `"frame"`  |
-| `color`  | colour of arrows and rings                                                                                                                                                                                    | the accent |
+| Prop     | Meaning                                                                                                                                                                                                                                                                                         | Default    |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| `arrows` | `[{ at, until?, from, to, label?, bend?, color? }]`: `from` is the tail, where the label sits (kept in the safe area), `to` the tip; `bend` is the curve as a share of the length, negative to the other side. Keep a label to a few words. Without `until` a mark stays to the end of the clip | `bend` 0.2 |
+| `rings`  | `[{ at, until?, rect: [x, y, width, height], color? }]`                                                                                                                                                                                                                                         | none       |
+| `dim`    | how dark it gets outside the rings, 0–1; it needs a ring                                                                                                                                                                                                                                        | 0          |
+| `on`     | what the fractions are of: `"frame"` (in a slot: the slot), or `"footage"`, the picture on screen: marks then stay on their target in every format and follow the shot's keys                                                                                                                   | `"frame"`  |
+| `color`  | colour of arrows and rings                                                                                                                                                                                                                                                                      | the accent |
 
 **`@visualfries/screen`**: a screenshot or a screen recording in a window, with a camera that
 glides to the part being talked about and a caption per stop.
@@ -1658,7 +1672,9 @@ glides to the part being talked about and a caption per stop.
 | `aspect`             | shape of the picture in the window, `"16:9"` or a number; another shape than the picture's own is filled. `"4:5"` makes a wide recording larger in a portrait frame | the picture's own     |
 | `background`         | CSS background; `"none"` lays the window over the picture                                                                                                           | the brand's           |
 
-Captions stand beside the window in a landscape frame and above it in the others.
+Captions stand beside the window in a landscape frame and above it in the others. A `rect` wider
+than the window's shape is cropped to it: with `"aspect": "4:5"` choose a narrower one. The `title`
+is part of the window and may lie outside the safe zone; `check --format` can warn about it.
 
 ## Brand, style and format
 

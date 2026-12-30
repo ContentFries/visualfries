@@ -1,4 +1,6 @@
 import { describeWords, findPhrase } from '../transcript.js';
+import { keepIn } from './block-layout.js';
+import { oneOf, share } from './block-props.js';
 export const ENTERS = ['flip', 'rise', 'slam'];
 export const EXITS = ['fold', 'burst', 'drop'];
 /** A pause longer than this ends a phrase (seconds). */
@@ -21,23 +23,21 @@ export function autoPhrases(words, maxWords) {
     });
     return phrases;
 }
-const oneOf = (key, value, allowed) => {
-    if (value !== undefined && !allowed.includes(value))
-        throw new Error(`kinetic: "${key}" must be one of ${allowed.join(', ')} (got ${JSON.stringify(value)}).`);
-};
 /**
  * The phrases the author wrote, each found in the bound words after the one before it. Words no
  * phrase names are not shown.
  */
 export function namedPhrases(words, phrases) {
     let rest = words;
-    return phrases.map((entry) => {
+    return phrases.map((entry, i) => {
         const props = typeof entry === 'string' ? { say: entry } : entry;
-        oneOf('enter', props.enter, ENTERS);
-        oneOf('exit', props.exit, EXITS);
-        const [match] = findPhrase(rest, String(props.say ?? ''));
+        if (!props?.say)
+            throw new Error(`kinetic: phrases[${i}] needs "say": the spoken words it shows.`);
+        oneOf('kinetic: "enter"', props.enter, ENTERS);
+        oneOf('kinetic: "exit"', props.exit, EXITS);
+        const [match] = findPhrase(rest, String(props.say));
         if (!match)
-            throw new Error(`kinetic: the phrase ${JSON.stringify(props.say ?? null)} is not in the bound words${rest === words ? '' : ' after the phrase before it'}. They say: ${describeWords(rest, 0, 12) || '(nothing left)'}`);
+            throw new Error(`kinetic: the phrase ${JSON.stringify(props.say)} is not in the bound words${rest === words ? '' : ' after the phrase before it'}. They say: ${describeWords(rest, 0, 12) || '(nothing left)'}`);
         const said = match.words;
         rest = rest.slice(rest.indexOf(said[said.length - 1]) + 1);
         return { ...props, words: said };
@@ -45,33 +45,48 @@ export function namedPhrases(words, phrases) {
 }
 /** Seconds a phrase appears before its first word is heard, so it is up by then. */
 export const LEAD = 0.05;
-/** Per exit: how long it takes, and how long before the phrase's end it starts (seconds). */
-const LEAVE = {
-    fold: { takes: 0.2, before: 0.2 },
-    burst: { takes: 0.5, before: 0.1 },
-    drop: { takes: 0.5, before: 0.1 }
-};
+/** How long a phrase takes to fold away, or its letters or words to fly off (seconds). */
+const FOLD = 0.2;
+const FLY = 0.5;
+/** Letters start to fly this long before the phrase's end: they pass over the next one. */
+const FLY_BEFORE = 0.1;
+/** A word needs this long to land, or in fast speech this share of its time on screen. */
+const LAND = 0.3;
+const LAND_SHARE = 0.65;
 /**
  * When each phrase shows: from its first word until the next phrase, or `hold` seconds after its
  * last word when nobody speaks. Letters that burst or drop still fly over the next phrase, but
- * are gone by the end of the clip.
+ * are gone by the end of the clip. No phrase leaves before its last word has landed: where there
+ * is little time, it leaves faster.
  */
 export function phraseTimes(phrases, duration, hold) {
     const starts = phrases.map((p) => p.words[0].localStart - LEAD);
     return phrases.map((p, i) => {
-        const end = Math.min(starts[i + 1] ?? duration, p.words[p.words.length - 1].localEnd + hold);
-        const { takes, before } = LEAVE[p.exit ?? 'fold'];
-        const leave = Math.min(end - before, duration - takes);
-        return { start: starts[i], leave, gone: leave + takes };
+        const last = p.words[p.words.length - 1];
+        const lands = last.localStart - LEAD;
+        const end = Math.max(lands, Math.min(starts[i + 1] ?? duration, last.localEnd + hold));
+        const landed = lands + Math.min(LAND, LAND_SHARE * (end - lands));
+        if ((p.exit ?? 'fold') === 'fold')
+            return { start: starts[i], leave: Math.max(landed, end - FOLD), gone: end };
+        const leave = Math.max(landed, Math.min(end - FLY_BEFORE, duration - FLY));
+        return { start: starts[i], leave, gone: Math.max(leave, Math.min(leave + FLY, duration)) };
     });
 }
-/** The largest box centred on (`x`, `y`) (0–1 of the clip) that stays inside `safe`. */
-export function phraseBox(safe, clip, x, y) {
-    const cx = x === undefined ? safe.x + safe.width / 2 : x * clip.width;
-    const cy = y === undefined ? safe.y + safe.height / 2 : y * clip.height;
-    const width = 2 * Math.min(cx - safe.x, safe.x + safe.width - cx);
-    const height = 2 * Math.min(cy - safe.y, safe.y + safe.height - cy);
-    if (width <= 0 || height <= 0)
-        throw new Error(`kinetic: a phrase at x ${x ?? 'auto'}, y ${y ?? 'auto'} is centred outside the safe area of this format.`);
-    return { x: cx - width / 2, y: cy - height / 2, width, height };
+/** Seconds a letter has flown when its phrase is `gone` (0–1): a short exit flies faster. */
+export const flown = (gone) => FLY * gone;
+/** Seconds word `i` of `count` has fallen: they fall one by one, all of them within the exit. */
+export const fallen = (gone, i, count) => Math.max(0, FLY * gone - i * Math.min(0.03, (0.5 * FLY) / count));
+/**
+ * Where type of `size` stands: centred on (`x`, `y`) (0–1 of the clip; default: the middle of the
+ * safe area), moved as little as needed to stay inside `safe`.
+ */
+export function phraseBox(safe, clip, size, x, y) {
+    const fx = share('kinetic: "x"', x, null);
+    const fy = share('kinetic: "y"', y, null);
+    const middle = [
+        fx === null ? safe.x + safe.width / 2 : fx * clip.width,
+        fy === null ? safe.y + safe.height / 2 : fy * clip.height
+    ];
+    const [cx, cy] = keepIn(middle, size, safe);
+    return { x: cx - size.width / 2, y: cy - size.height / 2, ...size };
 }

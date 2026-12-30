@@ -2,10 +2,11 @@
 	Built-in block "@visualfries/wall": the picture shrinks into the middle of a wall of other
 	pictures and videos, and comes back. Outside the move the block draws exactly the picture
 	under it, so the clip lies over the footage without a seam (in a program: over a `full` or
-	`punch` shot). Props:
+	`punch` shot). In a slot the picture fills the slot before it shrinks. Props:
 
 	  tiles    [{ image | footage, at?, label? }]: what is around it, nearest first; up to 8 are
-	           shown and fewer are repeated.
+	           shown and fewer are repeated, without their label. Keep a label to two or three
+	           words: a long one gets small type.
 	             image    { "file": "one.jpg" } (or a URL)
 	             footage  name of a footage. With `cuts` or `shots` only a footage that is on
 	                      screen during the clip can be drawn: use an image for any other.
@@ -34,7 +35,7 @@
 	import { useClip, useReady, type At } from '../runtime.svelte.js';
 	import Footage from '../Footage.svelte';
 	import { loadPicture } from '../subject-canvas.js';
-	import { coverBox, fitWords, textMeasurer } from './block-layout.js';
+	import { blockArea, coverBox, filmOf, fitWords, textMeasurer } from './block-layout.js';
 	import {
 		tileOffset,
 		wallDistance,
@@ -56,10 +57,11 @@
 		tilt?: number;
 		background?: string;
 	};
-	const { width, height } = clip;
-	const unit = Math.min(width, height);
+	const area = $derived(blockArea(clip));
+	const width = $derived(area.width);
+	const height = $derived(area.height);
+	const unit = $derived(Math.min(width, height));
 	const scale = Math.max(0.05, props.scale ?? 0.3);
-	const slots = wallSlots(width, height, (props.gap ?? 0.07) * unit);
 	const out = clip.at(props.out ?? 'start+0.2');
 	const back = props.back ?? 'end-0.6';
 	const main = props.footage ?? Object.keys(clip.footage)[0];
@@ -73,18 +75,24 @@
 		const box = { width: width * 0.78, height };
 		return { text, size: fitWords([text], { box, max: (unit * 0.034) / scale, measure }).size };
 	}
-	const own = label(props.label);
-	const tiles = wallTiles(props.tiles).map((tile, i) => {
+	const own = $derived(label(props.label));
+	const pictures = wallTiles(props.tiles).map((tile) => {
 		const shown = tile.footage ? clip.shown(tile.footage, Math.round(out * clip.fps)) : null;
-		const offset = tileOffset(tile.at, shown?.frame ?? 0, clip.fps);
-		return { ...tile, ...slots[i], offset, text: label(tile.label) };
+		return { ...tile, offset: tileOffset(tile.at, shown?.frame ?? 0, clip.fps) };
 	});
-	for (const tile of tiles) if (tile.image) useReady(loadPicture(tile.image));
+	for (const tile of pictures) if (tile.image) useReady(loadPicture(tile.image));
+	const tiles = $derived.by(() => {
+		const slots = wallSlots(width, height, (props.gap ?? 0.07) * unit);
+		return pictures.map((tile, i) => ({ ...tile, ...slots[i], text: label(tile.label) }));
+	});
 
 	const open = $derived(
 		clip.p(out, 0.65, 'expo.inOut') * (back === false ? 1 : clip.out(back, 0.6, 'expo.inOut'))
 	);
-	/** 0→1 in the first part of the move: what the middle tile needs to read as a tile. */
+	/**
+	 * 0→1 in the first part of the move: what the middle tile needs to read as a tile, and all
+	 * that is behind it. Closed, the stage shows through where the picture does not fill it.
+	 */
 	const edge = $derived(Math.min(1, open * 4));
 	const pose = $derived({ open, scale, tilt: props.tilt ?? 9 });
 	const pop = (i: number) => clip.p(out + 0.12 + i * 0.035, 0.45, 'back.out(1.4)');
@@ -95,15 +103,19 @@
 	function corner(slot: { x: number; y: number }, inset: number, grow = 1): string {
 		const from = (inset / width - 0.5) * grow + 0.5;
 		const down = (0.5 - inset / height) * grow + 0.5;
-		const at = wallPoint([slot.x + from * width, slot.y + down * height], pose, clip);
+		const at = wallPoint([slot.x + from * width, slot.y + down * height], pose, area);
 		const matrix = at.matrix.map((v) => (v * grow).toFixed(5)).join();
 		return `transform:matrix(${matrix},${at.x.toFixed(2)},${at.y.toFixed(2)}) translateY(-100%)`;
 	}
 
-	/** Where the middle tile draws the footage: exactly where the stage shows it. */
-	const film = clip.footage[main];
+	/**
+	 * Where the middle tile draws the footage: exactly where the stage shows it. That is beside a
+	 * slot, so there it fills the slot.
+	 */
 	const place = $derived.by(() => {
-		const c = clip.camera ?? { ...coverBox(film, width, height), rotation: 0, pivot: null };
+		const film = clip.footageMap ? filmOf(clip)! : clip.footage[main];
+		const stage = clip.slotArea ? null : clip.camera;
+		const c = stage ?? { ...coverBox(film, width, height), rotation: 0, pivot: null };
 		const origin = c.pivot ? `${c.pivot.x - c.x}px ${c.pivot.y - c.y}px` : '0 0';
 		return (
 			`left:${c.x}px;top:${c.y}px;width:${c.width}px;height:${c.height}px;` +
@@ -113,7 +125,11 @@
 </script>
 
 <div class="vf-wall">
-	<div class="vf-wall-back" style:background={clip.props.background as string | undefined}></div>
+	<div
+		class="vf-wall-back"
+		style:opacity={edge}
+		style:background={clip.props.background as string | undefined}
+	></div>
 	<div class="vf-wall-room" style:perspective="{wallDistance(width, height)}px">
 		<div class="vf-wall-plane" style:transform={wallTransform(pose)}>
 			{#each tiles as tile, i (i)}
@@ -198,6 +214,7 @@
 		box-shadow: 0 30px 110px rgb(0 0 0 / 0.55);
 	}
 	.vf-wall-tile.main {
+		background: color-mix(in srgb, var(--brand-surface) calc(var(--edge) * 100%), transparent);
 		border-radius: calc(var(--edge) * var(--brand-radius) / var(--scale));
 		box-shadow:
 			0 0 0 calc(var(--edge) * 5px / var(--scale)) var(--brand-accent),

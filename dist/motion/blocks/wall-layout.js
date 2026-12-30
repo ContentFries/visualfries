@@ -25,7 +25,10 @@ export function wallSlots(width, height, gap) {
         y: r * row - column * SHIFT * row
     }));
 }
-/** Eight tiles from the `tiles` prop: fewer are repeated, so the wall has no holes. */
+/**
+ * Eight tiles from the `tiles` prop: fewer are repeated, so the wall has no holes. A label stands
+ * on the first of them only.
+ */
 export function wallTiles(tiles) {
     if (!Array.isArray(tiles) || !tiles.length)
         throw new Error('wall: "tiles" needs at least one { "image": … } or { "footage": "name" }.');
@@ -33,7 +36,7 @@ export function wallTiles(tiles) {
         if (!tile || !!tile.image === !!tile.footage)
             throw new Error(`wall: tile ${i + 1} needs either "image" or "footage".`);
     });
-    return Array.from({ length: AROUND }, (_, i) => tiles[i % tiles.length]);
+    return Array.from({ length: AROUND }, (_, i) => i < tiles.length ? tiles[i] : { ...tiles[i % tiles.length], label: undefined });
 }
 /**
  * `offset` (seconds) for a tile's `<Footage>`, so that the tile shows second `at` of its footage

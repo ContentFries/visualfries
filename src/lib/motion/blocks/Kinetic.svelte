@@ -8,16 +8,20 @@
 	  phrases    ["said words", { say, color?, enter?, exit?, size?, x?, y? }]: what is shown, in
 	             the order it is said; words no phrase names are not shown. Default: every word, in
 	             phrases broken at punctuation and pauses.
-	               color  "text" (default), "accent", "primary" or a CSS colour
+	               color  "text" (default), "accent", "primary" or another role of the brand, or a
+	                      CSS colour
 	               enter  how its words land: "flip" (default), "rise" or "slam"
 	               exit   how it leaves: "fold" (default), "burst" (into letters) or "drop"
 	               size   largest font size, as a share of the frame's shorter side (default 0.3)
-	               x, y   its centre, 0–1 of the clip (default: the middle of the safe area)
+	               x, y   its centre, 0–1 of the clip (default: the middle of the safe area); it
+	                      moves as far as its type leaves room in the safe area, so give a phrase
+	                      that stands aside a smaller size
 	  maxWords   words per phrase without `phrases` (default 4)
 	  emphasis   words in the accent colour, e.g. ["free", "never"]
 	  hold       seconds a phrase stays after its last word when nobody speaks (default 0.6)
 	  uppercase  default true
-	  background CSS background (default none: over the picture; can be keyed in a program)
+	  background CSS background (default none: over the picture; can be keyed in a program). Over
+	             a speaker use a translucent one, e.g. "rgb(8 9 12 / 0.72)", or "layer": "behind"
 
 	Font (heading) and colours come from the project's brand. In a program, "layer": "behind" puts
 	the words behind the speaker.
@@ -31,9 +35,12 @@
 	import { noise, useClip } from '../runtime.svelte.js';
 	import type { MotionWordRef } from '../resolve.js';
 	import { normalizeToken } from '../transcript.js';
-	import { fitWords, safeBox, textMeasurer } from './block-layout.js';
+	import { blockArea, fitWords, safeBox, textMeasurer } from './block-layout.js';
+	import { colorOf } from './block-props.js';
 	import {
 		autoPhrases,
+		fallen,
+		flown,
 		LEAD,
 		namedPhrases,
 		phraseBox,
@@ -66,40 +73,47 @@
 	const measure = textMeasurer(clip.brand.fonts.heading, 900);
 	const space = `${measure(' ')}em`;
 	const strong = new Set((props.emphasis ?? []).map(normalizeToken));
-	const colors: Record<string, string> = {
-		text: 'var(--brand-text)',
-		accent: 'var(--brand-accent)',
-		primary: 'var(--brand-primary)'
-	};
-	const colorOf = (color = 'text') => colors[color] ?? color;
 
 	const phrases = props.phrases
 		? namedPhrases(words, props.phrases)
 		: autoPhrases(words, props.maxWords ?? 4);
 	const times = phraseTimes(phrases, clip.duration, props.hold ?? 0.6);
-	const safe = safeBox(clip);
-	const laid = phrases.map((phrase, i) => {
-		const box = phraseBox(safe, clip, phrase.x, phrase.y);
-		const { size, lines } = fitWords(phrase.words.map(shown), {
-			box: { width: box.width * ROOM.width, height: box.height * ROOM.height },
-			max: (phrase.size ?? 0.3) * Math.min(clip.width, clip.height),
-			measure,
-			lineHeight: LINE
+	const timed = phrases.map((phrase, i) => ({
+		...phrase,
+		...times[i],
+		ink: colorOf('kinetic: "color"', phrase.color ?? 'text', clip.brand),
+		side: i % 2 ? -1 : 1
+	}));
+	type Timed = (typeof timed)[number];
+
+	const area = $derived(blockArea(clip));
+	/** The type of each phrase: its size, its lines and where it stands. */
+	const laid = $derived.by(() => {
+		const safe = safeBox(area);
+		return timed.map((phrase) => {
+			const { size, lines, width } = fitWords(phrase.words.map(shown), {
+				box: { width: safe.width * ROOM.width, height: safe.height * ROOM.height },
+				max: (phrase.size ?? 0.3) * Math.min(area.width, area.height),
+				measure,
+				lineHeight: LINE
+			});
+			const type = {
+				width: width / ROOM.width,
+				height: (lines.length * LINE * size) / ROOM.height
+			};
+			return { size, lines, box: phraseBox(safe, area, type, phrase.x, phrase.y) };
 		});
-		return { ...phrase, ...times[i], box, size, lines, side: i % 2 ? -1 : 1 };
 	});
 
-	type Laid = (typeof laid)[number];
-
 	/** How far a phrase is on its way out (0–1). */
-	const leaving = (p: Laid, ease = 'none') => clip.p(p.leave, p.gone - p.leave, ease);
+	const leaving = (p: Timed, ease = 'none') => clip.p(p.leave, p.gone - p.leave, ease);
 
 	/**
 	 * How a phrase stands: it swings in, settles slightly turned and may fold away. No perspective
 	 * here or on the words: on a GPU Chromium draws text under one a rounding step differently
 	 * each time.
 	 */
-	function plane(p: Laid): string {
+	function plane(p: Timed): string {
 		const swing = 1 - clip.p(p.start, 0.6, 'expo.out');
 		const fold = (p.exit ?? 'fold') === 'fold' ? leaving(p, 'power2.in') : 0;
 		return (
@@ -110,7 +124,7 @@
 	}
 
 	/** A word lands on its first syllable; in a phrase that drops, the words fall one by one. */
-	function landing(p: Laid, i: number): string {
+	function landing(p: Timed, i: number): string {
 		const at = p.words[i].localStart - LEAD;
 		const enter = p.enter ?? 'flip';
 		const e = clip.p(at, 0.3, enter === 'slam' ? 'expo.out' : 'back.out(1.7)');
@@ -119,8 +133,8 @@
 			rise: `translateY(${0.7 * (1 - e)}em)`,
 			slam: `scale(${2.4 - 1.4 * e})`
 		}[enter];
-		const opacity = Math.min(1, clip.p(at, 0.12, 'none'));
-		const fall = p.exit === 'drop' ? clip.t - p.leave - i * 0.03 : 0;
+		const opacity = Math.min(1, clip.p(at, 0.08, 'none'));
+		const fall = p.exit === 'drop' ? fallen(leaving(p), i, p.words.length) : 0;
 		if (fall <= 0) return `opacity:${opacity};transform:${from}`;
 		return (
 			`opacity:${1 - leaving(p, 'power3.in')};transform:translateY(${9 * fall * fall}em) ` +
@@ -129,8 +143,8 @@
 	}
 
 	/** Where a letter of a bursting phrase has flown to. */
-	function flight(p: Laid, word: number, letter: number): string {
-		const t = Math.max(0, clip.t - p.leave);
+	function flight(p: Timed, word: number, letter: number): string {
+		const t = flown(leaving(p));
 		if (!t) return '';
 		const angle = noise(word, letter, 2) * Math.PI * 2;
 		const speed = 4 + noise(word, letter, 3) * 5;
@@ -146,20 +160,21 @@
 	style:--space={space}
 	style:background={clip.props.background as string | undefined}
 >
-	{#each laid as p, n (n)}
+	{#each timed as p, n (n)}
 		{#if clip.t >= p.start && clip.t < p.gone}
+			{@const { box, size, lines } = laid[n]}
 			<div
 				class="vf-kin-phrase"
-				style:left="{p.box.x}px"
-				style:top="{p.box.y}px"
-				style:width="{p.box.width}px"
-				style:height="{p.box.height}px"
-				style:font-size="{p.size}px"
+				style:left="{box.x}px"
+				style:top="{box.y}px"
+				style:width="{box.width}px"
+				style:height="{box.height}px"
+				style:font-size="{size}px"
 				style:line-height={LINE}
-				style:color={colorOf(p.color)}
+				style:color={p.ink}
 			>
 				<div style={plane(p)}>
-					{#each p.lines as line, l (l)}
+					{#each lines as line, l (l)}
 						<div class="vf-kin-line">
 							{#each line as i (i)}
 								{@const text = shown(p.words[i])}

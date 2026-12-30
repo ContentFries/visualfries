@@ -1,7 +1,7 @@
 import { getContext, onMount } from 'svelte';
 import { gsap } from 'gsap';
 import { resolveMoment } from './moment.js';
-import { footageFrameAt, sourceSubjectBox, subjectBox } from './footage.js';
+import { extractedSubjectBox, footageFrameAt, forBlock, missingBoxes, subjectBox } from './footage.js';
 import { programFootageAt, sourceFrameAt } from './footage-map.js';
 import { footagePicture } from './subject-canvas.js';
 import { NO_MUSIC_BEATS, beatPhase } from './beat-grid.js';
@@ -105,7 +105,10 @@ export class Clip {
         this.slot = data.slot ?? null;
         this.programStart = data.start;
         this.programStartFrame = data.startFrame;
-        this.footage = data.footage ?? {};
+        this.footage = Object.fromEntries(Object.entries(data.footage ?? {}).map(([name, footage]) => [
+            name,
+            forBlock(footage, (error) => (this.missing ??= error))
+        ]));
         this.beats = data.beats ?? [];
         this.#noBeats = data.noBeats;
         this.#grid = this.beats.map((b) => ({
@@ -152,7 +155,18 @@ export class Clip {
         if (!this.footageMap)
             return subjectBox(footage, this.programStartFrame + frame, around);
         const shown = sourceFrameAt(this.footageMap, name, this.programStartFrame + frame);
-        return shown ? sourceSubjectBox(footage, shown.frame, around) : null;
+        return shown ? this.subjectAt(footage, shown.frame, around) : null;
+    }
+    /**
+     * The first read of the footage that only a render of the whole program answers (see
+     * `forBlock`). Kept: a block reads at setup also while its clip is not on screen, and may
+     * catch the error of a picture. The stage throws it when it draws the clip.
+     */
+    missing = null;
+    /** `subject` at source frame `frame`, smoothed over `around` frames (`<Subject>` uses it). */
+    subjectAt(footage, frame, around) {
+        missingBoxes(footage, frame, around); // kept in `missing`
+        return extractedSubjectBox(footage, frame, around);
     }
     /**
      * Which footage frame is on screen at clip frame `frame` (default: the current frame): the

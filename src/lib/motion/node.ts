@@ -38,7 +38,7 @@ import {
 	type ResolvedProject
 } from './resolve.js';
 import { resolveMoment } from './moment.js';
-import { footageFrameRange } from './footage.js';
+import { footageFrameRange, isMissingFrame } from './footage.js';
 import { timings } from './render-timings.js';
 import type { FrameResult } from './stage.js';
 import { ensureSubjectFrame, subjectRequest } from './footage-subject.js';
@@ -81,6 +81,14 @@ import {
 } from './probe-cache.js';
 import { drawnFootage, readsMatteNear } from './drawn-footage.js';
 import { smoothReach, wholeShotMeasures } from './matte-use.js';
+import {
+	answerFile,
+	contentType,
+	createAssetServer,
+	framePath,
+	PAGE_COOKIE,
+	type ServedPage
+} from './asset-server.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
@@ -90,10 +98,10 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CHROMIUM_FLAGS = ['--enable-blink-features=CanvasDrawElement', '--font-render-hinting=none'];
 /**
  * Pages load the bundle, fonts, styles and footage frames from this one origin (served by
- * Playwright from disk): HTML-in-Canvas leaves cross-origin images, such as file:// frames,
- * out of the captured frame.
+ * asset-server.ts from disk, which says why `.localhost`): HTML-in-Canvas leaves cross-origin
+ * images, such as file:// frames, out of the captured frame.
  */
-const ORIGIN = 'http://visualfries.local';
+const ORIGIN = 'http://visualfries.localhost';
 /** The URL a page reads the file at `abs` from (`openStagePage` serves it). */
 export const originUrl = (abs: string) => `${ORIGIN}/@fs${pathToFileURL(abs).pathname}`;
 
@@ -1190,17 +1198,21 @@ export function missingPackages(error: unknown, dir: string, nodePaths: string[]
 	return new Error([...lines, ...other].join('\n'));
 }
 
+/** The program frames pages will draw, and whether footage files are extracted for them alone. */
+export type DrawnSpans = { spans: Spans; files: boolean };
+type Spans = { startFrame: number; frames: number }[];
+
 /**
  * Compile the project's blocks together with the stage runtime into one page. `program` is the
- * program the pages draw when it is not the project's own (an excerpt): its footage map then
- * decides which footage frames are extracted. `only`: the program frames the pages will draw
- * (see `extractFootage`).
+ * program the pages draw when it is not the project's own (another format, an excerpt): its
+ * footage map then decides which footage frames are extracted. `only`: the program frames the
+ * pages will draw (see `extractFootage`); a list of them alone narrows only footage behind a URL.
  */
 export async function bundleMotionProject(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
 	program?: ResolvedProgram,
-	only?: { startFrame: number; frames: number }[]
+	only?: DrawnSpans | Spans
 ): Promise<BundleResult> {
 	// A project without cuts or shots can draw any footage frame: a partial matte must cover all
 	// of them (programs check their own reads before they bundle).
@@ -1237,7 +1249,12 @@ export async function bundleMotionProject(
 	const roots = [outDir];
 	const { fonts, files, props, css } = await pageAssets(loaded, clips);
 	const footage = await timings.time('bundle footage', () =>
-		extractFootage(loaded, clips, program, only)
+		extractFootage(
+			loaded,
+			clips,
+			program,
+			Array.isArray(only) ? { spans: only, files: false } : only
+		)
 	);
 	roots.push(...footage.roots);
 	const cssBundle = path.join(outDir, 'bundle.css');
@@ -1373,6 +1390,9 @@ type RouteLike = {
 type PageLike = {
 	goto(url: string): Promise<unknown>;
 	route(url: string, handler: (route: RouteLike) => unknown): Promise<void>;
+	context?(): {
+		addCookies(cookies: { name: string; value: string; url: string }[]): Promise<void>;
+	};
 	evaluate<R, A>(fn: (arg: A) => R | Promise<R>, arg: A): Promise<R>;
 	locator(sel: string): {
 		screenshot(opts: {
@@ -1381,7 +1401,7 @@ type PageLike = {
 			quality?: number;
 		}): Promise<Buffer>;
 	};
-	on(event: 'pageerror' | 'console' | 'crash', fn: (e: any) => void): void;
+	on(event: 'pageerror' | 'console' | 'crash' | 'close', fn: (e: any) => void): void;
 	close(): Promise<void>;
 };
 export type BrowserLike = { newPage(opts: object): Promise<PageLike>; close(): Promise<void> };
@@ -1412,22 +1432,79 @@ export async function launch(): Promise<BrowserLike> {
 		);
 	}
 	const executablePath = findChromium();
-	return timings.time(
+	const route = process.env.VISUALFRIES_ASSET_ROUTE === '1';
+	// The page origin stays ${ORIGIN}; Chromium sends its requests to the asset server.
+	const args = route
+		? CHROMIUM_FLAGS
+		: [
+				...CHROMIUM_FLAGS,
+				`--host-resolver-rules=MAP ${new URL(ORIGIN).hostname} 127.0.0.1:${await assets.port()}`
+			];
+	const browser = await timings.time(
 		'browser launch',
-		() =>
-			chromium.launch({
-				executablePath,
-				args: CHROMIUM_FLAGS
-			}) as unknown as Promise<BrowserLike>
+		() => chromium.launch({ executablePath, args }) as unknown as Promise<BrowserLike>
 	);
+	if (!route) servedBrowsers.add(browser);
+	return browser;
+}
+
+/** Serves the files of every render page `launch` opens (see asset-server.ts). */
+const assets = createAssetServer({ missing: uncomposedCutOut, prepare: composeCutOut });
+/** Browsers whose pages reach `assets`. */
+const servedBrowsers = new WeakSet<object>();
+
+/**
+ * Lets `page` load the files of `bundle`: from `assets` when its browser reaches it, else through
+ * request interception. What `assets` holds of the page goes when the page does, also when its
+ * browser closes first; `release` lets go of it earlier.
+ */
+async function serveBundle(
+	browser: BrowserLike,
+	page: PageLike,
+	bundle: Pick<BundleResult, 'roots' | 'files'>,
+	errors: string[]
+): Promise<Pick<ServedPage, 'release'> & Partial<Pick<ServedPage, 'receive'>>> {
+	if (servedBrowsers.has(browser) && page.context) {
+		const served = assets.allow({ roots: bundle.roots, files: bundle.files }, errors);
+		page.on('close', served.release);
+		try {
+			await page.context().addCookies([{ name: PAGE_COOKIE, value: served.id, url: ORIGIN }]);
+		} catch (error) {
+			served.release();
+			throw error;
+		}
+		return served;
+	}
+	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
+	return { release() {} };
+}
+
+/** The path a cut-out not composed yet will have (its range folder resolved), else null. */
+async function uncomposedCutOut(file: string): Promise<string | null> {
+	const cutOut = subjectRequest(file);
+	if (!cutOut) return null;
+	return path.join(await fs.realpath(cutOut.folder), 'subject', path.basename(file));
+}
+
+/** The file to serve for `real`: a cut-out not composed yet is composed first, with its block. */
+async function composeCutOut(real: string): Promise<string> {
+	const cutOut = subjectRequest(real);
+	if (!cutOut || existsSync(real)) return real;
+	try {
+		return (await ensureSubjectFrame(cutOut.folder, cutOut.frame, ffmpeg)) ?? real;
+	} catch (error) {
+		throw new Error(`Could not make the cut-out ${real}: ${(error as Error).message}`);
+	}
 }
 
 /**
  * How a page hands over a captured frame: PNG (lossless, the default) or JPEG at
  * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
- * opaque frames that go straight into a lossy H.264 encode.
+ * opaque frames that go straight into a lossy H.264 encode. `raw` is the PNG's pixels as RGBA
+ * bytes, posted to the asset server: the encoder gets the same frames without compressing,
+ * base64 or the DevTools protocol. It needs html-in-canvas and a browser from `launch`.
  */
-export type CaptureFormat = 'png' | 'jpeg';
+export type CaptureFormat = 'png' | 'jpeg' | 'raw';
 /** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
 export const JPEG_QUALITY = 0.95;
 
@@ -1550,11 +1627,17 @@ export async function openStagePage(
 			onCrash = null;
 		}
 	}
-	await page.route(`${ORIGIN}/**`, (route) => serveAllowed(route, bundle, errors));
-	await settle(
-		'loading',
-		page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
-	);
+	const { release, receive } = await serveBundle(browser, page, bundle, errors);
+	let sent = 0;
+	try {
+		await settle(
+			'loading',
+			page.goto(originUrl(bundle.html) + (opts.invalidate ? `?invalidate=${opts.invalidate}` : ''))
+		);
+	} catch (error) {
+		release();
+		throw error;
+	}
 	let info: { mode: 'html-in-canvas' | 'dom' };
 	try {
 		info = await settle(
@@ -1565,20 +1648,31 @@ export async function openStagePage(
 			})
 		);
 	} catch (error) {
+		release();
 		throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
 	}
+	/** Where the page posts the next raw frame, and the pixels once they arrive. */
+	const rawFrame = () => {
+		if (!receive || info.mode !== 'html-in-canvas')
+			throw new Error(`${name}: raw capture needs html-in-canvas; use --capture png.`);
+		const key = String(++sent);
+		const pixels = receive(key, target.size[0] * target.size[1] * 4);
+		pixels.catch(() => {}); // reported through the frame that failed
+		return { ask: { raw: framePath(key) }, pixels };
+	};
 	return {
 		mode: info.mode,
 		async capture(frame, format = 'png') {
 			if (errors.length) throw new Error(`${name} page errors:\n${errors.join('\n')}`);
 			let r: Pick<FrameResult, 'image' | 'paintMs' | 'drawMs' | 'encodeMs'>;
+			const raw = format === 'raw' ? rawFrame() : null;
 			const t0 = performance.now();
 			try {
 				r = await settle(
 					`frame ${frame}`,
 					page.evaluate(
 						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<FrameResult>,
-						[frame, format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true] as const
+						[frame, raw?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)] as const
 					)
 				);
 			} catch (error) {
@@ -1591,6 +1685,10 @@ export async function openStagePage(
 				timings.add('capture', r.encodeMs ?? NaN);
 				timings.add('roundtrip', performance.now() - t0 - inPage);
 			}
+			// Thrown outside the frame's own work (an effect): this frame is already wrong.
+			const missing = errors.find(isMissingFrame);
+			if (missing) throw new Error(`${name}, frame ${frame}: ${missing}`);
+			if (raw) return settle(`frame ${frame}`, raw.pixels);
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
 				`frame ${frame}`,
@@ -1613,80 +1711,40 @@ export async function openStagePage(
 			for (const e of errors) found.errors.push({ frame: -1, message: e });
 			return found;
 		},
-		close: () => page.close()
+		close: () => {
+			release();
+			return page.close();
+		}
 	};
 }
 
-const CONTENT_TYPES: Record<string, string> = {
-	'.html': 'text/html; charset=utf-8',
-	'.js': 'text/javascript; charset=utf-8',
-	'.css': 'text/css; charset=utf-8',
-	'.json': 'application/json',
-	'.png': 'image/png',
-	'.jpg': 'image/jpeg',
-	'.jpeg': 'image/jpeg',
-	'.webp': 'image/webp',
-	'.gif': 'image/gif',
-	'.svg': 'image/svg+xml',
-	'.ttf': 'font/ttf',
-	'.otf': 'font/otf',
-	'.woff': 'font/woff',
-	'.woff2': 'font/woff2',
-	'.mp4': 'video/mp4',
-	'.webm': 'video/webm',
-	'.mp3': 'audio/mpeg',
-	'.wav': 'audio/wav'
-};
-
-/** Serves `${ORIGIN}/@fs/<absolute path>` from disk: only allowed folders and files. */
+/**
+ * Serves `${ORIGIN}/@fs/<absolute path>` from disk through request interception: only allowed
+ * folders and files. Used for browsers `launch` did not start (they cannot reach `assets`), and
+ * with VISUALFRIES_ASSET_ROUTE=1.
+ */
 async function serveAllowed(
 	route: RouteLike,
 	allowed: Pick<BundleResult, 'roots' | 'files'>,
 	errors: string[]
 ) {
-	const { pathname } = new URL(route.request().url());
-	if (!pathname.startsWith('/@fs/')) return route.fulfill({ status: 404 });
-	let abs: string;
-	let real: string;
+	const answer = await answerFile(
+		new URL(route.request().url()).pathname,
+		[allowed],
+		uncomposedCutOut
+	);
+	if (answer.status === 403) errors.push(`Blocked a request outside the project: ${answer.abs}`);
+	if (answer.status !== 200) return route.fulfill({ status: answer.status });
+	let file: string;
 	try {
-		abs = fileURLToPath(`file://${pathname.slice('/@fs'.length)}`);
-		const file = abs;
-		// Resolve symlinks first, so a link inside the project cannot reach outside it.
-		real = await fs.realpath(file).catch(async (error) => {
-			// A cut-out not composed yet: resolve its range folder (checked against the roots below).
-			const cutOut = subjectRequest(file);
-			if (!cutOut) throw error;
-			return path.join(await fs.realpath(cutOut.folder), 'subject', path.basename(file));
-		});
-	} catch {
+		file = await composeCutOut(answer.file);
+	} catch (error) {
+		errors.push((error as Error).message);
 		return route.fulfill({ status: 404 });
-	}
-	const realOf = (p: string) => fs.realpath(p).catch(() => p);
-	const realRoots = await Promise.all(allowed.roots.map(realOf));
-	const realFiles = await Promise.all(allowed.files.map(realOf));
-	const inRoot = realRoots.some((root) => real === root || real.startsWith(root + path.sep));
-	if (!inRoot && !realFiles.includes(real)) {
-		errors.push(`Blocked a request outside the project: ${abs}`);
-		return route.fulfill({ status: 403 });
-	}
-	let file = real;
-	const cutOut = subjectRequest(real);
-	if (cutOut && !existsSync(real)) {
-		// A cut-out not composed yet: compose its block from the range's plates and masks.
-		try {
-			file = (await ensureSubjectFrame(cutOut.folder, cutOut.frame, ffmpeg)) ?? real;
-		} catch (error) {
-			errors.push(`Could not make the cut-out ${abs}: ${(error as Error).message}`);
-			return route.fulfill({ status: 404 });
-		}
 	}
 	try {
 		const body = await fs.readFile(file);
-		return route.fulfill({
-			status: 200,
-			body,
-			contentType: CONTENT_TYPES[path.extname(abs).toLowerCase()] ?? 'application/octet-stream'
-		});
+		return route.fulfill({ status: 200, body, contentType: contentType(answer.abs) });
 	} catch {
 		return route.fulfill({ status: 404 });
 	}
@@ -2107,14 +2165,16 @@ const footageMargins = (
 /**
  * `prepareFootage`, also returning the extracted frames and the footage map. `only`: the program
  * frames that will be drawn; footage read from a URL is then extracted only where they read it
- * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. Files
- * keep the whole program's ranges, whose cache folders every later render finds again.
+ * (see `drawnFootage`), so drawing one chunk of a long program downloads about that chunk. With
+ * `only.files` footage files are too (see `narrowToDrawn`): a machine that draws a few chunks
+ * decodes about those. Without it files keep the whole program's ranges, whose cache folders every
+ * later render finds again.
  */
 async function extractFootage(
 	loaded: LoadedMotionProject,
 	clips: ResolvedClip[],
 	drawn?: ResolvedProgram,
-	only?: { startFrame: number; frames: number }[]
+	only?: DrawnSpans
 ): Promise<{
 	roots: string[];
 	frames: Record<string, FootageFrames>;
@@ -2139,12 +2199,18 @@ async function extractFootage(
 			warnings.push(cleanFullWarning(source.name, extracted.cleanFull, fps));
 		return extracted.range;
 	};
-	const attach = (source: FootageSource, startFrame: number, ranges: FootageRange[]) => {
+	const attach = (
+		source: FootageSource,
+		startFrame: number,
+		ranges: FootageRange[],
+		whole?: FrameRange[]
+	) => {
 		frames[source.name] = {
 			url: ranges[0]?.url ?? '',
 			first: ranges[0]?.first ?? 0,
 			last: ranges[0]?.last ?? -1,
 			ranges,
+			...(whole ? { whole } : {}),
 			total: source.total,
 			width: source.info.width,
 			height: source.info.height,
@@ -2187,38 +2253,19 @@ async function extractFootage(
 	const whole = excerpt?.footage ? excerptFootage(excerpt.footage) : null;
 	if (whole) wanted = mergeRanges(unite(wanted, whole.wanted), gap);
 	// An excerpt's ranges are already its own.
-	const programWanted = { ...wanted };
-	/** Sources extracted only where the drawn frames read them, and where those read the matte. */
-	let matteRead: Record<string, FrameRange[]> | null = null;
-	const remote = (s: FootageSource) => isUrl(s.src) || (!!s.matte && isUrl(s.matte));
-	if (only && !excerpt && sources.some(remote)) {
-		const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
-		const subject = await subjectClips(loaded.dir, program);
-		const read = drawnFootage(
-			program,
-			map,
-			only,
-			new Set([...wholeShotMeasures(program), ...subject]),
-			footageMargins(loaded, sources),
-			new Set([...subject, ...(await offsetClips(loaded.dir, program))])
-		);
-		for (const s of sources.filter(remote))
-			wanted[s.name] = intersectRanges(wanted[s.name] ?? [], read[s.name] ?? []);
-		matteRead = await programReads(loaded, program);
-	}
-	const near = smoothReach(program);
+	const drawnOnly =
+		only && !excerpt ? await narrowToDrawn(loaded, program, map, sources, wanted, only) : {};
 	for (const source of sources) {
+		const all = wanted[source.name] ?? [];
+		const narrowed = drawnOnly[source.name];
+		const own = narrowed ?? { ranges: all, readsMatte: () => true };
 		// A range the program never reads the matte in (see `matteReads`) is drawn the same
 		// without it: a chunk that only shows the speaker downloads and decodes no matte.
 		const plain = { ...source, matte: null, clean: null, sizes: [source.sizes[0]] };
-		const reads = (range: FrameRange) =>
-			!matteRead ||
-			!remote(source) ||
-			readsMatteNear(range, programWanted[source.name] ?? [], matteRead[source.name] ?? [], near);
 		const ranges: FootageRange[] = [];
-		for (const range of wanted[source.name] ?? [])
-			ranges.push(await extract(reads(range) ? source : plain, range));
-		attach(source, 0, ranges);
+		for (const range of own.ranges)
+			ranges.push(await extract(own.readsMatte(range) ? source : plain, range));
+		attach(source, 0, ranges, narrowed && all.map((w) => asExtracted(w, own.ranges, ranges)));
 	}
 	for (const clip of clips) {
 		clip.footage = frames;
@@ -2231,6 +2278,62 @@ async function extractFootage(
 		warnings,
 		...(whole ? { heads: whole.heads(frames), tops: whole.tops(frames) } : {})
 	};
+}
+
+/**
+ * Range `whole` as extracting it gives it: a footage a frame shorter than its length says ends
+ * the range early, which shows on the part of it extracted to that end.
+ */
+function asExtracted(whole: FrameRange, asked: FrameRange[], got: FrameRange[]): FrameRange {
+	const i = asked.findIndex((r) => r.last === whole.last);
+	return { first: whole.first, last: got[i]?.last ?? whole.last };
+}
+
+const isRemote = (s: { src: string; matte?: string | null }) =>
+	isUrl(s.src) || (!!s.matte && isUrl(s.matte));
+
+/**
+ * The sources extracted only where the program frames of `only` read them, by name: their ranges
+ * of `wanted` (the whole program's), and whether a range needs the matte. Those behind a URL, and
+ * with `only.files` files too, unless a render extracted the whole program's ranges here already.
+ * A block that reads something else there draws from the whole ranges (see `forBlock`).
+ */
+async function narrowToDrawn(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	map: FootageMap,
+	sources: FootageSource[],
+	wanted: Record<string, FrameRange[]>,
+	only: DrawnSpans
+): Promise<Record<string, { ranges: FrameRange[]; readsMatte(range: FrameRange): boolean }>> {
+	const rangesOf = (s: FootageSource) => wanted[s.name] ?? [];
+	const extracted = (s: FootageSource) =>
+		rangesOf(s).every((range) =>
+			existsSync(path.join(footageFolder(loaded.dir, s, loaded.project.fps, range), 'done.json'))
+		);
+	const narrowed = sources.filter((s) => isRemote(s) || (only.files && !extracted(s)));
+	if (!narrowed.length) return {};
+	const { subjectClips, offsetClips, programReads } = await import('./matte-project.js');
+	const subject = await subjectClips(loaded.dir, program);
+	const read = drawnFootage(
+		program,
+		map,
+		only.spans,
+		new Set([...wholeShotMeasures(program), ...subject]),
+		footageMargins(loaded, sources),
+		new Set([...subject, ...(await offsetClips(loaded.dir, program))])
+	);
+	const matteRead = await programReads(loaded, program);
+	const near = smoothReach(program);
+	return Object.fromEntries(
+		narrowed.map((s) => [
+			s.name,
+			{
+				ranges: intersectRanges(rangesOf(s), read[s.name] ?? []),
+				readsMatte: (range) => readsMatteNear(range, rangesOf(s), matteRead[s.name] ?? [], near)
+			}
+		])
+	);
 }
 
 /** Ranges of both lists per source (not merged). */
@@ -2306,7 +2409,8 @@ export async function cleanPlateWarnings(loaded: LoadedMotionProject): Promise<s
 			...(options.image ? { image: path.resolve(loaded.dir, options.image) } : {}),
 			...(options.grow !== undefined ? { grow: options.grow } : {})
 		};
-		const full: number[] = [];
+		// Folders overlap once chunks were drawn on their own, or a cut moved.
+		const full = new Set<number>();
 		for (const folder of folders.filter((f) => f.startsWith(`${name}-`)).sort()) {
 			const done = await fs
 				.readFile(path.join(root, folder, 'done.json'), 'utf8')
@@ -2324,9 +2428,10 @@ export async function cleanPlateWarnings(loaded: LoadedMotionProject): Promise<s
 			const built = await fs
 				.readFile(path.join(plates, 'done.json'), 'utf8')
 				.then(JSON.parse, () => null);
-			if (built?.full?.length) full.push(...built.full);
+			for (const frame of built?.full ?? []) full.add(frame);
 		}
-		if (full.length) out.push(cleanFullWarning(name, full, loaded.project.fps));
+		const frames = [...full].sort((a, b) => a - b);
+		if (frames.length) out.push(cleanFullWarning(name, frames, loaded.project.fps));
 	}
 	return out;
 }
@@ -2346,6 +2451,13 @@ function frameList(frames: number[], fps: number): string {
 		.concat(' of the source');
 }
 
+/** The cache folder of a range of `source`: complete once it holds a `done.json`. */
+function footageFolder(projectDir: string, source: FootageSource, fps: number, range: FrameRange) {
+	const { name, src, matte, sizes } = source;
+	const key = footageCacheKey({ src, matte, sizes, fps, range });
+	return path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
+}
+
 /** Extracts one range of a footage (plate, subject and boxes), or reuses the cached one. */
 async function extractFootageRange(
 	projectDir: string,
@@ -2354,8 +2466,7 @@ async function extractFootageRange(
 	range: FrameRange
 ): Promise<{ dir: string; range: FootageRange; cleanFull: number[] }> {
 	const { name, src, matte, info, matteVideo, total } = source;
-	const key = footageCacheKey({ src, matte, sizes: source.sizes, fps, range });
-	const dir = path.join(projectDir, '.visualfries', 'footage', `${name}-${key}`);
+	const dir = footageFolder(projectDir, source, fps, range);
 	if (!existsSync(path.join(dir, 'done.json'))) {
 		// Ranges a killed run left half extracted.
 		await removeOrphans(path.dirname(dir), /\.tmp-(\d+)-[0-9a-f-]{36}$/);
@@ -2482,6 +2593,12 @@ const BOX_SAMPLE_WIDTH = 160;
 const SEEK_LEAD_SECONDS = 2;
 
 /**
+ * Seconds read after a range: the frame that ends the range's last one can come this late, as a
+ * seekable video has no longer gap between frames.
+ */
+const READ_PAST_SECONDS = 2;
+
+/**
  * Output options that write every frame the filters pass, once. Images and raw video are written
  * at a constant rate, and after `setpts` ffmpeg 7 no longer knows the rate and takes 25 fps: a
  * 30 fps range lost every sixth frame and a 24 fps one repeated every 24th. ffmpeg 8 keeps the
@@ -2496,20 +2613,25 @@ export const EVERY_FRAME = ['-fps_mode', 'passthrough'];
  * puts every frame in the same program frame as a decode from the start does, and the range is
  * picked by time. Without the seek every range of a long recording decoded from frame 0. A video
  * that starts after its file (sound first) has its first program frame where the fps filter
- * rounds that start to, and the window moves with it.
+ * rounds that start to, and the window moves with it. A seekable video is also read only to
+ * shortly after the range (`-t`): the filters drop later frames without ending the read, so ffmpeg
+ * went on downloading and decoding until its encoder was done.
  */
 export function frameWindow(
 	range: { first: number; last: number },
 	fps: number,
 	video: SeekableVideo
 ): { input: string[]; pick: string } {
-	const from = video.seekable ? Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps)) : 0;
-	if (!from)
-		return { input: [], pick: `trim=start_frame=${range.first}:end_frame=${range.last + 1}` };
+	const whole = `trim=start_frame=${range.first}:end_frame=${range.last + 1}`;
+	if (!video.seekable) return { input: [], pick: whole };
+	const from = Math.max(0, range.first - Math.round(SEEK_LEAD_SECONDS * fps));
 	const offset = Math.round(video.start * fps);
+	const seconds = (range.last + 1 + offset - from) / fps + READ_PAST_SECONDS;
+	const limit = ['-t', seconds.toFixed(6)];
+	if (!from) return { input: limit, pick: whole };
 	const edge = (frame: number) => ((frame + offset - 0.5) / fps).toFixed(6);
 	return {
-		input: ['-copyts', '-ss', (from / fps).toFixed(6)],
+		input: ['-copyts', '-ss', (from / fps).toFixed(6), ...limit],
 		pick: `select='between(t,${edge(range.first)},${edge(range.last + 1)})'`
 	};
 }

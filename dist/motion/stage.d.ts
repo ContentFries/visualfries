@@ -55,6 +55,8 @@ export declare function createMotionStage(options: StageOptions): {
     }>;
     frame: (n: number, capture?: boolean | {
         jpeg: number;
+    } | {
+        raw: string;
     }) => Promise<FrameResult>;
     check: (frames: number[]) => Promise<{
         errors: CheckIssue[];

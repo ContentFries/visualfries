@@ -337,6 +337,15 @@ describe.skipIf(!hasFfmpeg)('clean plates in the footage cache', () => {
 				const cached = await cleanPlateWarnings(loaded);
 				expect(cached).toHaveLength(1);
 				expect(cached[0].startsWith(expected)).toBe(true);
+				// Ranges that overlap (chunks drawn on their own, a cut that moved) count a frame once.
+				const project = JSON.parse(await fs.readFile(file, 'utf8'));
+				project.cuts[0].out = 0.9;
+				await fs.writeFile(file, JSON.stringify(project));
+				const shorter = await loadMotionProject(file);
+				await checkProgram(shorter);
+				const again = await cleanPlateWarnings(shorter);
+				expect(again).toHaveLength(1);
+				expect(again[0].startsWith(expected)).toBe(true);
 			} finally {
 				await fs.rm(covered, { recursive: true, force: true });
 			}

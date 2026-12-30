@@ -142,7 +142,9 @@ export function createMotionStage(options: StageOptions) {
 			// `layoutsubtree`, current Chromium `content="drawable"` (see drawable.ts).
 			optInDrawing(canvas, stage);
 			document.body.appendChild(canvas);
-			ctx = canvas.getContext('2d') as Ctx2DWithElements;
+			// Said outright: Chromium otherwise moves a canvas whose pixels are read often off the GPU,
+			// and raw frames would then be drawn a little differently from PNG ones.
+			ctx = canvas.getContext('2d', { willReadFrequently: false }) as Ctx2DWithElements;
 		} else {
 			document.body.appendChild(stage);
 		}
@@ -331,22 +333,42 @@ export function createMotionStage(options: StageOptions) {
 		return opaque.toDataURL('image/jpeg', quality);
 	}
 
-	/** The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. */
-	function imageOf(
+	/**
+	 * Posts the canvas as RGBA bytes: the pixels `toDataURL('image/png')` holds. As a Blob, whose
+	 * bytes the DevTools protocol leaves out of its request events (it repeats other bodies).
+	 */
+	async function postPixels(
 		source: HTMLCanvasElement,
 		from: CanvasRenderingContext2D,
-		capture: true | { jpeg: number }
+		url: string
 	) {
-		return capture === true ? source.toDataURL('image/png') : jpegOf(source, from, capture.jpeg);
+		const { data } = from.getImageData(0, 0, source.width, source.height);
+		const answer = await fetch(url, { method: 'POST', body: new Blob([data]) });
+		if (!answer.ok) throw new Error(`the frame could not be handed over (HTTP ${answer.status})`);
+	}
+
+	/**
+	 * The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. With `{ raw: url }`
+	 * its pixels are posted there and there is no image.
+	 */
+	async function imageOf(
+		source: HTMLCanvasElement,
+		from: CanvasRenderingContext2D,
+		capture: true | { jpeg: number } | { raw: string }
+	): Promise<string | undefined> {
+		if (capture === true) return source.toDataURL('image/png');
+		if ('jpeg' in capture) return jpegOf(source, from, capture.jpeg);
+		await postPixels(source, from, capture.raw);
 	}
 
 	/**
 	 * Seek, repaint, draw. With `capture`, returns a data URL of the frame (html-in-canvas mode
-	 * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1).
+	 * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1). With `{ raw: url }` it posts
+	 * the pixels there instead.
 	 */
 	async function frame(
 		n: number,
-		capture: boolean | { jpeg: number } = false
+		capture: boolean | { jpeg: number } | { raw: string } = false
 	): Promise<FrameResult> {
 		const t0 = performance.now();
 		// Force a fresh raster of the whole subtree: Chromium otherwise reuses cached raster for
@@ -374,13 +396,14 @@ export function createMotionStage(options: StageOptions) {
 			ctx.drawElementImage!(stage!, 0, 0);
 			await holdoutPass(ctx);
 			await frontPass(ctx);
+			segment?.painted();
 			const t1 = performance.now();
 			drawMs = t1 - t0 - paintMs;
 			if (capture) {
-				image = imageOf(canvas, ctx, capture);
+				image = await imageOf(canvas, ctx, capture);
 				encodeMs = performance.now() - t1;
 			}
-		}
+		} else segment?.painted();
 		return { frame: n, t, image, paintMs, drawMs, encodeMs, mode };
 	}
 

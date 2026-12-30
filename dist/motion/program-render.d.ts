@@ -1,6 +1,8 @@
 import { type CaptureFormat, type LoadedMotionProject } from './node.js';
 import { type ProgramChunk } from './chunks.js';
 import { type MixReport, type StemName } from './audio.js';
+/** ffmpeg's input options for the frames pages hand over (`size`: of the program's format). */
+export declare function frameInput(capture: CaptureFormat, [w, h]: [number, number], fps: number): string[];
 /** A chunk of the grid as the render drew or found it. */
 export type RenderedChunk = {
     id: string;
@@ -51,8 +53,9 @@ export type ProgramRenderOptions = {
     chunkSeconds?: number;
     invalidate?: string;
     /**
-     * How pages hand frames to the encoder: `png` (lossless, the default) or `jpeg` (faster; the
-     * frames are then compressed twice, see `CaptureFormat`). Part of a chunk's hash.
+     * How pages hand frames to the encoder: `png` (lossless, the default), `raw` (the same pixels
+     * uncompressed: the same video, faster) or `jpeg` (the frames are then compressed twice, and
+     * the chunks have hashes of their own; see `CaptureFormat`).
      */
     capture?: CaptureFormat;
     /** Draw every segment again, replacing what the cache holds. */

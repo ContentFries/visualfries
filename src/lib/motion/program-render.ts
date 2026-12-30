@@ -18,10 +18,12 @@ import {
 	pipeFrames,
 	type BrowserLike,
 	type BundleResult,
+	type DrawnSpans,
 	type LoadedMotionProject
 } from './node.js';
 import type { ProgramSegment, ResolvedProgram } from './program.js';
 import { chunkRange, type ProgramChunk } from './chunks.js';
+import { isMissingFrame } from './footage.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, encodeProgramMix, writeWav, type MixReport, type StemName } from './audio.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
@@ -60,13 +62,23 @@ const CHUNK_ENCODE = H264_FINAL.filter(
 	(a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags'
 ).map((a, i, all) => CHUNK_QUALITY[all[i - 1]] ?? a);
 
+const CAPTURES: CaptureFormat[] = ['png', 'jpeg', 'raw'];
+
+/** ffmpeg's input options for the frames pages hand over (`size`: of the program's format). */
+export function frameInput(capture: CaptureFormat, [w, h]: [number, number], fps: number) {
+	const rate = ['-framerate', String(fps)];
+	return capture === 'raw'
+		? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${w}x${h}`, ...rate]
+		: ['-f', 'image2pipe', ...rate, '-c:v', capture === 'jpeg' ? 'mjpeg' : 'png'];
+}
+
 /**
  * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV
  * tagged BT.601, so its frames take a second matrix conversion on the way to BT.709: accurate
  * rounding keeps them as close to the source as PNG frames.
  */
 function chunkEncode(capture: CaptureFormat): string[] {
-	if (capture === 'png') return CHUNK_ENCODE;
+	if (capture !== 'jpeg') return CHUNK_ENCODE;
 	return CHUNK_ENCODE.map((a, i, all) =>
 		all[i - 1] === '-vf' ? a.replace(/^scale=/, 'scale=flags=accurate_rnd+full_chroma_int:') : a
 	);
@@ -124,8 +136,9 @@ export type ProgramRenderOptions = {
 	chunkSeconds?: number;
 	invalidate?: string;
 	/**
-	 * How pages hand frames to the encoder: `png` (lossless, the default) or `jpeg` (faster; the
-	 * frames are then compressed twice, see `CaptureFormat`). Part of a chunk's hash.
+	 * How pages hand frames to the encoder: `png` (lossless, the default), `raw` (the same pixels
+	 * uncompressed: the same video, faster) or `jpeg` (the frames are then compressed twice, and
+	 * the chunks have hashes of their own; see `CaptureFormat`).
 	 */
 	capture?: CaptureFormat;
 	/** Draw every segment again, replacing what the cache holds. */
@@ -175,8 +188,8 @@ export type RenderedProgramChunks = {
 async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunksOptions) {
 	if (opts.jobs !== undefined && !(Number.isInteger(opts.jobs) && opts.jobs > 0))
 		throw new Error(`--jobs must be a positive integer, got ${opts.jobs}.`);
-	if (opts.capture !== undefined && opts.capture !== 'png' && opts.capture !== 'jpeg')
-		throw new Error(`--capture must be png or jpeg, got ${opts.capture}.`);
+	if (opts.capture !== undefined && !CAPTURES.includes(opts.capture))
+		throw new Error(`--capture must be png, jpeg or raw, got ${opts.capture}.`);
 	if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
 		throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
 	const { program } = await timings.time('program', () =>
@@ -221,7 +234,14 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 	return { program, cacheDir, capture, chunks };
 }
 
-/** Draws and encodes `todo` into the cache; returns how the pages shared the work. */
+/**
+ * Draws and encodes `todo` into the cache; returns how the pages shared the work. Footage behind
+ * a URL is extracted only where these chunks read it, files too when only some chunks are asked
+ * for. A block may still read what the whole program extracts for another moment (an `offset`
+ * beyond the margin, an earlier frame it holds, a subject smoothed over many seconds), which is
+ * an error of the page (`isMissingFrame`): the chunks left are then drawn from the whole
+ * program's ranges, so a chunk is always the one a render of the whole draws.
+ */
 async function drawChunks(
 	loaded: LoadedMotionProject,
 	program: ResolvedProgram,
@@ -231,13 +251,30 @@ async function drawChunks(
 	log: (msg: string) => void
 ): Promise<string> {
 	if (!todo.length) return 'cached';
-	const bundle = await bundleMotionProject(
-		loaded,
-		program.clips,
-		opts.excerpt === undefined ? undefined : program,
-		// Footage behind a URL is extracted only where these chunks read it.
-		todo
-	);
+	const draw = (chunks: RenderedChunk[], only?: DrawnSpans) =>
+		drawFromFootage(loaded, program, chunks, only, capture, opts, log);
+	try {
+		return await draw(todo, { spans: todo, files: opts.chunks !== undefined });
+	} catch (error) {
+		const { message } = error as Error;
+		if (!isMissingFrame(message)) throw error;
+		log(`warning: ${message} Extracting all the footage the program shows instead.`);
+		return draw(todo.filter((c) => !c.seconds));
+	}
+}
+
+/** Draws `todo` from the footage `only` says, by default all the program shows. */
+async function drawFromFootage(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	todo: RenderedChunk[],
+	only: DrawnSpans | undefined,
+	capture: CaptureFormat,
+	opts: ProgramChunksOptions,
+	log: (msg: string) => void
+): Promise<string> {
+	// The program as it is drawn: another format or an excerpt frames, and so reads, differently.
+	const bundle = await bundleMotionProject(loaded, program.clips, program, only);
 	for (const message of bundle.footage.warnings ?? []) log(`warning: ${message}`);
 	const browser = await launch();
 	try {
@@ -372,7 +409,7 @@ export async function renderProgramVideo(
 		await pruneChunks(
 			cacheDir,
 			recordName(loaded, opts.excerpt),
-			capture === 'png' ? program.format.name : `${program.format.name}.${capture}`,
+			capture !== 'jpeg' ? program.format.name : `${program.format.name}.${capture}`,
 			chunks,
 			t0
 		);
@@ -443,8 +480,9 @@ async function engineHash(invalidate?: string, capture: CaptureFormat = 'png'): 
 		JSON.stringify({
 			invalidate: invalidate ?? null,
 			encode: chunkEncode(capture),
-			// PNG keeps the hash every chunk had before captures had a format.
-			...(capture === 'png' ? {} : { capture, quality: JPEG_QUALITY }),
+			// PNG keeps the hash every chunk had before captures had a format; raw frames are the
+			// same pixels, so both share their chunks.
+			...(capture !== 'jpeg' ? {} : { capture, quality: JPEG_QUALITY }),
 			ffmpeg: await ffmpegVersion()
 		})
 	);
@@ -574,12 +612,7 @@ async function renderChunks(
 		const segment = program.segments.find((x) => x.id === part.segment) as ProgramSegment;
 		const sink = ffmpegFramePipe([
 			'-y',
-			'-f',
-			'image2pipe',
-			'-framerate',
-			String(program.fps),
-			'-c:v',
-			opts.capture === 'jpeg' ? 'mjpeg' : 'png',
+			...frameInput(opts.capture, program.format.size, program.fps),
 			'-i',
 			'pipe:0',
 			...chunkEncode(opts.capture),

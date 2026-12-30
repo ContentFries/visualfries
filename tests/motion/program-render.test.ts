@@ -681,7 +681,19 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 		expect(back.chunks.every((c) => c.cached)).toBe(true);
 		await expect(
 			renderProgramVideo(project, { output: out('webp.mp4'), capture: 'webp' as never })
-		).rejects.toThrow(/--capture must be png or jpeg/);
+		).rejects.toThrow(/--capture must be png, jpeg or raw/);
+	}, 150_000);
+
+	it('captures raw pixels on request: byte for byte the video PNG frames give', async () => {
+		const project = await loadMotionProject(file);
+		const png = await renderProgramVideo(project, { output: out('png.mp4'), fresh: true });
+		const raw = await renderProgramVideo(project, {
+			output: out('raw.mp4'),
+			capture: 'raw',
+			fresh: true
+		});
+		expect(raw.chunks.map((c) => c.hash)).toEqual(png.chunks.map((c) => c.hash));
+		expect((await fs.readFile(raw.file)).equals(await fs.readFile(png.file))).toBe(true);
 	}, 150_000);
 
 	it('counts the program segments in `visualfries cache` and --clear drops them', async () => {

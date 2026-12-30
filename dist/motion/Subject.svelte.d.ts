@@ -1,5 +1,5 @@
 import { type At } from './runtime.svelte.js';
-import { type FootageLayer } from './footage.js';
+import type { FootageLayer } from './footage.js';
 import { type Point, type SubjectRegion } from './subject-region.js';
 import { type Rim } from './subject-canvas.js';
 type RegionAt = (at: {

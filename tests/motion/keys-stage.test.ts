@@ -296,6 +296,29 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('keys on the stage', () => {
 		return loadMotionProject(out);
 	}
 
+	it('fails a frame whose block throws no error object', async () => {
+		await fs.writeFile(
+			path.join(dir, 'Throws.svelte'),
+			`<script>
+	import { useClip } from 'visualfries/motion';
+	const clip = useClip();
+	clip.pivot = () => { throw null; };
+</script>
+<div>{clip.id}</div>
+`
+		);
+		const keys = [
+			{ at: 0, scale: 1 },
+			{ at: 1, scale: 2 }
+		];
+		const loaded = await write(
+			'throws',
+			[{ id: 'full', shot: 'full', from: 0, until: 'end' }],
+			[{ id: 'throws', block: 'Throws.svelte', from: 0, until: 3, keys }]
+		);
+		await expect(captureProgramFrames(loaded, [10])).rejects.toThrow(/frame 10: .*null/);
+	}, 120_000);
+
 	it('fades footage and subject together: a behind clip elsewhere does not change the face', async () => {
 		const fade = [
 			{

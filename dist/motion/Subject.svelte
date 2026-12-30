@@ -20,7 +20,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { useClip, useController, useFrame, type At } from './runtime.svelte.js';
-	import { sourceSubjectBox, type FootageLayer } from './footage.js';
+	import type { FootageLayer } from './footage.js';
 	import {
 		headOf,
 		otherHalf,
@@ -120,7 +120,7 @@
 	function shapeAt(source: string, frame: number, clipFrame: number) {
 		assertMatte(source);
 		const footage = clip.footage[source];
-		const box = sourceSubjectBox(footage, frame, smoothFrames);
+		const box = clip.subjectAt(footage, frame, smoothFrames);
 		const spec = typeof region === 'function' ? region({ source, frame, clipFrame }) : region;
 		if (spec === null) return null;
 		const at = { width: footage.width, height: footage.height, box };

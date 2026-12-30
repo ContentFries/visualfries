@@ -82,6 +82,15 @@ export type FootageFrames = {
      * is `url`, `first`, `last` and `boxes`.
      */
     ranges?: FootageRange[];
+    /**
+     * What a render of the whole program extracts, when only what some chunks read was (`render
+     * --chunks`, footage behind a URL): a block's read that would come out different there is an
+     * error here (see `sourceSubjectBox`), never another picture. Absent when `ranges` is all.
+     */
+    whole?: {
+        first: number;
+        last: number;
+    }[];
     /** Frames in the whole footage (at the project frame rate). */
     total: number;
     width: number;

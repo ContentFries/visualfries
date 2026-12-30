@@ -1,5 +1,5 @@
 import { programFootageAt } from './footage-map.js';
-import { sourceSubjectBox } from './footage.js';
+import { extractedSubjectBox } from './footage.js';
 import { HEADROOM, SUBJECT_SMOOTH } from './shots/layout.js';
 import { aspectParam } from './shots/window.js';
 import { anchorParam, anchoredEdges } from './shots/cutout.js';
@@ -35,7 +35,7 @@ export function shotHead(shot, map, footage, source) {
         if (view?.source !== source)
             continue;
         const frames = footage[view.source];
-        const box = frames ? sourceSubjectBox(frames, view.frame) : null;
+        const box = frames ? extractedSubjectBox(frames, view.frame) : null;
         if (box?.headHeight !== undefined)
             heights.push(box.headHeight);
     }
@@ -52,7 +52,7 @@ export function headOfRuns(runs, footage, source) {
         if (run.source !== source || !frames)
             continue;
         for (let k = 0; k < run.frames; k++) {
-            const box = sourceSubjectBox(frames, run.held ? run.frame : run.frame + k);
+            const box = extractedSubjectBox(frames, run.held ? run.frame : run.frame + k);
             if (box?.headHeight !== undefined)
                 heights.push(box.headHeight);
         }
@@ -84,7 +84,7 @@ export function shotTop(shot, map, footage, source) {
         if (view?.source !== source)
             continue;
         const frames = footage[view.source];
-        const box = frames ? sourceSubjectBox(frames, view.frame) : null;
+        const box = frames ? extractedSubjectBox(frames, view.frame) : null;
         if (box)
             tops.push(box.headY);
     }
@@ -98,7 +98,7 @@ export function topOfRuns(runs, footage, source) {
         if (run.source !== source || !frames)
             continue;
         for (let k = 0; k < run.frames; k++) {
-            const box = sourceSubjectBox(frames, run.held ? run.frame : run.frame + k);
+            const box = extractedSubjectBox(frames, run.held ? run.frame : run.frame + k);
             if (box)
                 tops.push(box.headY);
         }
@@ -155,7 +155,7 @@ export function programFraming(data) {
     const rawTop = (source, frames, frame) => {
         const key = `${source}:${frame}`;
         if (!raw.has(key))
-            raw.set(key, sourceSubjectBox(frames, frame)?.headY ?? null);
+            raw.set(key, extractedSubjectBox(frames, frame)?.headY ?? null);
         return raw.get(key);
     };
     const low = new Map();
@@ -212,7 +212,7 @@ export function programFraming(data) {
         let x1 = -Infinity;
         let y1 = -Infinity;
         for (let g = view.frame - w; g <= view.frame + w; g++) {
-            const box = sourceSubjectBox(frames, g);
+            const box = extractedSubjectBox(frames, g);
             if (!box)
                 continue;
             x0 = Math.min(x0, box.x);
@@ -226,7 +226,7 @@ export function programFraming(data) {
     function subjectOf(view) {
         const frames = framesOf(view);
         return frames && view
-            ? sourceSubjectBox(frames, view.frame, Math.round(SUBJECT_SMOOTH * data.fps))
+            ? extractedSubjectBox(frames, view.frame, Math.round(SUBJECT_SMOOTH * data.fps))
             : null;
     }
     /** The footage a view shows: an away decision's picture measures as its own source. */
@@ -260,9 +260,10 @@ export function programFraming(data) {
                 ? {
                     ...own,
                     ranges: undefined,
+                    whole: undefined,
                     first: look.first,
                     last: look.last,
-                    boxes: Array.from({ length: look.last - look.first + 1 }, (_, k) => sourceSubjectBox(own, look.first + k))
+                    boxes: Array.from({ length: look.last - look.first + 1 }, (_, k) => extractedSubjectBox(own, look.first + k))
                 }
                 : null;
             looked.set(name, { source: look.source, frames });
@@ -328,7 +329,7 @@ export function headCrops(data, range = { startFrame: 0, frames: Infinity }) {
             // While the speaker is (partly) away his head is meant to leave the window.
             const away = !!awayAt(shot.away, f);
             const frames = view && !inWindow(f) && !away ? data.footage[view.source] : undefined;
-            const box = frames && view ? sourceSubjectBox(frames, view.frame) : null;
+            const box = frames && view ? extractedSubjectBox(frames, view.frame) : null;
             if (!box || !view) {
                 close('top');
                 close('face');
@@ -466,7 +467,7 @@ export function cutoutEdges(data, range = { startFrame: 0, frames: Infinity }) {
             // While the speaker is (partly) away the shot means them to leave the frame.
             const away = !!awayAt(shot.away, f);
             const frames = view && !inWindow(f) && !away ? data.footage[view.source] : undefined;
-            const box = frames && view ? sourceSubjectBox(frames, view.frame) : null;
+            const box = frames && view ? extractedSubjectBox(frames, view.frame) : null;
             const found = new Map();
             if (box && view) {
                 const { camera, turn } = framing.layoutFor(f, view);

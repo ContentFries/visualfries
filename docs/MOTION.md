@@ -576,7 +576,15 @@ minute of a 20-minute, 900 MB recording: 61 MB) instead of the file. Three thing
   read: what they show, their transition windows, two seconds around every frame for
   the subject's smoothing, and the whole of each shot framed by the head (`headroom`, `cutout`,
   …) and of each clip whose block reads the subject (it may freeze an earlier frame) that they
-  show. Files keep the whole program's ranges.
+  show. `render --chunks` extracts from files the same way, unless a render already extracted the
+  whole program's ranges there; a render without `--chunks` keeps those for files. A block that
+  reads further from what its chunk shows than the footage's `margin` (an `offset`, an earlier
+  frame it holds, a subject smoothed over many seconds), or reads what was extracted
+  (`clip.footage.talk.first`, `ranges`, `boxes`), costs a second try with the whole
+  program's ranges, from files and URLs alike: the chunk stays the one a whole render draws, and
+  the render says so. Raise `margin` to avoid it. This holds for what a block reads for itself
+  through `clip` and the footage helpers while it draws its frame: not for frame URLs it puts
+  together, nor for what another clip's block tells it through a shared module.
 - **Keep the sound a file.** `"audio": "talk.wav"` on the footage (or `false`) keeps the mix and
   the speech-edge measure off the URL; they run where the video is joined.
 
@@ -2030,7 +2038,7 @@ default there; `--export inserts` renders each clip as its own file, see
 `--format WxH` renders another frame size from the same project; `--output` is an `.mp4` or a
 directory that gets `<project>[.<format>].mp4`. The program is drawn and encoded in chunks of
 at most 15 s of program time (`"chunkSeconds"` in the project or `--chunk-seconds` on `render`
-sets another length; shorter chunks redraw less after a small edit of a slow program). `--capture jpeg` hands the frames to the encoder as JPEG (quality 0.95) instead of PNG: about a quarter faster on a long program, at a difference below what the H.264 encode adds (SSIM ≈ 0.997 against PNG). PNG stays the default; the two are cached apart. The program
+sets another length; shorter chunks redraw less after a small edit of a slow program). `--capture jpeg` hands the frames to the encoder as JPEG (quality 0.95) instead of PNG: about a quarter faster on a long program, at a difference below what the H.264 encode adds (SSIM ≈ 0.997 against PNG). `--capture raw` hands over the same pixels as PNG without compressing them: the same video, faster, in the same cache as PNG. PNG stays the default; JPEG chunks are cached apart. The program
 is cut into the fewest chunks of that length or less, all as long to a frame (5274 frames at
 25 fps in 15 s chunks: 15 chunks of 351 or 352 frames, no short one at the end), and each boundary
 then moves to the nearest shot start within 15 % of the chunk length, whatever the cuts, so a
@@ -2066,7 +2074,7 @@ every segment's `parts`, is saved beside the video as `<name>.program.json`.
 
 `render --chunks 4-7` (0-based chunk indices; no `--output` or `--stems`) draws only those chunks into the
 cache, with no sound and no join, and prints their files and the program's `chunkCount`;
-`--dry-run` prints the same without drawing. Several machines can so draw one program at once:
+`--dry-run` prints the same without drawing. It extracts only the footage those chunks read. Several machines can so draw one program at once:
 the machine that gets every chunk file in its `.visualfries/segments/` renders as usual and
 only mixes and joins. The file names match across machines that share the project files
 (footage with the same modification times, which a download or a copy changes) and the same install of VisualFries, Chromium and

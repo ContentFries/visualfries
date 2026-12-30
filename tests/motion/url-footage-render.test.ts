@@ -7,6 +7,7 @@ import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { findChromium, loadMotionProject, probeProject } from '../../src/lib/motion/node.js';
 import { renderProgramChunks, renderProgramVideo } from '../../src/lib/motion/program-render.js';
 
@@ -25,6 +26,14 @@ const LABEL = `<script>
 </div>
 `;
 
+/** The first picture of its clip, held. */
+const HELD = `<script>
+	import { useClip } from 'visualfries/motion';
+	const clip = useClip();
+</script>
+<img src={clip.picture('plate', { frame: 0 }).url} alt="" style="position:absolute;inset:0;width:50%" />
+`;
+
 /** Three minutes at about 3 Mbit/s: long and heavy enough that what a chunk reads is a small part. */
 const SECONDS = 180;
 
@@ -36,6 +45,17 @@ function run(args: string[]): Buffer {
 
 /** Every frame of a video as packed RGB. */
 const rgb = (file: string) => run(['-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgb24', 'pipe:1']);
+
+/** Mean difference of two videos' values, 0–255; Infinity when they are not as long. */
+function meanDiff(a: Buffer, b: Buffer): number {
+	if (a.length !== b.length) return Infinity;
+	let sum = 0;
+	for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+	return sum / a.length;
+}
+
+/** Zero, but for a busy Mac's GPU, which draws a chunk a shade apart now and then. */
+const SAME = process.platform === 'darwin' ? 4 : 1e-9;
 
 describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 	let root: string;
@@ -145,14 +165,21 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 				...(range ? { 'Content-Range': `bytes ${start}-${end}/${size}` } : {})
 			});
 			if (req.method === 'HEAD') return res.end();
-			// ffmpeg asks for "from here on" and hangs up when it has enough.
-			const stream = createReadStream(file, { start, end, highWaterMark: 16 * 1024 });
+			// ffmpeg asks for "from here on" and hangs up when it has enough. Sent at the pace of a
+			// network (8 MB/s): at full speed the system's socket buffers, tens of megabytes on
+			// Linux, took far more than ffmpeg read.
 			let n = 0;
-			stream.on('data', (chunk) => ((sent += chunk.length), (n += chunk.length))).pipe(res);
 			res.on('close', () => {
-				stream.destroy();
 				if (process.env.VF_LOG) console.log('REQ', req.url, req.headers.range, n);
 			});
+			for await (const chunk of createReadStream(file, { start, end })) {
+				if (res.destroyed) return;
+				sent += chunk.length;
+				n += chunk.length;
+				res.write(chunk);
+				await sleep(8);
+			}
+			res.end();
 		});
 		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
 		base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -162,6 +189,66 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		server.close();
 		await fs.rm(root, { recursive: true, force: true });
 	});
+
+	it('--chunks of footage files extracts only what its chunks show, and draws the same', async () => {
+		/** The project in a folder of its own, with the footage as files. */
+		const copy = async (name: string) => {
+			const at = path.join(root, name);
+			await fs.mkdir(at);
+			// A chunk's hash holds the footage's modification time.
+			for (const f of ['talk.mp4', 'talk.matte.mp4', 'Label.svelte'])
+				await fs.cp(path.join(local(), f), path.join(at, f), { preserveTimestamps: true });
+			await fs.writeFile(path.join(at, 'program.vf.json'), project());
+			return loadMotionProject(path.join(at, 'program.vf.json'));
+		};
+		const plates = async (name: string) =>
+			(await fs.readdir(path.join(root, name, '.visualfries'), { recursive: true })).filter((f) =>
+				/\.jpe?g$/.test(f)
+			).length;
+		const all = await renderProgramChunks(await copy('files-all'), {});
+		let most = 0;
+		// Every chunk on a machine of its own, as a farm draws them.
+		for (const { index } of all.chunks) {
+			const name = `files-${index}`;
+			const { chunks } = await renderProgramChunks(await copy(name), {
+				chunks: String(index),
+				capture: 'raw'
+			});
+			expect(chunks[0].hash).toBe(all.chunks[index].hash);
+			// The same bytes, but for a busy Mac's GPU, which draws a chunk a shade apart now and then
+			// (about 2 of 255 on average; a neighbouring frame of this footage is 9 apart).
+			expect(
+				meanDiff(rgb(chunks[0].file), rgb(all.chunks[index].file)),
+				`chunk ${index}`
+			).toBeLessThan(SAME);
+			most = Math.max(most, await plates(name));
+		}
+		const whole = await plates('files-all');
+		console.log(`one chunk of 9 extracted at most ${most} of ${whole} images`);
+		expect(whole).toBeGreaterThan(0);
+		expect(most).toBeLessThan(whole * 0.7);
+	}, 300_000);
+
+	it('--chunks asks the URL for the rest when a block reads beyond its chunks', async () => {
+		const draw = async (name: string, chunks?: string) => {
+			const at = path.join(root, name);
+			await fs.mkdir(at);
+			await fs.writeFile(path.join(at, 'Held.svelte'), HELD);
+			const spec = JSON.parse(project('held'));
+			spec.shots = [{ id: 'wide', shot: 'full', from: 0, until: 'end' }];
+			spec.clips = [{ id: 'held', block: 'Held.svelte', from: 1, until: 17 }];
+			await fs.writeFile(path.join(at, 'program.vf.json'), JSON.stringify(spec));
+			const logs: string[] = [];
+			const loaded = await loadMotionProject(path.join(at, 'program.vf.json'));
+			const drawn = await renderProgramChunks(loaded, { chunks, onProgress: (m) => logs.push(m) });
+			return { ...drawn, retries: logs.filter((m) => /Extracting all/.test(m)).length };
+		};
+		const all = await draw('held-all');
+		const one = await draw('held-one', '6');
+		expect([all.retries, one.retries]).toEqual([0, 1]);
+		expect(one.chunks[0].hash).toBe(all.chunks[6].hash);
+		expect(meanDiff(rgb(one.chunks[0].file), rgb(all.chunks[6].file))).toBeLessThan(SAME);
+	}, 300_000);
 
 	it('--chunks reads only what its chunks show, and the join draws the frames of the files', async () => {
 		const files = await renderProgramVideo(
@@ -187,6 +274,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 		try {
 			// Two chunks of nine: the push between the cuts, the close shot and the label.
 			const worker = await machine('worker');
+			[sent, whole] = [0, false];
 			const drawn = await renderProgramChunks(worker, { chunks: '3-4' });
 			expect(drawn.chunks.map((c) => [c.index, c.cached])).toEqual([
 				[3, false],
@@ -223,7 +311,7 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('footage from a URL', () => {
 			expect(joined.chunks.map((c) => c.cached)).toEqual(
 				joined.chunks.map((_, i) => [0, 3, 4, 6, 7, 8].includes(i))
 			);
-			expect(rgb(joined.file).equals(rgb(files.file))).toBe(true);
+			expect(meanDiff(rgb(joined.file), rgb(files.file))).toBeLessThan(SAME);
 		} finally {
 			if (ffprobe === undefined) delete process.env.FFPROBE_PATH;
 			else process.env.FFPROBE_PATH = ffprobe;

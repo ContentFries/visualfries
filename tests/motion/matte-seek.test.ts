@@ -55,23 +55,24 @@ async function expectSeekExact(
 }
 
 describe('frameWindow', () => {
-	it('seeks two seconds before the range, keeps the timestamps and picks the range by time', () => {
+	it('reads from two seconds before the range to two after, keeps the timestamps and picks the range by time', () => {
 		expect(frameWindow({ first: 300, last: 309 }, 25, { seekable: true, start: 0 })).toEqual({
-			input: ['-copyts', '-ss', '10.000000'],
+			input: ['-copyts', '-ss', '10.000000', '-t', '4.400000'],
 			pick: "select='between(t,11.980000,12.380000)'"
 		});
 	});
 
 	it('moves the window with a video that starts after its file', () => {
 		// Two frames at 25 fps: program frame 300 is at 12.08 s in the file.
-		expect(frameWindow({ first: 300, last: 309 }, 25, { seekable: true, start: 0.08 }).pick).toBe(
-			"select='between(t,12.060000,12.460000)'"
-		);
+		expect(frameWindow({ first: 300, last: 309 }, 25, { seekable: true, start: 0.08 })).toEqual({
+			input: ['-copyts', '-ss', '10.000000', '-t', '4.480000'],
+			pick: "select='between(t,12.060000,12.460000)'"
+		});
 	});
 
 	it('reads from the start near the beginning or when the video cannot be seeked', () => {
 		expect(frameWindow({ first: 30, last: 39 }, 25, { seekable: true, start: 0 })).toEqual({
-			input: [],
+			input: ['-t', '3.600000'],
 			pick: 'trim=start_frame=30:end_frame=40'
 		});
 		expect(frameWindow({ first: 300, last: 309 }, 25, NO_SEEK)).toEqual({

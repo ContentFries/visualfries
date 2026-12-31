@@ -594,7 +594,7 @@ minute of a 20-minute, 900 MB recording: 61 MB) instead of the file. Three thing
 
 The query of a URL (`?X-Amz-Signature=…`) is in no hash or cache key: a link signed again names
 the same chunks and finds the same extracted frames and probe. A URL has no size or time, so its
-frame count and length stand for its content: put changed footage under a new path. Seeking needs
+frame count and length stand for its content, picture and sound: put changed footage under a new path. Seeking needs
 an MP4 or MOV at a constant frame rate that starts at zero; anything else is decoded from its
 start, over HTTP as on disk.
 
@@ -2217,7 +2217,8 @@ cache, with no sound and no join, and prints their files and the program's `chun
 `--dry-run` prints the same without drawing. It extracts only the footage those chunks read. Several machines can so draw one program at once:
 the machine that gets every chunk file in its `.visualfries/segments/` renders as usual and
 only mixes and joins. `render --sound` on that machine mixes the sound into the same cache while
-the others draw, and the render then only joins. The file names match across machines that share the project files
+the others draw, and the render then only joins. When another render in that folder ends in
+between, it may prune the sound mixed ahead; the render then mixes it again. The file names match across machines that share the project files
 (footage with the same modification times, which a download or a copy changes) and the same install of VisualFries, Chromium and
 ffmpeg; "Drawing chunks on several machines" in the CLI docs lists what must match.
 

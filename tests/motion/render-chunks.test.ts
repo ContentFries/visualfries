@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, rmSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -219,5 +219,36 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 		const frames = rgb(joined.file);
 		expect(frames.length).toBe(120 * 320 * 180 * 3);
 		expect(frames.equals(rgb(alone.file))).toBe(true);
+	}, 150_000);
+
+	it('keeps its sound when another render in the folder prunes it meanwhile', async () => {
+		const { file } = await renderProgramSound(await project('join'));
+		// A mix killed while it wrote its levels is no record of a render: pruning goes on.
+		const torn = path.join(
+			cache('join'),
+			`sound-${'0'.repeat(40)}-${'0'.repeat(12)}.partial-${process.pid}-${'0'.repeat(36)}.json`
+		);
+		await fs.writeFile(torn, '{');
+		const old = path.join(cache('join'), `sound-${'1'.repeat(40)}-${'0'.repeat(12)}.m4a`);
+		await fs.writeFile(old, '');
+		await fs.utimes(old, new Date(0), new Date(0));
+		const out = path.join(machine('join'), 'pruned');
+		const joined = await renderProgramVideo(await project('join'), {
+			output: out,
+			// The first chunk is reported after the sound is ready and before anything is joined.
+			onProgress: (line) => {
+				if (line.includes('frames')) rmSync(file!, { force: true });
+			}
+		});
+		expect(existsSync(file!)).toBe(false);
+		expect(joined.audio).toBe('mixed');
+		const heard = spawnSync('ffprobe', [
+			...['-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=codec_name'],
+			...['-of', 'csv=p=0', joined.file]
+		]);
+		expect(String(heard.stdout).trim()).toBe('aac');
+		expect(existsSync(old)).toBe(false);
+		// Nothing of the render's own is left beside the video.
+		expect((await fs.readdir(out)).filter((n) => n.includes('partial'))).toEqual([]);
 	}, 150_000);
 });

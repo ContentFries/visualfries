@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { encodeProgramMix, hasSound, type MixReport, type MixedProgram } from './audio.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { sourcePath } from './probe-cache.js';
@@ -17,6 +17,17 @@ import { isUrl, sourceId } from './source.js';
 /** The files of a program's sound in the cache: a render of the program keeps both. */
 const SOUND_FILE = /^sound-[0-9a-f]{40}-[0-9a-f]{12}\.(?:m4a|json)$/;
 export const isSoundFile = (name: string) => SOUND_FILE.test(name);
+
+/** What a mix writes before its files are whole. */
+const SOUND_PARTIAL =
+	/^sound-[0-9a-f]{40}-[0-9a-f]{12}\.partial-(\d+)-[0-9a-f-]{36}\.(?:m4a|wav|json)$/;
+export const isSoundPartial = (name: string) => SOUND_PARTIAL.test(name);
+
+/**
+ * How long nothing was written to a partial file before it counts as left behind: a mix in
+ * another container shares the folder but not the process ids, so its process looks dead here.
+ */
+const ABANDONED_MS = 60 * 60 * 1000;
 
 export type ProgramSound = {
 	/** The encoded sound (AAC in an .m4a). */
@@ -43,22 +54,34 @@ export type ProgramSoundOptions = {
 	stems?: boolean;
 };
 
-/** A sound file as chunks know footage: its path, size and time, or its URL without the query. */
-async function fileId(dir: string, file: string): Promise<unknown[]> {
+/**
+ * A sound file as chunks know footage: its path, size and time. A URL has neither: its name
+ * without the query, and the hashes of the footage that plays it, which hold its length.
+ */
+async function fileId(program: ResolvedProgram, dir: string, file: string): Promise<unknown[]> {
 	const source = sourcePath(dir, file);
-	if (isUrl(source)) return [sourceId(source)];
+	if (isUrl(source)) {
+		const played = Object.keys(program.sources).filter((n) => program.sources[n].audio === file);
+		return [sourceId(source), ...played.map((n) => program.hashes.sources[n] ?? null)];
+	}
 	// A missing file has no size: the mix then says which one it is.
 	const st = await fs.stat(source).catch(() => null);
 	return [path.relative(dir, source), st?.size, st?.mtimeMs];
 }
 
-/** The mix depends only on the program's length, its audio and the files it plays. */
+/**
+ * The mix depends only on the program's length, its audio and the files it plays. Pieces name
+ * their file without a URL's query, so a link signed again finds the same sound.
+ */
 async function soundKey(program: ResolvedProgram, dir: string): Promise<string> {
 	const { speech, sfx, music } = program.audio;
-	const files = [...new Set([...speech, ...sfx, ...music].map((p) => p.file))].sort();
-	const ids = await Promise.all(files.map((file) => fileId(dir, file)));
+	const files = [...new Set([...speech, ...sfx, ...music].map((p) => p.file))];
+	const ids = await Promise.all(files.map((file) => fileId(program, dir, file)));
+	const audio = JSON.stringify(program.audio, (name, value) =>
+		name === 'file' ? sourceId(value) : value
+	);
 	return createHash('sha1')
-		.update(JSON.stringify([program.frames, program.fps, program.audio, ids]))
+		.update(JSON.stringify([program.frames, program.fps, audio, ids]))
 		.digest('hex');
 }
 
@@ -83,6 +106,8 @@ export async function programSound(
 	program: ResolvedProgram,
 	opts: ProgramSoundOptions
 ): Promise<ProgramSound | null> {
+	// Left by a run that was killed before it could clean up.
+	await removeOrphans(opts.cacheDir, SOUND_PARTIAL, ABANDONED_MS);
 	if (!hasSound(program)) return null;
 	const t0 = Date.now();
 	const name = path.join(
@@ -94,9 +119,9 @@ export async function programSound(
 	if (kept) return { file, mix: kept, stems: null, cached: true, seconds: 0 };
 
 	await fs.mkdir(opts.cacheDir, { recursive: true });
-	// Left by a run that was killed before it could clean up.
-	await removeOrphans(opts.cacheDir, /^sound-.+\.partial-(\d+)\.(?:m4a|wav|json)$/);
-	const partial = (type: string) => `${name}.partial-${process.pid}.${type}`;
+	// Two runs may mix the same sound at once, in containers even under the same process id.
+	const run = `${process.pid}-${randomUUID()}`;
+	const partial = (type: string) => `${name}.partial-${run}.${type}`;
 	const temporary = ['m4a', 'wav', 'json'].map(partial);
 	const untrack = temporary.map(trackPartial);
 	try {

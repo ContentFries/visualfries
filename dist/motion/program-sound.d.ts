@@ -1,6 +1,7 @@
 import { type MixReport, type MixedProgram } from './audio.js';
 import type { ResolvedProgram } from './program.js';
 export declare const isSoundFile: (name: string) => boolean;
+export declare const isSoundPartial: (name: string) => boolean;
 export type ProgramSound = {
     /** The encoded sound (AAC in an .m4a). */
     file: string;

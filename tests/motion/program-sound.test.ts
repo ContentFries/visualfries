@@ -1,13 +1,17 @@
 // @vitest-environment node
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { loadMotionProject, motionProgram } from '../../src/lib/motion/node.js';
 import { renderProgramSound } from '../../src/lib/motion/program-render.js';
 import {
 	isSoundFile,
+	isSoundPartial,
 	programSound,
 	soundLines,
 	type ProgramSoundOptions
@@ -121,6 +125,49 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 		expect(await fs.readdir(gone)).toEqual([]);
 	}, 60_000);
 
+	it('two runs mixing the same sound at once do not touch each other', async () => {
+		const bed = await program([{ src: 'bed.wav', keys: [{ at: 0, gain: -6 }] }]);
+		const both = options({ cacheDir: path.join(dir, 'both'), fresh: true });
+		const [one, two] = await Promise.all([programSound(bed, both), programSound(bed, both)]);
+		expect(two!.mix).toEqual(one!.mix);
+		const files = await fs.readdir(both.cacheDir);
+		expect(files).toHaveLength(2);
+		expect(files.every(isSoundFile)).toBe(true);
+	}, 60_000);
+
+	it('removes what a killed mix left, also when there is nothing to mix, but not a live one', async () => {
+		const left = path.join(dir, 'left');
+		await fs.mkdir(left);
+		// No process has id 2^22 + 1 (the Linux maximum is 2^22).
+		const partial = (key: string) =>
+			`sound-${key.repeat(40)}-${ENGINE}.partial-4194305-${'0'.repeat(36)}.wav`;
+		for (const key of ['a', 'b']) await fs.writeFile(path.join(left, partial(key)), '');
+		await fs.utimes(path.join(left, partial('a')), new Date(0), new Date(0));
+		expect(await programSound(await program([]), options({ cacheDir: left }))).toBeNull();
+		// The other was written just now: its process may run in another container.
+		expect(await fs.readdir(left)).toEqual([partial('b')]);
+	}, 60_000);
+
+	it('finds the sound of a link signed again, and mixes again when the footage behind it changed', async () => {
+		const server = createServer((_, res) => res.end(readFileSync(path.join(dir, 'bed.wav'))));
+		await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+		try {
+			const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/talk.wav`;
+			const linked = async (query: string, hash: string) => {
+				const film = await program([{ src: 'bed.wav' }]);
+				film.audio.music[0].file = film.sources.v.audio = url + query;
+				film.hashes.sources.v = hash;
+				return (await programSound(film, options()))!;
+			};
+			const first = await linked('?sig=one', 'a');
+			expect(first.cached).toBe(false);
+			expect(await linked('?sig=two', 'a')).toMatchObject({ file: first.file, cached: true });
+			expect((await linked('?sig=two', 'b')).file).not.toBe(first.file);
+		} finally {
+			server.close();
+		}
+	}, 60_000);
+
 	it('renderProgramSound mixes for the render that joins, and says when there is no sound', async () => {
 		const loaded = await project([{ src: 'bed.wav', keys: [{ at: 0, gain: -3 }] }]);
 		const lines: string[] = [];
@@ -143,7 +190,10 @@ describe('isSoundFile', () => {
 		const name = `sound-${'a'.repeat(40)}-${ENGINE}`;
 		expect(isSoundFile(`${name}.m4a`)).toBe(true);
 		expect(isSoundFile(`${name}.json`)).toBe(true);
-		expect(isSoundFile(`${name}.partial-12.m4a`)).toBe(false);
+		const partial = `${name}.partial-12-${'0'.repeat(36)}.json`;
+		expect(isSoundFile(partial)).toBe(false);
+		expect(isSoundPartial(partial)).toBe(true);
+		expect(isSoundPartial(`${name}.json`)).toBe(false);
 		expect(isSoundFile('sound-check.320x180.json')).toBe(false);
 	});
 });

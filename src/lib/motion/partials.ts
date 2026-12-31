@@ -54,18 +54,25 @@ const alive = (pid: number) => {
 	}
 };
 
+const isIdle = async (file: string, ms: number) => {
+	const st = await fs.stat(file).catch(() => null);
+	return !!st && st.mtimeMs < Date.now() - ms;
+};
+
 /**
  * Removes temporary files and folders (partial intermediates and encodes, join lists, footage
  * being extracted) whose name carries the id of a process no longer running: `pattern`
- * captures it.
+ * captures it. `idleMs` spares what was written to within that time.
  */
-export async function removeOrphans(dir: string, pattern: RegExp) {
+export async function removeOrphans(dir: string, pattern: RegExp, idleMs = 0) {
 	const names = await fs.readdir(dir).catch(() => [] as string[]);
 	await Promise.all(
 		names.map(async (name) => {
 			const m = pattern.exec(name);
 			if (!m || Number(m[1]) === process.pid || alive(Number(m[1]))) return;
-			await fs.rm(path.join(dir, name), { force: true, recursive: true });
+			const file = path.join(dir, name);
+			if (idleMs && !(await isIdle(file, idleMs))) return;
+			await fs.rm(file, { force: true, recursive: true });
 		})
 	);
 }

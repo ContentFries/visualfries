@@ -26,7 +26,13 @@ import { chunkRange, type ProgramChunk } from './chunks.js';
 import { isMissingFrame } from './footage.js';
 import { removeOrphans, trackPartial } from './partials.js';
 import { STEMS, writeWav, type MixReport, type StemName } from './audio.js';
-import { isSoundFile, programSound, soundLines, type ProgramSound } from './program-sound.js';
+import {
+	isSoundFile,
+	isSoundPartial,
+	programSound,
+	soundLines,
+	type ProgramSound
+} from './program-sound.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
 import { assertMatteCovers } from './matte-project.js';
 import { timings } from './render-timings.js';
@@ -413,16 +419,19 @@ export async function renderProgramVideo(
 	const log = opts.onProgress ?? (() => {});
 
 	// Sound first: a missing or unreadable sound file fails the render before any picture is
-	// drawn. The stems wait in partial files beside the target.
+	// drawn. The stems and a copy of the sound wait in partial files beside the target: another
+	// render in the folder may prune the cached sound while this one still draws.
 	const partial = path.join(
 		path.dirname(file),
 		`.${path.basename(file, '.mp4')}.partial-${process.pid}`
 	);
 	const stemFile = (stem: StemName) => `${partial}.${stem}.wav`;
-	const temporary = STEMS.map(stemFile);
+	const soundCopy = `${partial}.m4a`;
+	const temporary = [soundCopy, ...STEMS.map(stemFile)];
 	const untrack = temporary.map(trackPartial);
 	try {
 		const sound = await mixIntoCache(loaded, program, opts);
+		if (sound) await fs.copyFile(sound.file, soundCopy);
 		if (sound?.stems) for (const stem of STEMS) await writeWav(stemFile(stem), sound.stems[stem]);
 		return await renderPictures(sound);
 	} finally {
@@ -438,7 +447,7 @@ export async function renderProgramVideo(
 		const mode = await drawChunks(loaded, program, todo, capture, opts, log);
 
 		const t1 = Date.now();
-		await join(program, chunks, file, sound?.file ?? null);
+		await join(program, chunks, file, sound && soundCopy);
 		const encodeSeconds = (Date.now() - t1) / 1000;
 		// Stems beside the video replace earlier ones; without --stems earlier ones are removed, as
 		// they no longer match the video.
@@ -810,6 +819,10 @@ async function concatCopy(
 
 const CHUNK_FILE = /^[0-9a-f]{40}-[0-9a-f]{12}\.(?:mkv|mp4)$/;
 
+/** Every other .json in the cache names what the latest render of a project used. */
+const isRecord = (name: string) =>
+	name.endsWith('.json') && !isSoundFile(name) && !isSoundPartial(name);
+
 /** Milliseconds a file time may lag the clock it is compared with (see `pruneSegments`). */
 const MTIME_SLACK = 100;
 
@@ -835,7 +848,7 @@ async function pruneChunks(
 	);
 	const names = await fs.readdir(cacheDir);
 	const used = new Set<string>();
-	for (const record of names.filter((n) => n.endsWith('.json') && !isSoundFile(n))) {
+	for (const record of names.filter(isRecord)) {
 		try {
 			const { files } = JSON.parse(await fs.readFile(path.join(cacheDir, record), 'utf8'));
 			for (const f of files ?? []) used.add(f);

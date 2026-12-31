@@ -141,8 +141,12 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 		// No process has id 2^22 + 1 (the Linux maximum is 2^22).
 		const partial = (key: string) =>
 			`sound-${key.repeat(40)}-${ENGINE}.partial-4194305-${'0'.repeat(36)}.wav`;
-		for (const key of ['a', 'b']) await fs.writeFile(path.join(left, partial(key)), '');
-		await fs.utimes(path.join(left, partial('a')), new Date(0), new Date(0));
+		const own = partial('c').replace('4194305', String(process.pid));
+		for (const name of [partial('a'), partial('b'), own])
+			await fs.writeFile(path.join(left, name), '');
+		// Hours old, one of them of a container whose process had the id of this one.
+		for (const name of [partial('a'), own])
+			await fs.utimes(path.join(left, name), new Date(0), new Date(0));
 		expect(await programSound(await program([]), options({ cacheDir: left }))).toBeNull();
 		// The other was written just now: its process may run in another container.
 		expect(await fs.readdir(left)).toEqual([partial('b')]);
@@ -163,6 +167,20 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 			expect(first.cached).toBe(false);
 			expect(await linked('?sig=two', 'a')).toMatchObject({ file: first.file, cached: true });
 			expect((await linked('?sig=two', 'b')).file).not.toBe(first.file);
+
+			// Two versions of the footage at one address: which one a piece plays is in the key.
+			const versions = async (...played: string[]) => {
+				const film = await program(played.map(() => ({ src: 'bed.wav' })));
+				film.audio.music.forEach((piece, i) => (piece.file = url + played[i]));
+				for (const v of ['?v=1', '?v=2']) {
+					film.sources[v] = { ...film.sources.v, audio: url + v };
+					film.hashes.sources[v] = v;
+				}
+				return (await programSound(film, options()))!.file;
+			};
+			expect(await versions('?v=1', '?v=2', '?v=1')).not.toBe(
+				await versions('?v=1', '?v=2', '?v=2')
+			);
 		} finally {
 			server.close();
 		}

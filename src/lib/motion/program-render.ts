@@ -430,8 +430,7 @@ export async function renderProgramVideo(
 	const temporary = [soundCopy, ...STEMS.map(stemFile)];
 	const untrack = temporary.map(trackPartial);
 	try {
-		const sound = await mixIntoCache(loaded, program, opts);
-		if (sound) await fs.copyFile(sound.file, soundCopy);
+		const sound = await soundAt(soundCopy, () => mixIntoCache(loaded, program, opts));
 		if (sound?.stems) for (const stem of STEMS) await writeWav(stemFile(stem), sound.stems[stem]);
 		return await renderPictures(sound);
 	} finally {
@@ -486,6 +485,26 @@ export async function renderProgramVideo(
 			seconds: (Date.now() - t0) / 1000,
 			encodeSeconds
 		};
+	}
+}
+
+/**
+ * The program's sound, copied to `copy`. Another render may prune the cached one between the
+ * look and the copy: it is then mixed again, and too new for that render to remove.
+ */
+async function soundAt(
+	copy: string,
+	mix: () => Promise<ProgramSound | null>
+): Promise<ProgramSound | null> {
+	for (let last = false; ; last = true) {
+		const sound = await mix();
+		if (!sound) return null;
+		try {
+			await fs.copyFile(sound.file, copy);
+			return sound;
+		} catch (error) {
+			if (last || (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+		}
 	}
 }
 

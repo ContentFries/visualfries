@@ -233,13 +233,21 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 		await fs.writeFile(old, '');
 		await fs.utimes(old, new Date(0), new Date(0));
 		const out = path.join(machine('join'), 'pruned');
+		const lines: string[] = [];
 		const joined = await renderProgramVideo(await project('join'), {
 			output: out,
-			// The first chunk is reported after the sound is ready and before anything is joined.
+			// Once before the sound is copied, so it is mixed again, and once while the chunks are
+			// reported, before anything is joined.
 			onProgress: (line) => {
-				if (line.includes('frames')) rmSync(file!, { force: true });
+				lines.push(line);
+				if (line.startsWith('mix cached') || line.includes('frames'))
+					rmSync(file!, { force: true });
 			}
 		});
+		expect(lines.filter((l) => l.startsWith('mix ')).map((l) => l.slice(0, 6))).toEqual([
+			'mix ca',
+			'mix in'
+		]);
 		expect(existsSync(file!)).toBe(false);
 		expect(joined.audio).toBe('mixed');
 		const heard = spawnSync('ffprobe', [

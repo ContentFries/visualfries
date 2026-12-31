@@ -37,16 +37,18 @@ async function fileId(program, dir, file) {
     return [path.relative(dir, source), st?.size, st?.mtimeMs];
 }
 /**
- * The mix depends only on the program's length, its audio and the files it plays. Pieces name
- * their file without a URL's query, so a link signed again finds the same sound.
+ * The mix depends only on the program's length, its audio and the files it plays. Each piece
+ * counts with what stands for its file, so a link signed again finds the same sound.
  */
 async function soundKey(program, dir) {
     const { speech, sfx, music } = program.audio;
     const files = [...new Set([...speech, ...sfx, ...music].map((p) => p.file))];
-    const ids = await Promise.all(files.map((file) => fileId(program, dir, file)));
-    const audio = JSON.stringify(program.audio, (name, value) => name === 'file' ? sourceId(value) : value);
+    const ids = new Map();
+    for (const file of files)
+        ids.set(file, await fileId(program, dir, file));
+    const audio = JSON.stringify(program.audio, (name, value) => name === 'file' ? ids.get(value) : value);
     return createHash('sha1')
-        .update(JSON.stringify([program.frames, program.fps, audio, ids]))
+        .update(JSON.stringify([program.frames, program.fps, audio]))
         .digest('hex');
 }
 /** Silence measures -Infinity, which JSON has no number for. */

@@ -3397,7 +3397,7 @@ export async function pipeFrames(
 	jobs: number,
 	open: () => Promise<Pick<MotionPage, 'capture' | 'close'>>,
 	sink: FrameSink,
-	opts: { signal?: AbortSignal } = {}
+	opts: { signal?: AbortSignal; onFrame?: () => void } = {}
 ) {
 	const ahead = jobs * 2;
 	const ready = new Map<number, Buffer>();
@@ -3424,6 +3424,7 @@ export async function pipeFrames(
 			timings.add('encoder wait', performance.now() - t0);
 			if (!next) timings.step('first frame', performance.now() - start, 'page open included');
 			next++;
+			opts.onFrame?.();
 			notify();
 		}
 	})();

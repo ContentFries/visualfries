@@ -36,6 +36,7 @@ import {
 import { assertProgramRenders, openSegment } from './program-node.js';
 import { assertMatteCovers } from './matte-project.js';
 import { timings } from './render-timings.js';
+import { frameCounter, type FrameCounter, type OnFrames } from './render-progress.js';
 
 /**
  * `render --export video`: the whole program as one video. Each chunk of the grid (see
@@ -164,6 +165,8 @@ export type ProgramRenderOptions = {
 	 */
 	schedule?: 'auto' | 'segments' | 'frames';
 	onProgress?: (msg: string) => void;
+	/** Called when drawing starts and after every frame, of any page, that is drawn. */
+	onFrames?: OnFrames;
 };
 
 /** What `render --chunks` takes: the options of a render that decide a chunk and how it is drawn. */
@@ -263,24 +266,29 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 }
 
 /**
- * Draws and encodes `todo` into the cache; returns how the pages shared the work. Footage behind
- * a URL is extracted only where these chunks read it, files too when only some chunks are asked
- * for. A block may still read what the whole program extracts for another moment (an `offset`
- * beyond the margin, an earlier frame it holds, a subject smoothed over many seconds), which is
- * an error of the page (`isMissingFrame`): the chunks left are then drawn from the whole
- * program's ranges, so a chunk is always the one a render of the whole draws.
+ * Draws and encodes what the cache lacks of `asked`; returns how the pages shared the work.
+ * Footage behind a URL is extracted only where these chunks read it, files too when only some
+ * chunks are asked for. A block may still read what the whole program extracts for another
+ * moment (an `offset` beyond the margin, an earlier frame it holds, a subject smoothed over many
+ * seconds), which is an error of the page (`isMissingFrame`): the chunks left are then drawn
+ * from the whole program's ranges, so a chunk is always the one a render of the whole draws.
  */
 async function drawChunks(
 	loaded: LoadedMotionProject,
 	program: ResolvedProgram,
-	todo: RenderedChunk[],
+	asked: RenderedChunk[],
 	capture: CaptureFormat,
 	opts: ProgramChunksOptions,
 	log: (msg: string) => void
 ): Promise<string> {
-	if (!todo.length) return 'cached';
+	const todo = asked.filter((c) => !c.cached);
+	const counter = frameCounter(framesOf(asked), opts.onFrames);
+	if (!todo.length) {
+		counter.start(0);
+		return 'cached';
+	}
 	const draw = (chunks: RenderedChunk[], only?: DrawnSpans) =>
-		drawFromFootage(loaded, program, chunks, only, capture, opts, log);
+		drawFromFootage(loaded, program, chunks, only, capture, opts, counter, log);
 	try {
 		return await draw(todo, { spans: todo, files: opts.chunks !== undefined });
 	} catch (error) {
@@ -299,6 +307,7 @@ async function drawFromFootage(
 	only: DrawnSpans | undefined,
 	capture: CaptureFormat,
 	opts: ProgramChunksOptions,
+	counter: FrameCounter,
 	log: (msg: string) => void
 ): Promise<string> {
 	// The program as it is drawn: another format or an excerpt frames, and so reads, differently.
@@ -311,6 +320,7 @@ async function drawFromFootage(
 			invalidate: opts.invalidate,
 			capture,
 			schedule: opts.schedule ?? 'auto',
+			counter,
 			log
 		});
 	} finally {
@@ -339,14 +349,7 @@ export async function renderProgramChunks(
 		log(`${s.id}: frames ${span(s)} cached (${s.hash.slice(0, 12)})`);
 	const mode = opts.dryRun
 		? 'dry-run'
-		: await drawChunks(
-				loaded,
-				program,
-				asked.filter((s) => !s.cached),
-				capture,
-				opts,
-				log
-			);
+		: await drawChunks(loaded, program, asked, capture, opts, log);
 	return {
 		format: program.format.name,
 		fps: program.fps,
@@ -415,7 +418,6 @@ export async function renderProgramVideo(
 		path.dirname(file),
 		/^\..+\.partial-(\d+)\.(?:mp4|m4a|wav|(?:speech|sfx|music)\.wav)$/
 	);
-	const todo = chunks.filter((s) => !s.cached);
 	const log = opts.onProgress ?? (() => {});
 
 	// Sound first: a missing or unreadable sound file fails the render before any picture is
@@ -443,7 +445,7 @@ export async function renderProgramVideo(
 		for (const s of chunks.filter((x) => x.cached))
 			log(`${s.id}: frames ${span(s)} cached (${s.hash.slice(0, 12)})`);
 
-		const mode = await drawChunks(loaded, program, todo, capture, opts, log);
+		const mode = await drawChunks(loaded, program, chunks, capture, opts, log);
 
 		const t1 = Date.now();
 		await join(program, chunks, file, sound && soundCopy);
@@ -511,6 +513,8 @@ async function soundAt(
 /** A sound is two files: what is heard and its levels. */
 const soundFiles = (sound: ProgramSound | null) =>
 	sound ? [sound.file, sound.file.replace(/\.m4a$/, '.json')] : [];
+
+const framesOf = (chunks: { frames: number }[]) => chunks.reduce((sum, c) => sum + c.frames, 0);
 
 const span = (s: { startFrame: number; frames: number }) =>
 	`${s.startFrame}–${s.startFrame + s.frames - 1}`;
@@ -586,9 +590,11 @@ async function renderChunks(
 		invalidate?: string;
 		capture: CaptureFormat;
 		schedule: 'auto' | 'segments' | 'frames';
+		counter: FrameCounter;
 		log: (msg: string) => void;
 	}
 ): Promise<string> {
+	opts.counter.start(framesOf(todo));
 	const abort = new AbortController();
 	let mode = '';
 	// Pages of a segment draw its next part too (opening one sets up every clip of the segment);
@@ -714,7 +720,8 @@ async function renderChunks(
 			`frames ${c.id}`,
 			() =>
 				pipeFrames(part.frames, Math.min(pages, part.frames), open, sink, {
-					signal: abort.signal
+					signal: abort.signal,
+					onFrame: opts.counter.frame
 				}),
 			`${part.frames} frames, ${Math.min(pages, part.frames)} pages, encode included`
 		);

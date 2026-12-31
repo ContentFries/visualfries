@@ -2210,7 +2210,8 @@ interrupted render removes its partial files, and the next render removes those 
 that was killed. With at least as many parts to draw as `--jobs` and none much longer than its
 share, each page takes whole parts, going on to the next part of the same segment; otherwise a
 part's frames are spread over the pages. At most `--jobs` pages are open at once: an idle page
-of another segment closes before a new one opens. The resolved program, with its `chunks` and
+of another segment closes before a new one opens. `--progress` writes `progress: 312/2072 frames`
+to stderr at most once a second while frames are drawn. The resolved program, with its `chunks` and
 every segment's `parts`, is saved beside the video as `<name>.program.json`.
 
 `render --chunks 4-7` (0-based chunk indices; no `--output` or `--stems`) draws only those chunks into the

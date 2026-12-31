@@ -628,6 +628,7 @@ export declare function encodeInputs(loaded: Pick<LoadedMotionProject, 'project'
  */
 export declare function pipeFrames(frames: number, jobs: number, open: () => Promise<Pick<MotionPage, 'capture' | 'close'>>, sink: FrameSink, opts?: {
     signal?: AbortSignal;
+    onFrame?: () => void;
 }): Promise<void>;
 /** The original path, kept as the fallback and for --keep-frames: PNG files, then one encode. */
 export declare function framesThenEncode(clip: Pick<ResolvedClip, 'id' | 'frames' | 'fps'>, jobs: number, open: () => Promise<MotionPage>, encode: string[], keep?: boolean): Promise<void>;

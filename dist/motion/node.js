@@ -2672,6 +2672,7 @@ export async function pipeFrames(frames, jobs, open, sink, opts = {}) {
             if (!next)
                 timings.step('first frame', performance.now() - start, 'page open included');
             next++;
+            opts.onFrame?.();
             notify();
         }
     })();

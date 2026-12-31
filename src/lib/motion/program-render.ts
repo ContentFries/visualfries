@@ -25,7 +25,8 @@ import type { ProgramSegment, ResolvedProgram } from './program.js';
 import { chunkRange, type ProgramChunk } from './chunks.js';
 import { isMissingFrame } from './footage.js';
 import { removeOrphans, trackPartial } from './partials.js';
-import { STEMS, encodeProgramMix, writeWav, type MixReport, type StemName } from './audio.js';
+import { STEMS, writeWav, type MixReport, type StemName } from './audio.js';
+import { isSoundFile, programSound, soundLines, type ProgramSound } from './program-sound.js';
 import { assertProgramRenders, openSegment } from './program-node.js';
 import { assertMatteCovers } from './matte-project.js';
 import { timings } from './render-timings.js';
@@ -39,7 +40,8 @@ import { timings } from './render-timings.js';
  *
  * `render --chunks` (`renderProgramChunks`) only draws some chunks into that cache, so several
  * machines can draw one program at once; a render with every chunk in its cache only mixes
- * the sound and joins.
+ * the sound and joins. `render --sound` (`renderProgramSound`) mixes the sound into the same
+ * cache meanwhile, and that render only joins.
  */
 
 const require = createRequire(import.meta.url);
@@ -166,6 +168,23 @@ export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'
 	dryRun?: boolean;
 };
 
+/** What `render --sound` takes: the options of a render that decide the sound. */
+export type ProgramSoundRenderOptions = Pick<
+	ProgramRenderOptions,
+	'format' | 'excerpt' | 'fresh' | 'onProgress'
+>;
+
+export type RenderedProgramSound = {
+	/** The encoded sound in the cache (`.visualfries/segments/`); null for a silent program. */
+	file: string | null;
+	audio: 'mixed' | 'silent';
+	/** Levels and loudness of the mix; null when silent. */
+	mix: MixReport | null;
+	/** True when the sound came from an earlier run. */
+	cached: boolean;
+	seconds: number;
+};
+
 export type RenderedProgramChunks = {
 	format: string;
 	fps: number;
@@ -183,6 +202,9 @@ export type RenderedProgramChunks = {
 	chunks: (Omit<RenderedChunk, 'parts'> & { index: number })[];
 	seconds: number;
 };
+
+const segmentsDir = (loaded: LoadedMotionProject) =>
+	path.join(loaded.dir, '.visualfries', 'segments');
 
 /** The program and its chunks as the cache holds them now. */
 async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunksOptions) {
@@ -210,7 +232,7 @@ async function programChunkCache(loaded: LoadedMotionProject, opts: ProgramChunk
 		throw new Error(
 			`Format ${program.format.name} must have even dimensions for H.264; use an even width and height.`
 		);
-	const cacheDir = path.join(loaded.dir, '.visualfries', 'segments');
+	const cacheDir = segmentsDir(loaded);
 	if (!opts.dryRun) {
 		await fs.mkdir(cacheDir, { recursive: true });
 		// Left by a render that was killed before it could clean up.
@@ -331,6 +353,45 @@ export async function renderProgramChunks(
 	};
 }
 
+/**
+ * `render --sound`: mixes and encodes only the program's sound into the cache, where the render
+ * that joins the video finds it. It draws nothing, so it can run while `render --chunks` does.
+ */
+export async function renderProgramSound(
+	loaded: LoadedMotionProject,
+	opts: ProgramSoundRenderOptions = {}
+): Promise<RenderedProgramSound> {
+	const t0 = Date.now();
+	const { program } = await motionProgram(loaded, { format: opts.format, excerpt: opts.excerpt });
+	assertProgramRenders(program);
+	const sound = await mixIntoCache(loaded, program, opts);
+	return {
+		file: sound?.file ?? null,
+		audio: sound ? 'mixed' : 'silent',
+		mix: sound?.mix ?? null,
+		cached: !!sound?.cached,
+		seconds: (Date.now() - t0) / 1000
+	};
+}
+
+/** The program's sound in the cache, mixed when it is not there yet. */
+async function mixIntoCache(
+	loaded: LoadedMotionProject,
+	program: ResolvedProgram,
+	opts: Pick<ProgramRenderOptions, 'fresh' | 'stems' | 'onProgress'>
+): Promise<ProgramSound | null> {
+	const sound = await programSound(program, {
+		dir: loaded.dir,
+		cacheDir: segmentsDir(loaded),
+		// Neither the capture format nor `--invalidate` changes what is heard.
+		engine: await engineHash(),
+		fresh: opts.fresh,
+		stems: opts.stems
+	});
+	if (sound) for (const line of soundLines(sound)) opts.onProgress?.(line);
+	return sound;
+}
+
 /** Renders the program of a project with `cuts` or `shots` into one video. */
 export async function renderProgramVideo(
 	loaded: LoadedMotionProject,
@@ -352,46 +413,32 @@ export async function renderProgramVideo(
 	const log = opts.onProgress ?? (() => {});
 
 	// Sound first: a missing or unreadable sound file fails the render before any picture is
-	// drawn. The encoded audio and the stems wait in partial files beside the target.
+	// drawn. The stems wait in partial files beside the target.
 	const partial = path.join(
 		path.dirname(file),
 		`.${path.basename(file, '.mp4')}.partial-${process.pid}`
 	);
-	const audioFile = `${partial}.m4a`;
 	const stemFile = (stem: StemName) => `${partial}.${stem}.wav`;
-	const temporary = [audioFile, `${partial}.wav`, ...STEMS.map(stemFile)];
+	const temporary = STEMS.map(stemFile);
 	const untrack = temporary.map(trackPartial);
 	try {
-		const tMix = Date.now();
-		const mixed = await encodeProgramMix(program, {
-			dir: loaded.dir,
-			stems: opts.stems,
-			wav: `${partial}.wav`,
-			output: audioFile
-		});
-		const mix = mixed?.report ?? null;
-		if (mixed?.stems) for (const stem of STEMS) await writeWav(stemFile(stem), mixed.stems[stem]);
-		if (mix) {
-			const d = mix.delivered!;
-			log(
-				`mix in ${((Date.now() - tMix) / 1000).toFixed(1)} s: speech ${mix.speech ?? '–'} LUFS, delivered ${d.lufs} LUFS and ${d.truePeak} dBTP after ${mix.gain} dB${mix.limiter ? ` (limiter ${mix.limiter} dB)` : ''}`
-			);
-			for (const warning of mix.warnings) log(`warning: ${warning}`);
-		}
-		return await renderPictures(mix);
+		const sound = await mixIntoCache(loaded, program, opts);
+		if (sound?.stems) for (const stem of STEMS) await writeWav(stemFile(stem), sound.stems[stem]);
+		return await renderPictures(sound);
 	} finally {
 		for (const f of temporary) await fs.rm(f, { force: true });
 		for (const done of untrack) done();
 	}
 
-	async function renderPictures(mix: MixReport | null): Promise<RenderedProgram> {
+	async function renderPictures(sound: ProgramSound | null): Promise<RenderedProgram> {
+		const mix = sound?.mix ?? null;
 		for (const s of chunks.filter((x) => x.cached))
 			log(`${s.id}: frames ${span(s)} cached (${s.hash.slice(0, 12)})`);
 
 		const mode = await drawChunks(loaded, program, todo, capture, opts, log);
 
 		const t1 = Date.now();
-		await join(program, chunks, file, mix ? audioFile : null);
+		await join(program, chunks, file, sound?.file ?? null);
 		const encodeSeconds = (Date.now() - t1) / 1000;
 		// Stems beside the video replace earlier ones; without --stems earlier ones are removed, as
 		// they no longer match the video.
@@ -410,7 +457,7 @@ export async function renderProgramVideo(
 			cacheDir,
 			recordName(loaded, opts.excerpt),
 			capture !== 'jpeg' ? program.format.name : `${program.format.name}.${capture}`,
-			chunks,
+			[...chunks.map((c) => c.file), ...soundFiles(sound)],
 			t0
 		);
 		log(
@@ -432,6 +479,10 @@ export async function renderProgramVideo(
 		};
 	}
 }
+
+/** A sound is two files: what is heard and its levels. */
+const soundFiles = (sound: ProgramSound | null) =>
+	sound ? [sound.file, sound.file.replace(/\.m4a$/, '.json')] : [];
 
 const span = (s: { startFrame: number; frames: number }) =>
 	`${s.startFrame}–${s.startFrame + s.frames - 1}`;
@@ -757,6 +808,8 @@ async function concatCopy(
 
 // ---------------------------------------------------------------- cache housekeeping
 
+const CHUNK_FILE = /^[0-9a-f]{40}-[0-9a-f]{12}\.(?:mkv|mp4)$/;
+
 /** Milliseconds a file time may lag the clock it is compared with (see `pruneSegments`). */
 const MTIME_SLACK = 100;
 
@@ -773,16 +826,16 @@ async function pruneChunks(
 	cacheDir: string,
 	name: string,
 	format: string,
-	chunks: RenderedChunk[],
+	files: string[],
 	since: number
 ) {
 	await fs.writeFile(
 		path.join(cacheDir, `${name}.${format}.json`),
-		JSON.stringify({ files: chunks.map((s) => path.basename(s.file)) }, null, 2) + '\n'
+		JSON.stringify({ files: files.map((f) => path.basename(f)) }, null, 2) + '\n'
 	);
 	const names = await fs.readdir(cacheDir);
 	const used = new Set<string>();
-	for (const record of names.filter((n) => n.endsWith('.json'))) {
+	for (const record of names.filter((n) => n.endsWith('.json') && !isSoundFile(n))) {
 		try {
 			const { files } = JSON.parse(await fs.readFile(path.join(cacheDir, record), 'utf8'));
 			for (const f of files ?? []) used.add(f);
@@ -794,7 +847,7 @@ async function pruneChunks(
 	await Promise.all(
 		names
 			// Chunks of earlier versions were lossless .mkv files; they go once no record names them.
-			.filter((n) => /^[0-9a-f]{40}-[0-9a-f]{12}\.(?:mkv|mp4)$/.test(n) && !used.has(n))
+			.filter((n) => (CHUNK_FILE.test(n) || isSoundFile(n)) && !used.has(n))
 			.map(async (n) => {
 				const st = await fs.stat(path.join(cacheDir, n)).catch(() => null);
 				if (st && st.mtimeMs < since - MTIME_SLACK)

@@ -81,6 +81,18 @@ export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'
     /** Name the chunks and their files; draw nothing, and write no cache folder or program file. */
     dryRun?: boolean;
 };
+/** What `render --sound` takes: the options of a render that decide the sound. */
+export type ProgramSoundRenderOptions = Pick<ProgramRenderOptions, 'format' | 'excerpt' | 'fresh' | 'onProgress'>;
+export type RenderedProgramSound = {
+    /** The encoded sound in the cache (`.visualfries/segments/`); null for a silent program. */
+    file: string | null;
+    audio: 'mixed' | 'silent';
+    /** Levels and loudness of the mix; null when silent. */
+    mix: MixReport | null;
+    /** True when the sound came from an earlier run. */
+    cached: boolean;
+    seconds: number;
+};
 export type RenderedProgramChunks = {
     format: string;
     fps: number;
@@ -105,5 +117,10 @@ export type RenderedProgramChunks = {
  * sound, no join, no pruning: the machine that has every chunk file renders the video.
  */
 export declare function renderProgramChunks(loaded: LoadedMotionProject, opts: ProgramChunksOptions): Promise<RenderedProgramChunks>;
+/**
+ * `render --sound`: mixes and encodes only the program's sound into the cache, where the render
+ * that joins the video finds it. It draws nothing, so it can run while `render --chunks` does.
+ */
+export declare function renderProgramSound(loaded: LoadedMotionProject, opts?: ProgramSoundRenderOptions): Promise<RenderedProgramSound>;
 /** Renders the program of a project with `cuts` or `shots` into one video. */
 export declare function renderProgramVideo(loaded: LoadedMotionProject, opts: ProgramRenderOptions): Promise<RenderedProgram>;

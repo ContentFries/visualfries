@@ -6,7 +6,11 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { findChromium, loadMotionProject } from '../../src/lib/motion/node.js';
-import { renderProgramChunks, renderProgramVideo } from '../../src/lib/motion/program-render.js';
+import {
+	renderProgramChunks,
+	renderProgramSound,
+	renderProgramVideo
+} from '../../src/lib/motion/program-render.js';
 
 const hasChromium = !!findChromium();
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
@@ -185,9 +189,22 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 		for (const name of ['one', 'two'])
 			for (const f of await cached(name))
 				await fs.copyFile(path.join(cache(name), f), path.join(cache('join'), f));
+		// Mixed ahead, as this machine can while the others draw.
+		const sound = await renderProgramSound(await project('join'));
+		const before = await fs.stat(sound.file!);
+		// The sound of an earlier version of the program: the render removes it.
+		const old = path.join(cache('join'), `sound-${'0'.repeat(40)}-${'0'.repeat(12)}.m4a`);
+		await fs.writeFile(old, '');
+		await fs.utimes(old, new Date(0), new Date(0));
+		const lines: string[] = [];
 		const joined = await renderProgramVideo(await project('join'), {
-			output: path.join(machine('join'), 'out')
+			output: path.join(machine('join'), 'out'),
+			onProgress: (line) => lines.push(line)
 		});
+		expect(lines[0]).toMatch(/^mix cached: /);
+		expect(joined.mix).toEqual(sound.mix);
+		expect((await fs.stat(sound.file!)).mtimeMs).toBe(before.mtimeMs);
+		expect(existsSync(old)).toBe(false);
 		expect(joined.mode).toBe('cached');
 		expect(joined.chunks.map((c) => c.cached)).toEqual([true, true, true, true]);
 		expect(joined.audio).toBe('mixed');

@@ -91,7 +91,7 @@ const programSamples = (program: Pick<ResolvedProgram, 'frames' | 'fps'>) =>
 	Math.round((program.frames / program.fps) * RATE);
 
 /** True when the program has any sound to mix. */
-const hasSound = (program: ResolvedProgram) =>
+export const hasSound = (program: ResolvedProgram) =>
 	program.audio.speech.length + program.audio.sfx.length + program.audio.music.length > 0;
 
 /** The stems as mixed, before the master gain. */

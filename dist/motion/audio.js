@@ -8,7 +8,7 @@ const toSample = (seconds) => Math.round(seconds * RATE);
 /** Program sample frames: the picture's length at 48 kHz. */
 const programSamples = (program) => Math.round((program.frames / program.fps) * RATE);
 /** True when the program has any sound to mix. */
-const hasSound = (program) => program.audio.speech.length + program.audio.sfx.length + program.audio.music.length > 0;
+export const hasSound = (program) => program.audio.speech.length + program.audio.sfx.length + program.audio.music.length > 0;
 /** Mixes the program's sound. Null when it has none. */
 export async function mixProgram(program, opts) {
     if (!hasSound(program))

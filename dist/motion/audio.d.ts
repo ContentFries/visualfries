@@ -69,6 +69,8 @@ export type MixOptions = {
     /** dB under the true-peak target the mix is limited to, as room for a lossy encoder. */
     headroom?: number;
 };
+/** True when the program has any sound to mix. */
+export declare const hasSound: (program: ResolvedProgram) => boolean;
 /** Mixes the program's sound. Null when it has none. */
 export declare function mixProgram(program: ResolvedProgram, opts: MixOptions): Promise<MixedProgram | null>;
 export type EncodedMix = Omit<MixedProgram, 'samples'> & {

@@ -84,7 +84,7 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     <name>.<id>.mp4; the program is drawn and encoded in even chunks of about 15 s
                     (at most 15 s before a boundary moves to a shot start; up to 1.3 times that after)
                     (--chunk-seconds or "chunkSeconds" in the project), cached in
-                    .visualfries/segments/; only changed chunks are drawn again and the video is
+                    .visualfries/segments/; only changed chunks are drawn again, only changed sound is mixed again, and the video is
                     the chunks joined without encoding again; <name>.program.json is saved beside the video. The sound is speech, sfx
                     and music mixed and normalised (-14 LUFS, -1 dBTP; "mix" in the project);
                     --stems also writes <name>.speech|sfx|music.wav
@@ -93,6 +93,9 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     and prints their files and the program's chunkCount: several machines
                     draw one program at once, and a render with every file in its cache only
                     mixes and joins; --dry-run prints the same and draws nothing
+                    --sound (no --output, --stems or --chunks) mixes only the sound into
+                    .visualfries/segments/, for example while chunks are drawn elsewhere; the
+                    render that joins the video then finds it there
   visualfries cache <project.vf.json> [--clear]
                     size of the project's .visualfries/ cache; --clear drops extracted footage
                     frames and rendered program segments
@@ -239,20 +242,6 @@ function refuseVideoFlags(args, programMode) {
 		throw new Error(
 			'--format renders the program video in another frame size; inserts take the project size.'
 		);
-}
-
-/**
- * True with `--chunks` or `--dry-run`: the render draws chunks into the cache and makes no
- * video, so the flags of the joined video are refused.
- */
-function chunksOnlyFlags(args) {
-	if (!hasFlag(args, '--chunks') && !hasFlag(args, '--dry-run')) return false;
-	for (const flag of ['--output', '--stems'])
-		if (hasFlag(args, flag))
-			throw new Error(
-				`${flag} belongs to the render that joins the video; --chunks and --dry-run only fill .visualfries/segments/. Run render again with ${flag} and without them once every chunk file is there.`
-			);
-	return true;
 }
 
 /** `--chunks <a-b>`; a bare `--chunks` is refused rather than read as every chunk. */
@@ -2220,15 +2209,15 @@ async function motionLiveCommand(args) {
 	console.log(JSON.stringify(result, null, 2));
 }
 
-/** `render` of a whole program as one video, or of some of its chunks into the cache. */
-async function programVideoCommand(args, loaded, { programMode, output, excerpt, chunksOnly }) {
+/** `render` of a whole program as one video, or of its sound or some of its chunks into the cache. */
+async function programVideoCommand(args, loaded, { programMode, output, excerpt, part }) {
 	if (!programMode)
 		throw new Error(
 			'--export video renders a whole program; this project has no "cuts" or "shots". Render its clips (the default), or add a cut list.'
 		);
 	if (readAllFlags(args, '--clip').length)
 		throw new Error('--clip picks clips to render one by one; add --export inserts.');
-	const { renderProgramVideo, renderProgramChunks } = await import(
+	const { renderProgramVideo, renderProgramChunks, renderProgramSound } = await import(
 		'../dist/motion/program-render.js'
 	);
 	const options = {
@@ -2241,26 +2230,33 @@ async function programVideoCommand(args, loaded, { programMode, output, excerpt,
 		fresh: hasFlag(args, '--no-cache'),
 		onProgress: (msg) => console.error(msg)
 	};
-	const result = chunksOnly
-		? await renderProgramChunks(loaded, {
+	const render = {
+		video: () =>
+			renderProgramVideo(loaded, { ...options, output, stems: hasFlag(args, '--stems') }),
+		chunks: () =>
+			renderProgramChunks(loaded, {
 				...options,
 				chunks: chunksFlag(args),
 				dryRun: hasFlag(args, '--dry-run')
-			})
-		: await renderProgramVideo(loaded, { ...options, output, stems: hasFlag(args, '--stems') });
+			}),
+		sound: () => renderProgramSound(loaded, options)
+	};
+	const result = await render[part]();
 	console.log(JSON.stringify(result, null, 2));
 }
 
 async function motionRenderCommand(args) {
 	const file = args[0];
 	const output = readFlag(args, '--output');
-	// Chunks go to the project's cache: no output to name.
-	const chunksOnly = chunksOnlyFlags(args);
-	if (!output && !chunksOnly)
+	// Chunks and sound go to the project's cache: no output to name.
+	const { renderPart } = await import('../dist/motion/render-parts.js');
+	const part = renderPart(args);
+	if (!output && part === 'video')
 		throw new Error(
 			'Usage: visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]\n' +
 				'       visualfries render <program.vf.json> --output <dir|video.mp4> [--export video] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache] [--stems]\n' +
 				'       visualfries render <program.vf.json> --chunks <a-b> [--dry-run] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache]\n' +
+				'       visualfries render <program.vf.json> --sound [--format <WxH>] [--excerpt <id>] [--no-cache]\n' +
 				'       visualfries render <program.vf.json> --export inserts --output <dir|clip.mov> [--handles <frames>] [--clip <id>]... [--jobs <n>]'
 		);
 	const { loadMotionProject, renderMotionClips } = await motionModule();
@@ -2278,10 +2274,10 @@ async function motionRenderCommand(args) {
 			'--excerpt renders a video (--export video); inserts come from the whole program.'
 		);
 	if (exportAs === 'video')
-		return programVideoCommand(args, loaded, { programMode, output, excerpt, chunksOnly });
-	if (chunksOnly)
+		return programVideoCommand(args, loaded, { programMode, output, excerpt, part });
+	if (part !== 'video')
 		throw new Error(
-			'--chunks and --dry-run draw chunks of the program video (a project with "cuts" or "shots", --export video).'
+			'--chunks, --dry-run and --sound make parts of the program video (a project with "cuts" or "shots", --export video).'
 		);
 	const clipOptions = {
 		output,

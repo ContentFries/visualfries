@@ -60,8 +60,8 @@ const isIdle = async (file, ms) => {
 /**
  * Removes temporary files and folders (partial intermediates and encodes, join lists, footage
  * being extracted) whose name carries the id of a process no longer running: `pattern`
- * captures it. `idleMs` spares what was written to within that time; what is older goes also when
- * this process has the same id, as every container's first process does.
+ * captures it. With `idleMs` the id does not count, only that nothing was written for that long:
+ * containers that share the folder have process ids of their own, often the same ones.
  */
 export async function removeOrphans(dir, pattern, idleMs = 0) {
     const names = await fs.readdir(dir).catch(() => []);
@@ -69,11 +69,9 @@ export async function removeOrphans(dir, pattern, idleMs = 0) {
         const m = pattern.exec(name);
         if (!m)
             return;
-        const pid = Number(m[1]);
-        if (pid === process.pid ? !idleMs : alive(pid))
-            return;
         const file = path.join(dir, name);
-        if (idleMs && !(await isIdle(file, idleMs)))
+        const left = idleMs ? await isIdle(file, idleMs) : !alive(Number(m[1]));
+        if (!left)
             return;
         await fs.rm(file, { force: true, recursive: true });
     }));

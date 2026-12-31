@@ -6,7 +6,7 @@ export declare function trackPartial(file: string): () => void;
 /**
  * Removes temporary files and folders (partial intermediates and encodes, join lists, footage
  * being extracted) whose name carries the id of a process no longer running: `pattern`
- * captures it. `idleMs` spares what was written to within that time; what is older goes also when
- * this process has the same id, as every container's first process does.
+ * captures it. With `idleMs` the id does not count, only that nothing was written for that long:
+ * containers that share the folder have process ids of their own, often the same ones.
  */
 export declare function removeOrphans(dir: string, pattern: RegExp, idleMs?: number): Promise<void>;

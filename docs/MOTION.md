@@ -594,9 +594,10 @@ minute of a 20-minute, 900 MB recording: 61 MB) instead of the file. Three thing
 
 The query of a URL (`?X-Amz-Signature=…`) is in no hash or cache key: a link signed again names
 the same chunks and finds the same extracted frames and probe. A URL has no size or time, so its
-frame count and length stand for its content, picture and sound: put changed footage under a new path. Seeking needs
-an MP4 or MOV at a constant frame rate that starts at zero; anything else is decoded from its
-start, over HTTP as on disk.
+frame count and length stand for its content, picture and sound: put changed footage under a new
+path. A sound at a URL of its own (`"audio": "https://…"`) is not measured, so a program that plays
+one is mixed on every render. Seeking needs an MP4 or MOV at a constant frame rate that starts at
+zero; anything else is decoded from its start, over HTTP as on disk.
 
 `start` is the program second at which the footage's first frame plays; `offset` shifts a layer
 in seconds. A clip's `audio` muxes that footage's sound into the rendered clip. Frames are

@@ -159,7 +159,7 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 			const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/talk.wav`;
 			const linked = async (query: string, hash: string) => {
 				const film = await program([{ src: 'bed.wav' }]);
-				film.audio.music[0].file = film.sources.v.audio = url + query;
+				film.audio.music[0].file = film.sources.v.src = film.sources.v.audio = url + query;
 				film.hashes.sources.v = hash;
 				return (await programSound(film, options()))!;
 			};
@@ -168,12 +168,18 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 			expect(await linked('?sig=two', 'a')).toMatchObject({ file: first.file, cached: true });
 			expect((await linked('?sig=two', 'b')).file).not.toBe(first.file);
 
+			// A URL no footage was measured from: whatever is there now is what plays.
+			const separate = await program([{ src: 'bed.wav' }]);
+			separate.audio.music[0].file = separate.sources.v.audio = url;
+			for (let run = 0; run < 2; run++)
+				expect((await programSound(separate, options()))!.cached).toBe(false);
+
 			// Two versions of the footage at one address: which one a piece plays is in the key.
 			const versions = async (...played: string[]) => {
 				const film = await program(played.map(() => ({ src: 'bed.wav' })));
 				film.audio.music.forEach((piece, i) => (piece.file = url + played[i]));
 				for (const v of ['?v=1', '?v=2']) {
-					film.sources[v] = { ...film.sources.v, audio: url + v };
+					film.sources[v] = { ...film.sources.v, src: url + v, audio: url + v };
 					film.hashes.sources[v] = v;
 				}
 				return (await programSound(film, options()))!.file;

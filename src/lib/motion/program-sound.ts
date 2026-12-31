@@ -86,6 +86,17 @@ async function soundKey(program: ResolvedProgram, dir: string): Promise<string> 
 		.digest('hex');
 }
 
+/**
+ * Whether it plays a URL that is not the video of a footage. Nothing measured that sound, so the
+ * key cannot tell when another one is put there.
+ */
+function playsUnknownUrl({ audio, sources }: ResolvedProgram): boolean {
+	const known = new Set(Object.values(sources).map((s) => s.src));
+	return [...audio.speech, ...audio.sfx, ...audio.music].some(
+		(p) => isUrl(p.file) && !known.has(p.file)
+	);
+}
+
 /** Silence measures -Infinity, which JSON has no number for. */
 const writeReport = (mix: MixReport) =>
 	JSON.stringify(mix, (_, v) => (v === -Infinity ? '-Infinity' : v), 2) + '\n';
@@ -116,7 +127,8 @@ export async function programSound(
 		`sound-${await soundKey(program, opts.dir)}-${opts.engine}`
 	);
 	const file = `${name}.m4a`;
-	const kept = opts.fresh || opts.stems ? null : await cachedMix(name);
+	const mixAgain = opts.fresh || opts.stems || playsUnknownUrl(program);
+	const kept = mixAgain ? null : await cachedMix(name);
 	if (kept) return { file, mix: kept, stems: null, cached: true, seconds: 0 };
 
 	await fs.mkdir(opts.cacheDir, { recursive: true });

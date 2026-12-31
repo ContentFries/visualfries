@@ -9,6 +9,7 @@ import path from 'node:path';
 import { findChromium, loadMotionProject } from '../../src/lib/motion/node.js';
 import { captureProgramFrames } from '../../src/lib/motion/program-node.js';
 import { renderProgramVideo, type RenderedProgram } from '../../src/lib/motion/program-render.js';
+import { isSoundPartial } from '../../src/lib/motion/program-sound.js';
 import { mixProgram, writeWav } from '../../src/lib/motion/audio.js';
 import { integratedLoudness, truePeak } from '../../src/lib/motion/loudness.js';
 import { motionProgram } from '../../src/lib/motion/node.js';
@@ -570,7 +571,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('program video render', () => {
 				.then((names) => names.filter((n) => n.includes(`.partial-${cli.pid}-`)));
 		// What the loop saw: read again, a short segment may already be done and renamed.
 		let seen: string[] = [];
-		while (!(seen = await live()).length && Date.now() - started < 60_000)
+		// The sound is mixed first: only a segment says that drawing began.
+		const drawing = async () => (await live()).filter((n) => !isSoundPartial(n));
+		while (!(seen = await drawing()).length && Date.now() - started < 60_000)
 			await new Promise((r) => setTimeout(r, 50));
 		expect(seen.length).toBeGreaterThan(0);
 		for (const f of orphans) expect(existsSync(f), f).toBe(false);

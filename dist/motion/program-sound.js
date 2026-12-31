@@ -52,11 +52,12 @@ async function soundKey(program, dir) {
         .digest('hex');
 }
 /**
- * Whether it plays a URL that is not the video of a footage. Nothing measured that sound, so the
- * key cannot tell when another one is put there.
+ * Whether it plays a URL that is not the video of the footage it sounds with. Nothing measured that
+ * sound, so the key cannot tell when another one is put there.
  */
 function playsUnknownUrl({ audio, sources }) {
-    const known = new Set(Object.values(sources).map((s) => s.src));
+    const own = Object.values(sources).filter((s) => s.audio === s.src);
+    const known = new Set(own.map((s) => s.src));
     return [...audio.speech, ...audio.sfx, ...audio.music].some((p) => isUrl(p.file) && !known.has(p.file));
 }
 /** Silence measures -Infinity, which JSON has no number for. */

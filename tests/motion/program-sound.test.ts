@@ -8,6 +8,7 @@ import type { AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { loadMotionProject, motionProgram } from '../../src/lib/motion/node.js';
+import { trackPartial } from '../../src/lib/motion/partials.js';
 import { renderProgramSound } from '../../src/lib/motion/program-render.js';
 import {
 	isSoundFile,
@@ -142,14 +143,17 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 		const partial = (key: string) =>
 			`sound-${key.repeat(40)}-${ENGINE}.partial-4194305-${'0'.repeat(36)}.wav`;
 		const own = partial('c').replace('4194305', String(process.pid));
-		for (const name of [partial('a'), partial('b'), own])
+		const tracked = partial('d').replace('4194305', String(process.pid));
+		for (const name of [partial('a'), partial('b'), own, tracked])
 			await fs.writeFile(path.join(left, name), '');
 		// Hours old, one of them of a container whose process had the id of this one.
-		for (const name of [partial('a'), own])
+		for (const name of [partial('a'), own, tracked])
 			await fs.utimes(path.join(left, name), new Date(0), new Date(0));
+		const untrack = trackPartial(path.join(left, tracked));
 		expect(await programSound(await program([]), options({ cacheDir: left }))).toBeNull();
-		// The other was written just now: its process may run in another container.
-		expect(await fs.readdir(left)).toEqual([partial('b')]);
+		untrack();
+		// One was written just now: its process may run in another container. This one uses the other.
+		expect((await fs.readdir(left)).sort()).toEqual([partial('b'), tracked].sort());
 	}, 60_000);
 
 	it('finds the sound of a link signed again, and mixes again when the footage behind it changed', async () => {
@@ -171,6 +175,8 @@ describe.skipIf(!hasFfmpeg)('program sound in the cache', () => {
 			// A URL no footage was measured from: whatever is there now is what plays.
 			const separate = await program([{ src: 'bed.wav' }]);
 			separate.audio.music[0].file = separate.sources.v.audio = url;
+			// Another footage has it as its video, but without its sound.
+			separate.sources.silent = { ...separate.sources.v, src: url, audio: null };
 			for (let run = 0; run < 2; run++)
 				expect((await programSound(separate, options()))!.cached).toBe(false);
 

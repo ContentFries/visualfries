@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.20.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.19.0...visualfries-v0.20.0) (2027-01-01)
+
+
+### Features
+
+* **motion:** mix a program's sound ahead with render --sound ([#183](https://github.com/ContentFries/visualfries/issues/183)) ([36f90f9](https://github.com/ContentFries/visualfries/commit/36f90f9f60f4527aee9ba4fa231e51e5b42c8b20))
+* **render:** --progress says how many frames are drawn ([#185](https://github.com/ContentFries/visualfries/issues/185)) ([cbb212e](https://github.com/ContentFries/visualfries/commit/cbb212e481ca9b493843909922483aaae1f3a919))
+
 ## [0.19.0](https://github.com/ContentFries/visualfries/compare/visualfries-v0.18.2...visualfries-v0.19.0) (2026-12-30)
 
 

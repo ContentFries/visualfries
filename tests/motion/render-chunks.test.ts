@@ -149,6 +149,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 			expect(run.status).not.toBe(0);
 			expect(String(run.stderr)).toMatch(/belongs to the render that joins the video/);
 		}
+		const inserts = cli('--export', 'inserts', '--output', 'out', '--progress');
+		expect(inserts.status).not.toBe(0);
+		expect(String(inserts.stderr)).toMatch(/--progress counts the frames of the program video/);
 	});
 
 	it('refuses chunks the program does not have', async () => {
@@ -160,7 +163,9 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 
 	it('draws only the chunks asked for, under the names every machine gives them', async () => {
 		const plan = await renderProgramChunks(await project('plan'), { dryRun: true });
-		const one = await renderProgramChunks(await project('one'), { chunks: '0-1' });
+		const seen: string[] = [];
+		const onFrames = (drawn: number, total: number) => seen.push(`${drawn}/${total}`);
+		const one = await renderProgramChunks(await project('one'), { chunks: '0-1', onFrames });
 		const two = await renderProgramChunks(await project('two'), { chunks: '2-3', jobs: 1 });
 
 		expect(one.chunkCount).toBe(4);
@@ -177,9 +182,14 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks', () => {
 		expect(await fs.readdir(cache('one'))).toEqual(await cached('one'));
 		expect((await fs.readdir(machine('one'))).sort()).toEqual([...FILES, '.visualfries'].sort());
 
+		// Every frame is told as it is drawn, out of the frames asked for.
+		expect(seen).toEqual(Array.from({ length: 61 }, (_, i) => `${i}/60`));
+
 		// Asked again, a chunk in the cache is not drawn again.
 		const before = await fs.stat(one.chunks[1].file);
-		const again = await renderProgramChunks(await project('one'), { chunks: '1' });
+		seen.length = 0;
+		const again = await renderProgramChunks(await project('one'), { chunks: '1', onFrames });
+		expect(seen).toEqual(['30/30']);
 		expect(again).toMatchObject({ mode: 'cached', chunks: [{ index: 1, cached: true }] });
 		expect((await fs.stat(one.chunks[1].file)).mtimeMs).toBe(before.mtimeMs);
 	}, 150_000);

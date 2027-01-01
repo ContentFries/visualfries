@@ -1,6 +1,7 @@
 import { type CaptureFormat, type LoadedMotionProject } from './node.js';
 import { type ProgramChunk } from './chunks.js';
 import { type MixReport, type StemName } from './audio.js';
+import { type OnFrames } from './render-progress.js';
 /** ffmpeg's input options for the frames pages hand over (`size`: of the program's format). */
 export declare function frameInput(capture: CaptureFormat, [w, h]: [number, number], fps: number): string[];
 /** A chunk of the grid as the render drew or found it. */
@@ -73,6 +74,8 @@ export type ProgramRenderOptions = {
      */
     schedule?: 'auto' | 'segments' | 'frames';
     onProgress?: (msg: string) => void;
+    /** Called when drawing starts and after every frame, of any page, that is drawn. */
+    onFrames?: OnFrames;
 };
 /** What `render --chunks` takes: the options of a render that decide a chunk and how it is drawn. */
 export type ProgramChunksOptions = Omit<ProgramRenderOptions, 'output' | 'stems'> & {

@@ -88,6 +88,8 @@ Motion projects (<project>.vf.json: Svelte blocks timed by transcript cues):
                     the chunks joined without encoding again; <name>.program.json is saved beside the video. The sound is speech, sfx
                     and music mixed and normalised (-14 LUFS, -1 dBTP; "mix" in the project);
                     --stems also writes <name>.speech|sfx|music.wav
+                    --progress prints "progress: 312/2072 frames" on stderr while frames are
+                    drawn, at most once a second (also with --chunks)
                     --chunks <a-b> (0-based chunk indices, or one index; no --output or --stems) draws
                     only those chunks into .visualfries/segments/, with no sound and no join,
                     and prints their files and the program's chunkCount: several machines
@@ -238,6 +240,8 @@ function refuseVideoFlags(args, programMode) {
 		throw new Error(
 			'--capture picks how the program video hands frames to the encoder; inserts and clips are always captured as PNG (they may keep alpha).'
 		);
+	if (hasFlag(args, '--progress'))
+		throw new Error('--progress counts the frames of the program video (--export video).');
 	if (programMode && readFlag(args, '--format') !== undefined)
 		throw new Error(
 			'--format renders the program video in another frame size; inserts take the project size.'
@@ -2220,6 +2224,7 @@ async function programVideoCommand(args, loaded, { programMode, output, excerpt,
 	const { renderProgramVideo, renderProgramChunks, renderProgramSound } = await import(
 		'../dist/motion/program-render.js'
 	);
+	const { progressLines } = await import('../dist/motion/render-progress.js');
 	const options = {
 		format: readFlag(args, '--format'),
 		excerpt,
@@ -2228,7 +2233,8 @@ async function programVideoCommand(args, loaded, { programMode, output, excerpt,
 		invalidate: readFlag(args, '--invalidate'),
 		capture: captureFlag(args),
 		fresh: hasFlag(args, '--no-cache'),
-		onProgress: (msg) => console.error(msg)
+		onProgress: (msg) => console.error(msg),
+		onFrames: hasFlag(args, '--progress') ? progressLines((line) => console.error(line)) : undefined
 	};
 	const render = {
 		video: () =>
@@ -2254,8 +2260,8 @@ async function motionRenderCommand(args) {
 	if (!output && part === 'video')
 		throw new Error(
 			'Usage: visualfries render <project.vf.json> --output <dir|clip.mp4> [--clip <id>]... [--jobs <n>]\n' +
-				'       visualfries render <program.vf.json> --output <dir|video.mp4> [--export video] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache] [--stems]\n' +
-				'       visualfries render <program.vf.json> --chunks <a-b> [--dry-run] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache]\n' +
+				'       visualfries render <program.vf.json> --output <dir|video.mp4> [--export video] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache] [--stems] [--progress]\n' +
+				'       visualfries render <program.vf.json> --chunks <a-b> [--dry-run] [--format <WxH>] [--excerpt <id>] [--jobs <n>] [--chunk-seconds <s>] [--no-cache] [--progress]\n' +
 				'       visualfries render <program.vf.json> --sound [--format <WxH>] [--excerpt <id>] [--no-cache]\n' +
 				'       visualfries render <program.vf.json> --export inserts --output <dir|clip.mov> [--handles <frames>] [--clip <id>]... [--jobs <n>]'
 		);

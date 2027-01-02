@@ -385,8 +385,10 @@ describe.skipIf(!hasFfmpeg)('clean plates in the footage cache', () => {
 			// The plates, and the matte once for the masks and the subject boxes. The clean plates
 			// read the masks, as images, and cut nothing out of a video.
 			expect(cuts).toHaveLength(2);
-			// Each output of a run writes every frame once: both of the matte's say so.
-			expect(cuts.map((line) => line.split(' -fps_mode passthrough ').length - 1)).toEqual([1, 2]);
+			// Each output of a run writes every frame once: both of the matte's say so. The two runs
+			// start together, so either may log first.
+			const outputs = cuts.map((line) => line.split(' -fps_mode passthrough ').length - 1);
+			expect(outputs.sort()).toEqual([1, 2]);
 		} finally {
 			if (before === undefined) delete process.env.FFMPEG_PATH;
 			else process.env.FFMPEG_PATH = before;

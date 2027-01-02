@@ -38,6 +38,7 @@ import { cachedProbe, probeFileOf, readShippedProbes, sourcePath } from './probe
 import { drawnFootage, readsMatteNear } from './drawn-footage.js';
 import { smoothReach, wholeShotMeasures } from './matte-use.js';
 import { answerFile, contentType, createAssetServer, framePath, PAGE_COOKIE } from './asset-server.js';
+import { frameBytes } from './yuv.js';
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
 const require = createRequire(import.meta.url);
@@ -1253,14 +1254,16 @@ export async function openStagePage(browser, bundle, target, opts = {}) {
         release();
         throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
     }
-    /** Where the page posts the next raw frame, and the pixels once they arrive. */
-    const rawFrame = () => {
+    /** What a page posts for a capture format; null for one it returns as an image. */
+    const postedAs = (format) => format === 'raw' ? 'rgba' : format === 'yuv' ? 'i420' : null;
+    /** Where the page posts the next frame, and the pixels once they arrive. */
+    const postedFrame = (format, as) => {
         if (!receive || info.mode !== 'html-in-canvas')
-            throw new Error(`${name}: raw capture needs html-in-canvas; use --capture png.`);
+            throw new Error(`${name}: ${format} capture needs html-in-canvas; use --capture png.`);
         const key = String(++sent);
-        const pixels = receive(key, target.size[0] * target.size[1] * 4);
+        const pixels = receive(key, frameBytes(as, target.size));
         pixels.catch(() => { }); // reported through the frame that failed
-        return { ask: { raw: framePath(key) }, pixels };
+        return { ask: { raw: framePath(key), as }, pixels };
     };
     return {
         mode: info.mode,
@@ -1268,10 +1271,11 @@ export async function openStagePage(browser, bundle, target, opts = {}) {
             if (errors.length)
                 throw new Error(`${name} page errors:\n${errors.join('\n')}`);
             let r;
-            const raw = format === 'raw' ? rawFrame() : null;
+            const as = postedAs(format);
+            const posted = as && postedFrame(format, as);
             const t0 = performance.now();
             try {
-                r = await settle(`frame ${frame}`, page.evaluate(([n, f]) => window.__vfMotionStage.frame(n, f), [frame, raw?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)]));
+                r = await settle(`frame ${frame}`, page.evaluate(([n, f]) => window.__vfMotionStage.frame(n, f), [frame, posted?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)]));
             }
             catch (error) {
                 throw new Error(named(`${name}, frame ${frame}`, error));
@@ -1287,8 +1291,8 @@ export async function openStagePage(browser, bundle, target, opts = {}) {
             const missing = errors.find(isMissingFrame);
             if (missing)
                 throw new Error(`${name}, frame ${frame}: ${missing}`);
-            if (raw)
-                return settle(`frame ${frame}`, raw.pixels);
+            if (posted)
+                return settle(`frame ${frame}`, posted.pixels);
             if (r.image)
                 return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
             return settle(`frame ${frame}`, page

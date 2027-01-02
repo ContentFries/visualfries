@@ -89,6 +89,7 @@ import {
 	PAGE_COOKIE,
 	type ServedPage
 } from './asset-server.js';
+import { frameBytes, type PixelFormat } from './yuv.js';
 
 /** `.<clip>.partial-<pid>.mp4|mov`: a clip's encode before it replaces the file. */
 export const PARTIAL_CLIP = /^\..+\.partial-(\d+)\.(?:mp4|mov)$/;
@@ -1506,9 +1507,11 @@ async function composeCutOut(real: string): Promise<string> {
  * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
  * opaque frames that go straight into a lossy H.264 encode. `raw` is the PNG's pixels as RGBA
  * bytes, posted to the asset server: the encoder gets the same frames without compressing,
- * base64 or the DevTools protocol. It needs html-in-canvas and a browser from `launch`.
+ * base64 or the DevTools protocol. `yuv` is posted too, already converted to what the encoder
+ * stores (`yuv.ts`): less than half the bytes of `raw`, and chroma averaged by the page instead of
+ * ffmpeg. Both need html-in-canvas and a browser from `launch`.
  */
-export type CaptureFormat = 'png' | 'jpeg' | 'raw';
+export type CaptureFormat = 'png' | 'jpeg' | 'raw' | 'yuv';
 /** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
 export const JPEG_QUALITY = 0.95;
 
@@ -1655,28 +1658,32 @@ export async function openStagePage(
 		release();
 		throw new Error([named(`${name} failed to load`, error), ...errors].join('\n'));
 	}
-	/** Where the page posts the next raw frame, and the pixels once they arrive. */
-	const rawFrame = () => {
+	/** What a page posts for a capture format; null for one it returns as an image. */
+	const postedAs = (format: CaptureFormat): PixelFormat | null =>
+		format === 'raw' ? 'rgba' : format === 'yuv' ? 'i420' : null;
+	/** Where the page posts the next frame, and the pixels once they arrive. */
+	const postedFrame = (format: CaptureFormat, as: PixelFormat) => {
 		if (!receive || info.mode !== 'html-in-canvas')
-			throw new Error(`${name}: raw capture needs html-in-canvas; use --capture png.`);
+			throw new Error(`${name}: ${format} capture needs html-in-canvas; use --capture png.`);
 		const key = String(++sent);
-		const pixels = receive(key, target.size[0] * target.size[1] * 4);
+		const pixels = receive(key, frameBytes(as, target.size));
 		pixels.catch(() => {}); // reported through the frame that failed
-		return { ask: { raw: framePath(key) }, pixels };
+		return { ask: { raw: framePath(key), as }, pixels };
 	};
 	return {
 		mode: info.mode,
 		async capture(frame, format = 'png') {
 			if (errors.length) throw new Error(`${name} page errors:\n${errors.join('\n')}`);
 			let r: Pick<FrameResult, 'image' | 'paintMs' | 'drawMs' | 'encodeMs'>;
-			const raw = format === 'raw' ? rawFrame() : null;
+			const as = postedAs(format);
+			const posted = as && postedFrame(format, as);
 			const t0 = performance.now();
 			try {
 				r = await settle(
 					`frame ${frame}`,
 					page.evaluate(
 						([n, f]) => (window as any).__vfMotionStage.frame(n, f) as Promise<FrameResult>,
-						[frame, raw?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)] as const
+						[frame, posted?.ask ?? (format === 'jpeg' ? { jpeg: JPEG_QUALITY } : true)] as const
 					)
 				);
 			} catch (error) {
@@ -1692,7 +1699,7 @@ export async function openStagePage(
 			// Thrown outside the frame's own work (an effect): this frame is already wrong.
 			const missing = errors.find(isMissingFrame);
 			if (missing) throw new Error(`${name}, frame ${frame}: ${missing}`);
-			if (raw) return settle(`frame ${frame}`, raw.pixels);
+			if (posted) return settle(`frame ${frame}`, posted.pixels);
 			if (r.image) return Buffer.from(r.image.slice(r.image.indexOf(',') + 1), 'base64');
 			return settle(
 				`frame ${frame}`,

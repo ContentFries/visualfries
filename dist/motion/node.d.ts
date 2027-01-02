@@ -302,9 +302,11 @@ export declare function launch(): Promise<BrowserLike>;
  * `JPEG_QUALITY`, which is faster to encode and to move over the DevTools protocol. JPEG is for
  * opaque frames that go straight into a lossy H.264 encode. `raw` is the PNG's pixels as RGBA
  * bytes, posted to the asset server: the encoder gets the same frames without compressing,
- * base64 or the DevTools protocol. It needs html-in-canvas and a browser from `launch`.
+ * base64 or the DevTools protocol. `yuv` is posted too, already converted to what the encoder
+ * stores (`yuv.ts`): less than half the bytes of `raw`, and chroma averaged by the page instead of
+ * ffmpeg. Both need html-in-canvas and a browser from `launch`.
  */
-export type CaptureFormat = 'png' | 'jpeg' | 'raw';
+export type CaptureFormat = 'png' | 'jpeg' | 'raw' | 'yuv';
 /** Quality of JPEG frame captures (0–1): part of a chunk's hash. */
 export declare const JPEG_QUALITY = 0.95;
 export type MotionPage = {

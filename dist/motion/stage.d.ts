@@ -3,6 +3,7 @@ import { type Component } from 'svelte';
 import type { ResolvedClip } from './resolve.js';
 import type { StageSegment } from './segments.js';
 import type { Animatable } from './keys.js';
+import { type PixelFormat } from './yuv.js';
 export type StageFont = {
     family: string;
     url: string;
@@ -19,6 +20,11 @@ export type StageOptions = {
     paintTimeout?: number;
     /** How each seek forces a fresh raster (see frame()). */
     invalidate?: 'filters' | 'reattach' | 'none';
+};
+/** A capture that is posted to `raw` and not returned: RGBA bytes or I420. */
+export type PostedFrame = {
+    raw: string;
+    as: PixelFormat;
 };
 export type FrameResult = {
     frame: number;
@@ -55,9 +61,7 @@ export declare function createMotionStage(options: StageOptions): {
     }>;
     frame: (n: number, capture?: boolean | {
         jpeg: number;
-    } | {
-        raw: string;
-    }) => Promise<FrameResult>;
+    } | PostedFrame) => Promise<FrameResult>;
     check: (frames: number[]) => Promise<{
         errors: CheckIssue[];
         warnings: CheckIssue[];

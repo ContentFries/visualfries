@@ -43,31 +43,48 @@ const CHUNK_QUALITY = { '-crf': '17', '-preset': 'faster' };
  * video gets it.
  */
 const CHUNK_ENCODE = H264_FINAL.filter((a, i, all) => a !== '-movflags' && all[i - 1] !== '-movflags').map((a, i, all) => CHUNK_QUALITY[all[i - 1]] ?? a);
-const CAPTURES = ['png', 'jpeg', 'raw'];
+const CAPTURES = ['png', 'jpeg', 'raw', 'yuv'];
+/**
+ * Whether the chunks of a capture format are its own. PNG and raw frames are the same pixels, so
+ * they share chunks, with the hash every chunk had before captures had a format.
+ */
+const cachedApart = (capture) => capture === 'jpeg' || capture === 'yuv';
+/** The pixels of posted frames as ffmpeg names them: those of `yuv` say their matrix and range. */
+const PIXELS = {
+    raw: ['-pixel_format', 'rgba'],
+    yuv: ['-pixel_format', 'yuv420p', '-color_range', 'tv', '-colorspace', 'bt709']
+};
 /** ffmpeg's input options for the frames pages hand over (`size`: of the program's format). */
 export function frameInput(capture, [w, h], fps) {
     const rate = ['-framerate', String(fps)];
-    return capture === 'raw'
-        ? ['-f', 'rawvideo', '-pixel_format', 'rgba', '-video_size', `${w}x${h}`, ...rate]
+    const pixels = PIXELS[capture];
+    return pixels
+        ? ['-f', 'rawvideo', ...pixels, '-video_size', `${w}x${h}`, ...rate]
         : ['-f', 'image2pipe', ...rate, '-c:v', capture === 'jpeg' ? 'mjpeg' : 'png'];
 }
 /**
  * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV
  * tagged BT.601, so its frames take a second matrix conversion on the way to BT.709: accurate
- * rounding keeps them as close to the source as PNG frames.
+ * rounding keeps them as close to the source as PNG frames. YUV frames are converted already.
  */
-function chunkEncode(capture) {
-    if (capture !== 'jpeg')
-        return CHUNK_ENCODE;
-    return CHUNK_ENCODE.map((a, i, all) => all[i - 1] === '-vf' ? a.replace(/^scale=/, 'scale=flags=accurate_rnd+full_chroma_int:') : a);
+export function chunkEncode(capture) {
+    const filter = FILTERS[capture];
+    return filter
+        ? CHUNK_ENCODE.map((a, i, all) => (all[i - 1] === '-vf' ? filter(a) : a))
+        : CHUNK_ENCODE;
 }
+/** What a capture format changes in the encode's filters, which convert RGB to BT.709. */
+const FILTERS = {
+    jpeg: (f) => f.replace(/^scale=/, 'scale=flags=accurate_rnd+full_chroma_int:'),
+    yuv: (f) => f.replace(/^scale=[^,]*,/, '')
+};
 const segmentsDir = (loaded) => path.join(loaded.dir, '.visualfries', 'segments');
 /** The program and its chunks as the cache holds them now. */
 async function programChunkCache(loaded, opts) {
     if (opts.jobs !== undefined && !(Number.isInteger(opts.jobs) && opts.jobs > 0))
         throw new Error(`--jobs must be a positive integer, got ${opts.jobs}.`);
     if (opts.capture !== undefined && !CAPTURES.includes(opts.capture))
-        throw new Error(`--capture must be png, jpeg or raw, got ${opts.capture}.`);
+        throw new Error(`--capture must be png, jpeg, raw or yuv, got ${opts.capture}.`);
     if (opts.chunkSeconds !== undefined && !(opts.chunkSeconds > 0))
         throw new Error(`--chunk-seconds must be a positive number, got ${opts.chunkSeconds}.`);
     const { program } = await timings.time('program', () => motionProgram(loaded, {
@@ -271,7 +288,7 @@ export async function renderProgramVideo(loaded, opts) {
         }
         await fs.writeFile(sidecar, resolved);
         // A record per capture format, so a render in one format keeps the other's chunks.
-        await pruneChunks(cacheDir, recordName(loaded, opts.excerpt), capture !== 'jpeg' ? program.format.name : `${program.format.name}.${capture}`, [...chunks.map((c) => c.file), ...soundFiles(sound)], t0);
+        await pruneChunks(cacheDir, recordName(loaded, opts.excerpt), cachedApart(capture) ? `${program.format.name}.${capture}` : program.format.name, [...chunks.map((c) => c.file), ...soundFiles(sound)], t0);
         log(`joined ${chunks.length} chunks (${program.frames} frames) in ${encodeSeconds.toFixed(1)} s${mix ? '' : ' (silent)'}`);
         return {
             file,
@@ -352,9 +369,8 @@ async function engineHash(invalidate, capture = 'png') {
     hash.update(JSON.stringify({
         invalidate: invalidate ?? null,
         encode: chunkEncode(capture),
-        // PNG keeps the hash every chunk had before captures had a format; raw frames are the
-        // same pixels, so both share their chunks.
-        ...(capture !== 'jpeg' ? {} : { capture, quality: JPEG_QUALITY }),
+        ...(cachedApart(capture) ? { capture } : {}),
+        ...(capture === 'jpeg' ? { quality: JPEG_QUALITY } : {}),
         ffmpeg: await ffmpegVersion()
     }));
     return hash.digest('hex').slice(0, 12);
@@ -591,7 +607,7 @@ const MTIME_SLACK = 100;
 /**
  * Keeps the intermediates some render of a project in this folder still uses. Each project (and
  * each of its excerpts), format and capture records the files of its latest render
- * (`<project>[.<excerpt>].<format>[.jpeg].json`); an intermediate no
+ * (`<project>[.<excerpt>].<format>[.jpeg|.yuv].json`); an intermediate no
  * record names (an edited segment, an older engine) is removed, unless it is newer than this
  * render's start (another render in the folder may still be writing its record). File times
  * come from a coarse kernel clock, up to a few milliseconds behind `Date.now()`: a file written

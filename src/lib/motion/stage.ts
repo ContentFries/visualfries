@@ -16,6 +16,7 @@ import { NO_SLOT_TOKENS, formatTokens, resolveFormat } from './format.js';
 import { createProgramScene, type ProgramScene } from './program-stage.js';
 import type { StageSegment } from './segments.js';
 import type { Animatable } from './keys.js';
+import { frameBytes, rgbaToI420, type PixelFormat } from './yuv.js';
 
 export type StageFont = { family: string; url: string; weight?: string | number; style?: string };
 export type StageOptions = {
@@ -34,6 +35,9 @@ type CanvasWithElements = HTMLCanvasElement & { requestPaint?: () => void };
 type Ctx2DWithElements = CanvasRenderingContext2D & {
 	drawElementImage?: (el: Element, x: number, y: number) => unknown;
 };
+
+/** A capture that is posted to `raw` and not returned: RGBA bytes or I420. */
+export type PostedFrame = { raw: string; as: PixelFormat };
 
 export type FrameResult = {
 	frame: number;
@@ -333,42 +337,58 @@ export function createMotionStage(options: StageOptions) {
 		return opaque.toDataURL('image/jpeg', quality);
 	}
 
+	/** The bytes of the last I420 frame, written over by the next one. */
+	let i420 = new Uint8Array(0);
+
+	/** The canvas' pixels: the ones `toDataURL('image/png')` holds, or those as I420. */
+	function pixelsOf(source: HTMLCanvasElement, from: CanvasRenderingContext2D, as: PixelFormat) {
+		const { width, height } = source;
+		const { data } = from.getImageData(0, 0, width, height);
+		if (as === 'rgba') return data;
+		const bytes = frameBytes(as, [width, height]);
+		if (i420.length !== bytes) i420 = new Uint8Array(bytes);
+		rgbaToI420(data, width, height, i420);
+		return i420;
+	}
+
 	/**
-	 * Posts the canvas as RGBA bytes: the pixels `toDataURL('image/png')` holds. As a Blob, whose
-	 * bytes the DevTools protocol leaves out of its request events (it repeats other bodies).
+	 * Posts the canvas' pixels. As a Blob, whose bytes the DevTools protocol leaves out of its
+	 * request events (it repeats other bodies).
 	 */
 	async function postPixels(
 		source: HTMLCanvasElement,
 		from: CanvasRenderingContext2D,
-		url: string
+		{ raw: url, as }: PostedFrame
 	) {
-		const { data } = from.getImageData(0, 0, source.width, source.height);
-		const answer = await fetch(url, { method: 'POST', body: new Blob([data]) });
+		const answer = await fetch(url, {
+			method: 'POST',
+			body: new Blob([pixelsOf(source, from, as)])
+		});
 		if (!answer.ok) throw new Error(`the frame could not be handed over (HTTP ${answer.status})`);
 	}
 
 	/**
-	 * The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. With `{ raw: url }`
+	 * The drawn canvas as a data URL: PNG, or JPEG with `{ jpeg: quality }`. With `{ raw: url, as }`
 	 * its pixels are posted there and there is no image.
 	 */
 	async function imageOf(
 		source: HTMLCanvasElement,
 		from: CanvasRenderingContext2D,
-		capture: true | { jpeg: number } | { raw: string }
+		capture: true | { jpeg: number } | PostedFrame
 	): Promise<string | undefined> {
 		if (capture === true) return source.toDataURL('image/png');
 		if ('jpeg' in capture) return jpegOf(source, from, capture.jpeg);
-		await postPixels(source, from, capture.raw);
+		await postPixels(source, from, capture);
 	}
 
 	/**
 	 * Seek, repaint, draw. With `capture`, returns a data URL of the frame (html-in-canvas mode
-	 * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1). With `{ raw: url }` it posts
-	 * the pixels there instead.
+	 * only): PNG, or JPEG with `capture: { jpeg: quality }` (0–1). With `{ raw: url, as }` it
+	 * posts the pixels there instead.
 	 */
 	async function frame(
 		n: number,
-		capture: boolean | { jpeg: number } | { raw: string } = false
+		capture: boolean | { jpeg: number } | PostedFrame = false
 	): Promise<FrameResult> {
 		const t0 = performance.now();
 		// Force a fresh raster of the whole subtree: Chromium otherwise reuses cached raster for

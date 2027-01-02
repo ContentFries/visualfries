@@ -4,6 +4,12 @@ import { type MixReport, type StemName } from './audio.js';
 import { type OnFrames } from './render-progress.js';
 /** ffmpeg's input options for the frames pages hand over (`size`: of the program's format). */
 export declare function frameInput(capture: CaptureFormat, [w, h]: [number, number], fps: number): string[];
+/**
+ * The chunk encode for frames captured as `capture`. ffmpeg decodes a JPEG as full-range YUV
+ * tagged BT.601, so its frames take a second matrix conversion on the way to BT.709: accurate
+ * rounding keeps them as close to the source as PNG frames. YUV frames are converted already.
+ */
+export declare function chunkEncode(capture: CaptureFormat): string[];
 /** A chunk of the grid as the render drew or found it. */
 export type RenderedChunk = {
     id: string;
@@ -55,8 +61,9 @@ export type ProgramRenderOptions = {
     invalidate?: string;
     /**
      * How pages hand frames to the encoder: `png` (lossless, the default), `raw` (the same pixels
-     * uncompressed: the same video, faster) or `jpeg` (the frames are then compressed twice, and
-     * the chunks have hashes of their own; see `CaptureFormat`).
+     * uncompressed: the same video, faster), `yuv` (converted to the video's YUV by the page:
+     * the fastest, the same to the eye) or `jpeg` (the frames are then compressed twice). The
+     * chunks of `yuv` and `jpeg` have hashes of their own; see `CaptureFormat`.
      */
     capture?: CaptureFormat;
     /** Draw every segment again, replacing what the cache holds. */

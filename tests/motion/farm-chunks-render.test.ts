@@ -5,7 +5,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { findChromium, loadMotionProject } from '../../src/lib/motion/node.js';
-import { renderProgramChunks } from '../../src/lib/motion/program-render.js';
+import { renderProgramChunks, renderProgramVideo } from '../../src/lib/motion/program-render.js';
 
 const hasChromium = !!findChromium();
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
@@ -322,4 +322,30 @@ describe.skipIf(!hasChromium || !hasFfmpeg)('render --chunks of footage files', 
 		await renderProgramChunks(loaded, { chunks: '2', fresh: true });
 		expect(await extracted('mac')).toEqual(before);
 	}, 120_000);
+
+	it('plans, draws and joins chunks captured as yuv when each step names it', async () => {
+		const loaded = await machine('yuv');
+		const capture = 'yuv';
+		const plan = await renderProgramChunks(loaded, { capture, dryRun: true });
+		const drawn = await renderProgramChunks(loaded, { capture, chunks: '0-1' });
+		expect(drawn.chunks.map((c) => c.file)).toEqual(plan.chunks.slice(0, 2).map((c) => c.file));
+		const output = path.join(loaded.dir, 'yuv.mp4');
+		const joined = await renderProgramVideo(loaded, { capture, output });
+		expect(joined.chunks.map((c) => c.cached)).toEqual(plan.chunks.map((_, i) => i < 2));
+		expect(joined.frames).toBe(plan.frames);
+		// A step that does not name it looks for other chunks.
+		const png = await renderProgramChunks(loaded, { dryRun: true });
+		expect(png.chunks.some((c) => c.cached)).toBe(false);
+	}, 120_000);
+
+	it.each(['raw', 'yuv'] as const)(
+		'refuses to capture as %s where the browser takes screenshots',
+		async (capture) => {
+			const clips = [{ id: 'dom', block: 'PaintedDom.svelte', from: 0, until: 4 }];
+			await expect(
+				renderProgramChunks(await machine(`dom-${capture}`, clips), { capture, chunks: '0' })
+			).rejects.toThrow(`${capture} capture needs html-in-canvas; use --capture png.`);
+		},
+		120_000
+	);
 });

@@ -9,9 +9,12 @@
 /** How a page posts its pixels: as they are on the canvas, or as the encoder stores them. */
 export type PixelFormat = 'rgba' | 'i420';
 
-/** The bytes of one posted frame. */
-export const frameBytes = (format: PixelFormat, [w, h]: [number, number]) =>
-	format === 'i420' ? w * h * 1.5 : w * h * 4;
+/** The bytes of one posted frame. I420 shares a colour between 2×2 pixels: both sides are even. */
+export function frameBytes(format: PixelFormat, [w, h]: [number, number]): number {
+	if (format === 'rgba') return w * h * 4;
+	if (w % 2 || h % 2) throw new Error(`yuv capture needs even dimensions, got ${w}x${h}.`);
+	return w * h * 1.5;
+}
 
 /** 16.5: black is 16, and the half rounds. */
 const LUMA_ZERO = 16.5 * 65536;

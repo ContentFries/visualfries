@@ -5,8 +5,14 @@
  * The weights are BT.709's, scaled to limited range and to 16 fraction bits; each row of them adds
  * up exactly, so a grey has no colour and white is 235.
  */
-/** The bytes of one posted frame. */
-export const frameBytes = (format, [w, h]) => format === 'i420' ? w * h * 1.5 : w * h * 4;
+/** The bytes of one posted frame. I420 shares a colour between 2×2 pixels: both sides are even. */
+export function frameBytes(format, [w, h]) {
+    if (format === 'rgba')
+        return w * h * 4;
+    if (w % 2 || h % 2)
+        throw new Error(`yuv capture needs even dimensions, got ${w}x${h}.`);
+    return w * h * 1.5;
+}
 /** 16.5: black is 16, and the half rounds. */
 const LUMA_ZERO = 16.5 * 65536;
 /** 128.5, for a sum of four pixels. */

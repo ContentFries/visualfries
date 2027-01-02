@@ -20,6 +20,17 @@ function convert(pixels: Pixel[], w: number, h: number) {
 const flat = (p: Pixel): Pixel[] => [p, p, p, p];
 
 describe('frames as I420', () => {
+	it('refuses an odd side, which RGBA may have', () => {
+		for (const size of [
+			[3, 2],
+			[2, 3],
+			[3, 3]
+		] as [number, number][]) {
+			expect(() => frameBytes('i420', size)).toThrow(/needs even dimensions, got \dx\d/);
+			expect(frameBytes('rgba', size)).toBe(size[0] * size[1] * 4);
+		}
+	});
+
 	// The codes of BT.709 colour bars in limited range (ITU-R BT.709-6).
 	it.each<[string, Pixel, [number, number, number]]>([
 		['black', [0, 0, 0], [16, 128, 128]],
